@@ -198,7 +198,11 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
   Knopf „🎵 Anfangstöne abnehmen“ (nur wenn gestoppt; ab einem Takt > 1 „Töne ab Takt N abnehmen“,
   `startPitches`): erster Ton jeder eingeschalteten Stimme ab `pos`, mit Tonart und Bass-Lage wie beim
-  Üben, einzeln von der tiefsten aufwärts (0,9 s), dann alle zusammen (2,2 s); `stopPitches` beim Start.
+  Üben, einzeln von der tiefsten aufwärts, dann alle zusammen (`playPitches`); `stopPitches` beim Start.
+  Schritt für Schritt (`step`): „◀ Zurück“, „↻ Nochmal“, „Nächster ▶“ springen zu den Einsatzstellen
+  (`onsets`: Schläge, an denen eine eingeschaltete Stimme einen Ton beginnt), setzen `pos` (Üben startet
+  dann dort) und spielen je Stimme den dort klingenden Ton (`pitchesAt`, gehaltene Töne zählen mit).
+  Häkchen „Töne erst einzeln, dann zusammen“ (`localStorage` `lyrics-toene-einzeln`, Standard an).
   iPhone-Stummschalter: `navigator.audioSession.type='playback'` plus stummes
   `<audio>` im Hintergrund (`setSilentAudio`; läuft vom ersten Start bis zum Schließen des Players,
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
