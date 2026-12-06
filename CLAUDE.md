@@ -197,7 +197,10 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`mixOf`, `mixGain`), auch während der Wiedergabe; „Alle an, gleich laut“ setzt zurück.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
   iPhone-Stummschalter: `navigator.audioSession.type='playback'` plus stummes
-  `<audio>` im Hintergrund (`setSilentAudio`).
+  `<audio>` im Hintergrund (`setSilentAudio`; läuft vom ersten Start bis zum Schließen des Players,
+  Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
+  `state` `interrupted`/`closed` im Tipp einen neuen AudioContext an, ruft sonst `resume()` und spielt
+  einen stummen 1-Sample-Puffer zum Freischalten; `ctx.onstatechange` stoppt bei Unterbrechung.
 - `Scores` / `ScoreViewer` — Notenbilder über dem Text; Antippen öffnet Vollbild mit
   Zoomstufen
 - `MusicXmlScore` — zeichnet `song.musicxml` mit OpenSheetMusicDisplay 1.8.9 (jsDelivr, erst bei

@@ -327,7 +327,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-11-22-4';
+const APP_VERSION = '2026-12-06';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2273,8 +2273,19 @@ let audioCtx = null, silentAudio = null;
 function getAudio(){
   // iPhone: Ton auch bei eingeschaltetem Stummschalter (Safari 16.4+) …
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  // iOS kann den Ton „unterbrechen“ (state 'interrupted', z.B. nach Stopp, Anruf, Mitteilung oder
+  // App-Wechsel) – ein solcher Kontext kommt oft nicht wieder. Dann im Tipp einen neuen anlegen.
+  if(audioCtx && (audioCtx.state==='closed' || audioCtx.state==='interrupted')){
+    try{ audioCtx.close(); }catch(e){}
+    audioCtx = null;
+  }
   if(!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
-  if(audioCtx.state==='suspended') audioCtx.resume();
+  if(audioCtx.state!=='running'){ try{ const p = audioCtx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+  // Ein winziger stummer Puffer noch im Tipp schaltet die Tonausgabe auf iOS sicher frei
+  try{
+    const b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+    src.buffer = b; src.connect(audioCtx.destination); src.start(0);
+  }catch(e){}
   return audioCtx;
 }
 // … und für ältere iOS-Versionen: ein stummes <audio> im Hintergrund schaltet Web Audio
@@ -2350,9 +2361,11 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
       e.master.gain.setValueAtTime(e.master.gain.value, now);
       e.master.gain.linearRampToValueAtTime(0, now+0.05);
       e.nodes.forEach(o=>{ try{ o.stop(now+0.06); }catch(err){} });
+      e.ctx.onstatechange = null;
       setTimeout(()=>e.master.disconnect(), 150);
     }
-    setSilentAudio(false);
+    // Die stumme Hintergrund-Tonspur läuft bis zum Schließen des Players weiter: sie hier zu
+    // pausieren, ließ iOS manchmal den Ton unterbrechen, und der nächste Start blieb stumm.
     setPlaying(false);
     if(resetPos) setPos(0);
   }
@@ -2386,6 +2399,9 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
       setPos(Math.max(0, nowBeat));
     };
     e.timer=setInterval(tick, 80);
+    // Unterbricht iOS den Ton während des Übens (Anruf, Mitteilung, App-Wechsel): sauber stoppen,
+    // damit der nächste Start einen frischen Tonkontext bekommt statt stumm zu bleiben.
+    ctx.onstatechange=()=>{ if(eng.current===e && (ctx.state==='interrupted' || ctx.state==='closed')) stop(false); };
     eng.current=e;
     setPlaying(true);
     tick();
@@ -2398,7 +2414,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   }, [mix, shown.length]);
   // Tempo geändert: an der aktuellen Stelle neu einsetzen
   useEffect(()=>{ if(eng.current) start(Math.max(0,pos)); }, [tempo]);
-  useEffect(()=>()=>stop(false), []);
+  useEffect(()=>()=>{ stop(false); setSilentAudio(false); }, []);
 
   if(!tracks.length) return null;
 
