@@ -196,6 +196,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   keine Bibliothek, keine Klangdateien). Mixer: jede Stimme einzeln an/aus und mit eigener Lautstärke
   (`mixOf`, `mixGain`), auch während der Wiedergabe; „Alle an, gleich laut“ setzt zurück.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
+  Knopf „🎵 Anfangstöne abnehmen“ (nur wenn gestoppt; ab einem Takt > 1 „Töne ab Takt N abnehmen“,
+  `startPitches`): erster Ton jeder eingeschalteten Stimme ab `pos`, mit Tonart und Bass-Lage wie beim
+  Üben, einzeln von der tiefsten aufwärts (0,9 s), dann alle zusammen (2,2 s); `stopPitches` beim Start.
   iPhone-Stummschalter: `navigator.audioSession.type='playback'` plus stummes
   `<audio>` im Hintergrund (`setSilentAudio`; läuft vom ersten Start bis zum Schließen des Players,
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei

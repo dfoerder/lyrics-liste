@@ -258,6 +258,7 @@ a.btn{display:inline-block;text-decoration:none}
 .voice-player{background:var(--bg-card);border:1px solid var(--border);border-radius:.7rem;box-shadow:var(--shadow);padding:.8rem .9rem;margin-bottom:1rem}
 .vp-top{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
 .vp-play{min-width:9.5rem}
+.vp-pitches{margin-top:.6rem;font-size:.88rem}
 .vp-bar{font-size:.85rem;color:var(--text2);font-variant-numeric:tabular-nums}
 .vp-link{font-size:.82rem;color:var(--accent);text-decoration:underline}
 .vp-pos{width:100%;margin:.7rem 0 .5rem;accent-color:var(--accent)}
@@ -327,7 +328,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-06';
+const APP_VERSION = '2026-12-06-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2352,6 +2353,45 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     return tracks.map(t=>shown.includes(t) ? mixGain(mixOf(mix, t.name)) : 0);
   }
 
+  // Anfangstöne: der erste Ton jeder eingeschalteten Stimme ab der aktuellen Stelle, von der
+  // tiefsten Stimme aufwärts einzeln, danach alle zusammen. Lautstärke gleich, Tonart wie beim Üben.
+  const pitchEng = useRef(null);
+  function stopPitches(){
+    const pe=pitchEng.current; pitchEng.current=null;
+    if(!pe) return;
+    const now=pe.ctx.currentTime;
+    pe.master.gain.cancelScheduledValues(now);
+    pe.master.gain.setValueAtTime(pe.master.gain.value, now);
+    pe.master.gain.linearRampToValueAtTime(0, now+0.05);
+    pe.nodes.forEach(o=>{ try{ o.stop(now+0.06); }catch(err){} });
+    clearTimeout(pe.timer);
+    setTimeout(()=>pe.master.disconnect(), 150);
+  }
+  function startPitches(){
+    const lv=levels(), {transpose, bassLift}=settings.current;
+    const notes=[];
+    tracks.forEach((t,ti)=>{
+      if(!lv[ti]) return;
+      const k=t.notes.findIndex(n=>n.beat>=pos-1e-6);
+      if(k<0) return;
+      const lift=bassLift && bassLift.line===ti && bassLift.lift[k] ? 12 : 0;
+      notes.push(t.notes[k].midi + transpose + lift);
+    });
+    if(!notes.length) return;
+    stopPitches();
+    const ctx=getAudio();
+    setSilentAudio(true);
+    const master=ctx.createGain(); master.gain.value=0.2; master.connect(ctx.destination);
+    const pe={ctx, master, nodes:new Set()};
+    const order=notes.slice().sort((a,b)=>a-b), one=0.9, gap=0.15;
+    let t=ctx.currentTime+0.1;
+    if(order.length>1){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.2; }
+    const chordGain=ctx.createGain(); chordGain.gain.value=1/Math.sqrt(order.length); chordGain.connect(master);
+    order.forEach(m=>playTone(ctx, chordGain, m, t, 2.2, pe.nodes));
+    pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+2.5)*1000);
+    pitchEng.current=pe;
+  }
+
   function stop(resetPos){
     const e=eng.current; eng.current=null;
     if(e){
@@ -2371,6 +2411,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   }
 
   function start(fromBeat){
+    stopPitches();
     if(eng.current) stop(false);
     const ctx=getAudio();
     setSilentAudio(true);
@@ -2414,7 +2455,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   }, [mix, shown.length]);
   // Tempo geändert: an der aktuellen Stelle neu einsetzen
   useEffect(()=>{ if(eng.current) start(Math.max(0,pos)); }, [tempo]);
-  useEffect(()=>()=>{ stop(false); setSilentAudio(false); }, []);
+  useEffect(()=>()=>{ stop(false); stopPitches(); setSilentAudio(false); }, []);
 
   if(!tracks.length) return null;
 
@@ -2451,6 +2492,8 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         <span className="vp-bar">Takt {bar} / {bars}</span>
         {pos>0 && !playing && <button className="vp-link" onClick={()=>seek(0)}>Zum Anfang</button>}
       </div>
+      {!playing && <button className="btn btn-secondary vp-pitches" onClick={startPitches}>
+        🎵 {pos>0 && pos<total ? `Töne ab Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</button>}
       <input className="vp-pos" type="range" min={0} max={Math.max(0,(bars-1)*bpb)} step={bpb}
         value={Math.min(Math.floor(pos/bpb+1e-6)*bpb, (bars-1)*bpb)} aria-label="Takt"
         onChange={ev=>seek(Number(ev.target.value))} />
