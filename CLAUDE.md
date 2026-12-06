@@ -210,6 +210,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
   `state` `interrupted`/`closed` im Tipp einen neuen AudioContext an, ruft sonst `resume()` und spielt
   einen stummen 1-Sample-Puffer zum Freischalten; `ctx.onstatechange` stoppt bei Unterbrechung.
+  Lautstärke: Player und Töne-Knöpfe gehen über `voiceOut(ctx)` (Begrenzer −12 dB, Ratio 12, danach
+  ×0,85) mit `VOICE_VOLUME` 0,55 (früher 0,2 direkt): eine Stimme ~9 dB lauter, vier Stimmen
+  zusammen ohne Übersteuern.
 - `Scores` / `ScoreViewer` — Notenbilder über dem Text; Antippen öffnet Vollbild mit
   Zoomstufen
 - `MusicXmlScore` — zeichnet `song.musicxml` mit OpenSheetMusicDisplay 1.8.9 (jsDelivr, erst bei

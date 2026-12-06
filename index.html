@@ -331,7 +331,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-06-4';
+const APP_VERSION = '2026-12-06-5';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2314,6 +2314,21 @@ function setSilentAudio(on){
 
 const midiFreq = m => 440*Math.pow(2,(m-69)/12);
 
+// Ausgang für die Übungsstimmen: lauter (VOICE_VOLUME) mit einem Begrenzer davor, damit vier
+// Stimmen zusammen nicht verzerren. Ein Begrenzer je AudioContext.
+const VOICE_VOLUME = 0.55;
+function voiceOut(ctx){
+  if(!ctx.__voiceOut){
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12;
+    lim.attack.value = 0.002; lim.release.value = 0.2;
+    const post = ctx.createGain(); post.gain.value = 0.85;   // Reserve für Spitzen beim Einschwingen
+    lim.connect(post); post.connect(ctx.destination);
+    ctx.__voiceOut = lim;
+  }
+  return ctx.__voiceOut;
+}
+
 // Ein Ton: Dreieck + leise Oktave, weich gefiltert, mit sanftem Ein- und Ausklang
 function playTone(ctx, dest, midi, t0, dur, nodes){
   const f=midiFreq(midi);
@@ -2400,7 +2415,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     stopPitches();
     const ctx=getAudio();
     setSilentAudio(true);
-    const master=ctx.createGain(); master.gain.value=0.2; master.connect(ctx.destination);
+    const master=ctx.createGain(); master.gain.value=VOICE_VOLUME; master.connect(voiceOut(ctx));
     const pe={ctx, master, nodes:new Set()};
     const order=notes.slice().sort((a,b)=>a-b), one=0.75, gap=0.12;
     let t=ctx.currentTime+0.1;
@@ -2461,7 +2476,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     if(eng.current) stop(false);
     const ctx=getAudio();
     setSilentAudio(true);
-    const master=ctx.createGain(); master.gain.value=0.2; master.connect(ctx.destination);
+    const master=ctx.createGain(); master.gain.value=VOICE_VOLUME; master.connect(voiceOut(ctx));
     const lv=levels();
     const gains=tracks.map((_,i)=>{ const g=ctx.createGain(); g.gain.value=lv[i]; g.connect(master); return g; });
     const spb=60/(baseBpm*settings.current.tempo/100);
