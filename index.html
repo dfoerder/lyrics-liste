@@ -261,6 +261,7 @@ a.btn{display:inline-block;text-decoration:none}
 .vp-pitches{margin-top:.6rem;font-size:.88rem}
 .vp-steps{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
 .vp-steps .vp-chip:disabled{opacity:.4}
+.vp-tones .vp-chip b{margin-left:.2rem}
 .vp-bar{font-size:.85rem;color:var(--text2);font-variant-numeric:tabular-nums}
 .vp-link{font-size:.82rem;color:var(--accent);text-decoration:underline}
 .vp-pos{width:100%;margin:.7rem 0 .5rem;accent-color:var(--accent)}
@@ -330,7 +331,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-06-3';
+const APP_VERSION = '2026-12-06-4';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2387,13 +2388,15 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
       if(k<0 && first) k=t.notes.findIndex(n=>n.beat>=beat-1e-6);
       if(k<0) return;
       const lift=bassLift && bassLift.line===ti && bassLift.lift[k] ? 12 : 0;
-      out.push(t.notes[k].midi + transpose + lift);
+      out.push({name: t.name, midi: t.notes[k].midi + transpose + lift});
     });
     return out;
   }
   // Einzeln von der tiefsten Stimme aufwärts, danach alle zusammen
-  function playPitches(notes){
+  function playPitches(notes, mode){
+    notes = notes.map(n=>typeof n==='number' ? n : n.midi);
     if(!notes.length) return;
+    const single = mode==='chord' ? false : settings.current.single;
     stopPitches();
     const ctx=getAudio();
     setSilentAudio(true);
@@ -2401,13 +2404,24 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     const pe={ctx, master, nodes:new Set()};
     const order=notes.slice().sort((a,b)=>a-b), one=0.75, gap=0.12;
     let t=ctx.currentTime+0.1;
-    if(order.length>1 && settings.current.single){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.15; }
+    if(mode==='one'){
+      playTone(ctx, master, order[0], t, 1.4, pe.nodes);
+      pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, 1800);
+      pitchEng.current=pe;
+      return;
+    }
+    if(order.length>1 && single){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.15; }
     const chordGain=ctx.createGain(); chordGain.gain.value=1/Math.sqrt(order.length); chordGain.connect(master);
     order.forEach(m=>playTone(ctx, chordGain, m, t, 1.8, pe.nodes));
     pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+2.1)*1000);
     pitchEng.current=pe;
   }
   function startPitches(){ playPitches(pitchesAt(pos, true)); }
+  // Aktuelle Stelle für die Ton-Knöpfe: pos selbst, wenn dort eine Stimme einsetzt, sonst die nächste
+  function currentBeat(){
+    const list=onsets(); if(!list.length) return pos;
+    return list.includes(Math.round(pos*1000)/1000) ? pos : (list.find(b=>b>=pos-1e-6) ?? pos);
+  }
   // Schritt für Schritt: zur nächsten/vorigen Einsatzstelle und dort die Töne spielen
   function step(dir){
     const list=onsets(); if(!list.length) return;
@@ -2533,7 +2547,21 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
           <button className="vp-chip on" onClick={()=>step(1)} disabled={pos>=total}>Nächster ▶</button>
           <span className="vp-bar">Schlag {Math.floor(pos%bpb+1e-6)+1}{pos%bpb%1>1e-3 ? ' und' : ''}</span>
         </div>
-        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Töne erst einzeln, dann zusammen</label>
+        {(()=>{
+          const notes=pitchesAt(currentBeat(), pos<=0);
+          if(!notes.length) return null;
+          const vk=voicesKey(voices), flat=vk ? flatKey(vk.pc+transpose, vk.minor) : false;
+          return (
+            <div className="vp-steps vp-tones" role="group" aria-label="Töne an dieser Stelle">
+              {notes.map(n=>(
+                <button key={n.name} className="vp-chip" onClick={()=>playPitches([n], 'one')}>
+                  {n.name} <b>{nameOf(((n.midi%12)+12)%12, false, true, flat)}</b></button>
+              ))}
+              {notes.length>1 && <button className="vp-chip on" onClick={()=>playPitches(notes, 'chord')}>🎶 Zusammen</button>}
+            </div>
+          );
+        })()}
+        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Beim Weitergehen erst einzeln, dann zusammen</label>
       </React.Fragment>}
       <input className="vp-pos" type="range" min={0} max={Math.max(0,(bars-1)*bpb)} step={bpb}
         value={Math.min(Math.floor(pos/bpb+1e-6)*bpb, (bars-1)*bpb)} aria-label="Takt"

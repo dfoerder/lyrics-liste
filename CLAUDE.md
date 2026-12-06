@@ -202,7 +202,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Schritt für Schritt (`step`): „◀ Zurück“, „↻ Nochmal“, „Nächster ▶“ springen zu den Einsatzstellen
   (`onsets`: Schläge, an denen eine eingeschaltete Stimme einen Ton beginnt), setzen `pos` (Üben startet
   dann dort) und spielen je Stimme den dort klingenden Ton (`pitchesAt`, gehaltene Töne zählen mit).
-  Häkchen „Töne erst einzeln, dann zusammen“ (`localStorage` `lyrics-toene-einzeln`, Standard an).
+  Häkchen „Beim Weitergehen erst einzeln, dann zusammen“ (`localStorage` `lyrics-toene-einzeln`, Standard an).
+  Darunter je Stimme ein Knopf „Sopran H“ (Tonname deutsch, ♭/♯ nach Tonart) für den Einzelton und
+  „🎶 Zusammen“ für den Akkord an der aktuellen Stelle (`currentBeat`, `playPitches(…, 'one'|'chord')`).
   iPhone-Stummschalter: `navigator.audioSession.type='playback'` plus stummes
   `<audio>` im Hintergrund (`setSilentAudio`; läuft vom ersten Start bis zum Schließen des Players,
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
