@@ -357,7 +357,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-10-3';
+const APP_VERSION = '2026-12-10-4';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2530,12 +2530,16 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         }
       });
       // Passage: nach dem letzten Ton einen Schlag Pause, dann wieder von vorn – bis Stopp
-      if(e.pass && nowBeat>=e.pass.b+1){
-        setRound(r=>r+1);
-        start(e.pass.a, e.pass);
-        return;
+      // (vor dem Liedende-Stopp prüfen – und das Liedende gilt in einer Passage nicht, sonst stoppte
+      // eine Passage bis zum letzten Ton nach dem ersten Durchgang)
+      if(e.pass){
+        if(nowBeat>=e.pass.b+1){
+          setRound(r=>r+1);
+          start(e.pass.a, e.pass);
+          return;
+        }
       }
-      if(nowBeat>=total+0.2){
+      else if(nowBeat>=total+0.2){
         if(settings.current.loop) start(0);
         else stop(true);
         return;
