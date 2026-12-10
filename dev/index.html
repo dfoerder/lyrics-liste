@@ -354,7 +354,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-10';
+const APP_VERSION = '2026-12-10-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1054,6 +1054,9 @@ async function songFiles(song, mxl, chordSheet){
     const pdf = await chordSheetToPdf({title: song.title, ...chordSheet});
     files.push(new File([pdf], base + '-akkorde' + (chordSheet.key ? '-' + slugify(chordSheet.key) : '') + '.pdf', {type: 'application/pdf'}));
   }
+  // Die gespeicherte Partitur unverändert (Originaltonart, alle Stimmen) – zum Bearbeiten in
+  // MuseScore & Co. oder zum Wieder-Einlesen über „Noten als MusicXML hochladen“
+  if(song.musicxml) files.push(new File([song.musicxml], base + '.musicxml', {type: 'application/vnd.recordare.musicxml+xml'}));
   if(song.voices && song.voices.length) files.push(new File([voicesToMidi(song.voices)], base + '.mid', {type: 'audio/midi'}));
   return files;
 }
@@ -3041,7 +3044,8 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
             {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [song], lists: []})},
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
                 + (hasMxl ? ', Noten-PDF' + (notesKeyLabel ? ' in ' + notesKeyLabel : '') : '')
-                + (withChordSheet ? ', Akkordblatt' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : '') : '') + (hasVoices ? ', MIDI' : '') + ')',
+                + (withChordSheet ? ', Akkordblatt' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : '') : '')
+                + (hasMxl ? ', MusicXML' : '') + (hasVoices ? ', MIDI' : '') + ')',
               onClick: saveFiles}
           ]} />
         </React.Fragment>} />
