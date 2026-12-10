@@ -9,6 +9,24 @@
 <meta name="apple-mobile-web-app-title" content="Lyrics-Liste"/>
 <meta name="theme-color" content="#2a4a5a"/>
 <script>
+// DEV-Version (Ordner /dev/, gleicher Code wie die normale Version): eigene Daten, damit eine
+// Testversion nie die echten Lieder anfasst. Schlüssel 'lyrics-…' werden zu 'lyrics-dev-…',
+// die IndexedDB 'lyrics-liste' zu 'lyrics-liste-dev'. Muss vor allen anderen Skripten laufen.
+window.IS_DEV = /\/dev\//.test(location.pathname);
+if(window.IS_DEV){
+  (function(){
+    const map = k => (typeof k==='string' && k.startsWith('lyrics-') && !k.startsWith('lyrics-dev-')) ? 'lyrics-dev-' + k.slice(7) : k;
+    const P = Storage.prototype;
+    ['getItem','setItem','removeItem'].forEach(fn=>{ const o = P[fn]; P[fn] = function(k, ...a){ return o.call(this, map(k), ...a); }; });
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function(name, ...a){ return open.call(this, name==='lyrics-liste' ? 'lyrics-liste-dev' : name, ...a); };
+    document.documentElement.classList.add('is-dev');
+    const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(t) t.content = 'Lyrics DEV';
+    document.title = 'Lyrics DEV';
+  })();
+}
+</script>
+<script>
 // Darstellung vor dem ersten Zeichnen setzen (kein heller Blitz am Abend):
 // 'auto' folgt dem iPhone (Hell/Dunkel), 'hell'/'dunkel' fest gewählt im Menü ⋯
 (function(){
@@ -49,6 +67,11 @@ window.addEventListener('unhandledrejection', function(e){ __bugPush('reject', (
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <style>
+/* DEV-Version: auffälliges Band oben (nur unter /dev/) */
+html.is-dev body::after{content:'DEV-VERSION';position:fixed;top:calc(env(safe-area-inset-top) + 3px);left:50%;
+  transform:translateX(-50%);background:#d9480f;color:#fff;font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:.08em;padding:4px 10px;border-radius:999px;z-index:99999;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+@media print{html.is-dev body::after{display:none}}
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   --bg:#f4f6f7;--bg-card:#ffffff;--border:#dfe4e6;--border2:#cdd5d8;
@@ -331,7 +354,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-06-5';
+const APP_VERSION = '2026-12-10';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -504,7 +527,7 @@ function listSubline(s){
 
 function formatVersion(v){
   const m = /^(\d{4}-\d{2}-\d{2})(?:-(\d+))?$/.exec(v);
-  return m ? formatDate(m[1]) + (m[2] ? ` (${m[2]})` : '') : v;
+  return (m ? formatDate(m[1]) + (m[2] ? ` (${m[2]})` : '') : v) + (window.IS_DEV ? ' · DEV' : '');
 }
 
 function formatDate(value){

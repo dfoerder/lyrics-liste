@@ -1,0 +1,3640 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Lyrics-Liste"/>
+<meta name="theme-color" content="#2a4a5a"/>
+<script>
+// DEV-Version (Ordner /dev/, gleicher Code wie die normale Version): eigene Daten, damit eine
+// Testversion nie die echten Lieder anfasst. Schlüssel 'lyrics-…' werden zu 'lyrics-dev-…',
+// die IndexedDB 'lyrics-liste' zu 'lyrics-liste-dev'. Muss vor allen anderen Skripten laufen.
+window.IS_DEV = /\/dev\//.test(location.pathname);
+if(window.IS_DEV){
+  (function(){
+    const map = k => (typeof k==='string' && k.startsWith('lyrics-') && !k.startsWith('lyrics-dev-')) ? 'lyrics-dev-' + k.slice(7) : k;
+    const P = Storage.prototype;
+    ['getItem','setItem','removeItem'].forEach(fn=>{ const o = P[fn]; P[fn] = function(k, ...a){ return o.call(this, map(k), ...a); }; });
+    const open = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function(name, ...a){ return open.call(this, name==='lyrics-liste' ? 'lyrics-liste-dev' : name, ...a); };
+    document.documentElement.classList.add('is-dev');
+    const t = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(t) t.content = 'Lyrics DEV';
+    document.title = 'Lyrics DEV';
+  })();
+}
+</script>
+<script>
+// Darstellung vor dem ersten Zeichnen setzen (kein heller Blitz am Abend):
+// 'auto' folgt dem iPhone (Hell/Dunkel), 'hell'/'dunkel' fest gewählt im Menü ⋯
+(function(){
+  var m = 'auto';
+  try{ m = JSON.parse(localStorage.getItem('lyrics-darstellung')) || 'auto'; }catch(e){}
+  if(m==='hell') document.documentElement.setAttribute('data-theme','light');
+  if(m==='dunkel') document.documentElement.setAttribute('data-theme','dark');
+})();
+// Bug-Melder: Ringpuffer der letzten 20 JS-Fehler (läuft vor React, erfasst auch Ladefehler).
+// ?bugs=1 an der URL schaltet den 🐞-Knopf ein, ?bugs=0 aus (bleibt im localStorage).
+window.__bugLog = [];
+function __bugPush(kind, msg){
+  try{
+    window.__bugLog.push({t: new Date().toISOString(), kind: kind, msg: String(msg).slice(0,400)});
+    if(window.__bugLog.length > 20) window.__bugLog.shift();
+  }catch(e){}
+}
+window.addEventListener('error', function(e){ __bugPush('error', (e.message||'Fehler') + ' @ ' + (e.filename||'').split('/').pop() + ':' + (e.lineno||'')); });
+window.addEventListener('unhandledrejection', function(e){ __bugPush('reject', (e.reason && e.reason.message) || e.reason); });
+(function(){
+  var ce = console.error;
+  console.error = function(){
+    try{ __bugPush('console', Array.prototype.map.call(arguments, function(a){ return (a && a.message) ? a.message : String(a); }).join(' ')); }catch(e){}
+    ce.apply(console, arguments);
+  };
+  try{
+    var p = new URLSearchParams(location.search).get('bugs');
+    if(p==='1') localStorage.setItem('lyrics-bugmode','1');
+    if(p==='0') localStorage.removeItem('lyrics-bugmode');
+  }catch(e){}
+})();
+</script>
+<title>Lyrics-Liste</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+/* DEV-Version: auffälliges Band oben (nur unter /dev/) */
+html.is-dev body::after{content:'DEV-VERSION';position:fixed;top:calc(env(safe-area-inset-top) + 3px);left:50%;
+  transform:translateX(-50%);background:#d9480f;color:#fff;font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;
+  letter-spacing:.08em;padding:4px 10px;border-radius:999px;z-index:99999;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+@media print{html.is-dev body::after{display:none}}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f4f6f7;--bg-card:#ffffff;--border:#dfe4e6;--border2:#cdd5d8;
+  --text:#20313a;--text2:#4a5c66;--muted:#8b9aa2;
+  --accent:#2a6a7a;--accent-dark:#1e4f5c;--accent-bg:rgba(42,106,122,0.08);
+  --danger:#b3402a;--danger-bg:rgba(179,64,42,0.08);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,0.08);
+  --on-accent:#fff;
+  color-scheme:light;
+}
+/* Dunkle Darstellung: folgt dem iPhone (prefers-color-scheme) oder fest gewählt (data-theme).
+   Nur am Bildschirm – der Druck bleibt hell. */
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11181c;--bg-card:#1b252b;--border:#2a363d;--border2:#3a4850;
+    --text:#e6edf0;--text2:#b8c5cb;--muted:#7f9099;
+    --accent:#5fb0c2;--accent-dark:#8fd0de;--accent-bg:rgba(95,176,194,0.14);
+    --danger:#e07a63;--danger-bg:rgba(224,122,99,0.14);
+    --shadow:0 1px 3px rgba(0,0,0,0.4);--on-accent:#0b1a1f;
+    color-scheme:dark;
+  }
+}
+@media screen{
+  :root[data-theme="dark"]{
+    --bg:#11181c;--bg-card:#1b252b;--border:#2a363d;--border2:#3a4850;
+    --text:#e6edf0;--text2:#b8c5cb;--muted:#7f9099;
+    --accent:#5fb0c2;--accent-dark:#8fd0de;--accent-bg:rgba(95,176,194,0.14);
+    --danger:#e07a63;--danger-bg:rgba(224,122,99,0.14);
+    --shadow:0 1px 3px rgba(0,0,0,0.4);--on-accent:#0b1a1f;
+    color-scheme:dark;
+  }
+}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+#root{min-height:100vh;display:flex;flex-direction:column}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.header{display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;background:var(--bg-card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+/* iPhone-Homescreen: Kopfzeile nicht unter Statusleiste/Notch, Ränder im Querformat frei */
+.header{padding-top:calc(.8rem + env(safe-area-inset-top));padding-left:max(1rem, env(safe-area-inset-left));padding-right:max(1rem, env(safe-area-inset-right))}
+.header h1{font-size:1.05rem;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;border-radius:.5rem;font-size:1.2rem;color:var(--text2)}
+.icon-btn:hover{background:var(--accent-bg)}
+.main{flex:1;overflow-y:auto;padding:1rem;max-width:640px;width:100%;margin:0 auto}
+.main{padding-bottom:calc(1rem + env(safe-area-inset-bottom));padding-left:max(1rem, env(safe-area-inset-left));padding-right:max(1rem, env(safe-area-inset-right))}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:.7rem;box-shadow:var(--shadow);margin-bottom:.7rem;overflow:hidden}
+.card-row{display:flex;align-items:center;gap:.7rem;padding:.9rem 1rem;cursor:pointer}
+.card-row:hover{background:var(--accent-bg)}
+.card-row .title{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-row .sub{font-size:.8rem;color:var(--muted)}
+.chev{color:var(--muted);font-size:1rem}
+.card-all{border-color:var(--border2)}
+.card-all .title{color:var(--accent-dark)}
+.card-fav{border-color:var(--border2)}
+.card-fav .title{color:var(--accent-dark)}
+.section-label{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:1.2rem 0 .5rem .2rem}
+
+.empty{text-align:center;color:var(--muted);padding:3rem 1rem;font-size:.95rem;line-height:1.5}
+.empty .btn{margin-top:1.2rem}
+.stand{text-align:center;font-size:.76rem;color:var(--muted);margin-top:1.4rem}
+
+.btn{padding:.55rem 1rem;border-radius:.5rem;font-weight:600;font-size:.9rem}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-dark)}
+.btn-secondary{background:var(--bg);border:1px solid var(--border2);color:var(--text2)}
+.btn-secondary:hover{background:var(--accent-bg)}
+a.btn{display:inline-block;text-decoration:none}
+.btn-danger{background:var(--danger-bg);color:var(--danger)}
+.btn-danger:hover{background:rgba(179,64,42,0.16)}
+
+.song-list{list-style:none}
+.song-item{display:flex;align-items:center;gap:.5rem;background:var(--bg-card);border:1px solid var(--border);border-radius:.6rem;padding:.65rem .8rem;margin-bottom:.5rem;cursor:pointer}
+.song-item:hover{background:var(--accent-bg)}
+.song-item .title{flex:1;min-width:0}
+.song-item .song-name,.song-item .artist{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.song-item .song-name{font-weight:500}
+.song-item .artist{font-size:.78rem;color:var(--muted);margin-top:.1rem}
+.reorder-btn{width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:.4rem;flex-shrink:0}
+.reorder-btn:hover{background:var(--accent-bg);color:var(--accent)}
+.reorder-btn:disabled{opacity:.25;cursor:default}
+.reorder-btn:disabled:hover{background:none}
+.btn-new-list{width:100%;border:1px dashed var(--border2);background:none;color:var(--accent-dark);border-radius:.7rem;padding:.8rem 1rem;font-weight:600;font-size:.92rem}
+.btn-new-list:hover{background:var(--accent-bg)}
+.search{position:relative;margin-bottom:.8rem}
+.search input{width:100%;padding:.6rem 2.2rem .6rem .8rem;border:1px solid var(--border2);border-radius:.6rem;background:var(--bg-card);font-family:inherit;font-size:1rem;color:var(--text)}
+.search-clear{position:absolute;right:.3rem;top:50%;transform:translateY(-50%);width:1.8rem;height:1.8rem;color:var(--muted);border-radius:.4rem}
+.song-item .snippet{display:block;font-size:.8rem;color:var(--text2);margin-top:.15rem;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor .field textarea{width:100%;min-height:55vh;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;line-height:1.5;color:var(--text);resize:vertical}
+.editor-row{display:flex;gap:.6rem}
+.editor-row .field{flex:1;min-width:0}
+.editor-row .field.year{flex:0 0 6rem}
+.danger-text{color:var(--danger);margin-top:.5rem}
+.text-stamp{font-size:.72rem;color:var(--muted);margin-top:1.2rem}
+.conflicts{max-height:45vh;overflow-y:auto;margin-bottom:1rem}
+.conflict{border:1px solid var(--border);border-radius:.5rem;padding:.6rem .7rem;margin-bottom:.5rem}
+.conflict .name{font-weight:600;font-size:.92rem;margin-bottom:.4rem}
+.conflict .choice{display:flex;gap:.4rem}
+.conflict .choice button{flex:1;font-size:.78rem;padding:.4rem .5rem;line-height:1.3}
+.conflict .choice .on{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-bg)}
+.menu-wrap{position:relative}
+.menu-backdrop{position:fixed;inset:0;z-index:20}
+.menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:21;background:var(--bg-card);border:1px solid var(--border2);border-radius:.6rem;box-shadow:0 8px 30px rgba(0,0,0,.18);min-width:14rem;padding:.3rem 0}
+.menu button{display:block;width:100%;text-align:left;padding:.65rem 1rem;font-size:.95rem;color:var(--text)}
+.menu button:hover{background:var(--accent-bg)}
+.song-status{font-size:.8rem;color:var(--muted);margin:-.3rem 0 1rem}
+/* Bug-Melder */
+.bug-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:var(--bg-card);opacity:.85;font-size:20px;z-index:150;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.bug-fab .count{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;line-height:18px;font-weight:700;padding:0 4px}
+.bug-sheet{max-height:88vh;overflow-y:auto;max-width:28rem}
+.bug-sheet textarea,.bug-sheet input{width:100%;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;color:var(--text)}
+.bug-sheet .ctx{font-size:.75rem;color:var(--muted);margin:-.3rem 0 .8rem}
+.bug-sevs{display:flex;gap:.4rem;margin-bottom:.8rem}
+.bug-sevs button{flex:1;font-size:.82rem;padding:.45rem .3rem}
+.bug-sevs .on{border-color:var(--accent);color:var(--accent-dark);background:var(--accent-bg)}
+.bug-msg{font-size:.82rem;color:var(--text2);margin:.6rem 0}
+.bug-item{border-top:1px solid var(--border);padding:.5rem 0;font-size:.85rem;display:flex;gap:.5rem;align-items:flex-start}
+.bug-item .txt{flex:1;min-width:0;color:var(--text2)}
+.bug-item .meta{font-size:.72rem;color:var(--muted)}
+.bug-item button{font-size:.75rem;color:var(--muted);padding:.1rem .3rem}
+@media screen{
+  .song-print + .song-print{margin-top:2.8rem;padding-top:1.8rem;border-top:1px solid var(--border2)}
+}
+.chord-view .chord-line{padding-left:0;text-indent:0;margin-bottom:.15em}
+.chord-view .cw{white-space:nowrap}
+.chord-view .cs{display:inline-flex;flex-direction:column;vertical-align:bottom}
+.chord-view .cc{font-size:.82em;font-weight:700;color:var(--accent-dark);line-height:1.2;padding-right:.3em;white-space:pre}
+.chord-view .ct{white-space:pre}
+.chord-view button.cs{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:.25rem}
+.chord-view button.cs .ct{border-bottom:1px dotted var(--border2)}
+.chord-view button.cs:hover,.chord-view button.cs:focus-visible{background:var(--border2);outline:none}
+.chord-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.8rem}
+.chord-chips .btn{padding:.3rem .6rem;font-size:.85rem}
+.chord-bar{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;font-size:.85rem;color:var(--text2);margin:0 0 .8rem}
+.chord-bar .size-btn{width:2rem;height:2rem;border:1px solid var(--border2)}
+.mxl-score{background:#fff;border:1px solid var(--border);border-radius:.4rem;margin-bottom:.6rem;overflow:hidden;padding:2.4rem 0 .2rem}
+.mxl-switch{font-size:.78rem;color:var(--muted);margin:-.2rem 0 .8rem;text-decoration:underline;cursor:pointer;background:none;border:none;padding:0}
+.edited-note{font-size:.78rem;color:var(--muted);margin:-.6rem 0 1rem}
+.hint{font-size:.8rem;color:var(--muted);margin:.2rem 0 .8rem .2rem}
+
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.8rem;color:var(--text2);font-weight:600;margin-bottom:.3rem}
+/* 16px, damit iOS beim Antippen nicht hineinzoomt */
+.field input{width:100%;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;color:var(--text)}
+.picker-list{max-height:50vh;overflow-y:auto;border:1px solid var(--border);border-radius:.5rem}
+.picker-item{padding:.65rem .8rem;border-bottom:1px solid var(--border);cursor:pointer}
+.picker-item:last-child{border-bottom:none}
+.picker-item:hover{background:var(--accent-bg)}
+.picker-item .artist{font-size:.78rem;color:var(--muted)}
+.picker-empty{padding:.8rem;color:var(--muted);font-size:.9rem}
+.picker-item.choice{display:flex;align-items:center;gap:.6rem}
+.picker-item .check{width:1.3rem;height:1.3rem;border:1.5px solid var(--border2);border-radius:.35rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.85rem;color:var(--on-accent)}
+.picker-item.on .check{background:var(--accent);border-color:var(--accent)}
+.picker-item.new-list{color:var(--accent-dark);font-weight:600}
+.tag-cats{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem}
+.tag-chip{border:1px solid var(--border2);background:var(--bg-card);color:var(--text);border-radius:999px;padding:.35rem .8rem;font-size:.88rem;font-family:inherit}
+.tag-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tag-chip.new{border-style:dashed;color:var(--accent-dark);font-weight:600}
+.new-list-row{display:flex;gap:.5rem;padding:.6rem;border-bottom:1px solid var(--border)}
+.new-list-row input{flex:1;min-width:0;padding:.5rem .6rem;border:1px solid var(--border2);border-radius:.5rem;font-family:inherit;font-size:1rem;color:var(--text);background:var(--bg-card)}
+.song-lists{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:-.3rem 0 1rem}
+
+.lyrics-view{font-size:calc(1.08rem * var(--lyrics-scale, 1));line-height:1.55;padding:.2rem 0}
+.size-btn{width:2.2rem;height:2.2rem;display:flex;align-items:center;justify-content:center;border-radius:.5rem;color:var(--text2);font-weight:600;line-height:1}
+.size-btn:hover{background:var(--accent-bg)}
+.size-btn:disabled{opacity:.3;cursor:default}
+.size-btn:disabled:hover{background:none}
+.size-btn.small{font-size:.85rem}
+.size-btn.large{font-size:1.3rem}
+.lyrics-line{padding-left:1em;text-indent:-1em}
+.lyrics-gap{height:.9em}
+.lyrics-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:.1rem}
+.lyrics-empty{color:var(--muted)}
+.song-meta{margin-bottom:1rem}
+.song-meta h2{font-size:1.3rem;margin-bottom:.15rem}
+.song-meta .artist{color:var(--muted);font-size:.9rem}
+.song-meta .writers{color:var(--muted);font-size:.8rem;margin-top:.15rem}
+
+.toolbar{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+
+.overlay{position:fixed;inset:0;background:rgba(20,30,35,0.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.dialog{background:var(--bg-card);border-radius:.8rem;padding:1.3rem;max-width:26rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+.dialog h3{margin-bottom:.6rem;font-size:1.05rem}
+.dialog p{color:var(--text2);font-size:.92rem;line-height:1.5;margin-bottom:1rem}
+.dialog-actions{display:flex;justify-content:flex-end;gap:.6rem}
+
+.scores{margin-bottom:1rem;position:relative}
+.scores-close{position:absolute;top:.4rem;right:.4rem;width:2rem;height:2rem;border-radius:50%;background:rgba(255,255,255,.92);color:#20313a;border:1px solid #cdd5d8;font-size:.95rem;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}
+.note-tools{display:flex;gap:.5rem;margin:0 0 .8rem}
+.note-tools button{font-size:1.25rem;width:2.6rem;height:2.6rem;border-radius:.6rem;border:1px solid var(--border2);background:var(--bg-card);color:var(--accent-dark)}
+.note-tools button.on{background:var(--accent-bg);border-color:var(--accent)}
+.file-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.88rem;color:var(--text2)}
+.file-row .btn{font-size:.82rem;padding:.4rem .7rem}
+.file-pick{position:relative;overflow:hidden}
+.file-pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.scores img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:.4rem;margin-bottom:.6rem;cursor:zoom-in}
+.score-viewer{position:fixed;inset:0;background:#fff;z-index:200;display:flex;flex-direction:column}
+.score-bar{display:flex;align-items:center;gap:.4rem;padding:.6rem 1rem;padding-top:calc(.6rem + env(safe-area-inset-top));border-bottom:1px solid var(--border);background:var(--bg-card)}
+.score-bar .label{flex:1;font-size:.9rem;color:var(--text2)}
+.score-bar .size-btn{font-size:1.5rem;width:2.6rem;height:2.6rem}
+.score-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.score-scroll img{display:block;width:100%;height:auto;border-bottom:1px solid var(--border)}
+.loading{text-align:center;color:var(--muted);padding:3rem 1rem}
+
+.voice-player{background:var(--bg-card);border:1px solid var(--border);border-radius:.7rem;box-shadow:var(--shadow);padding:.8rem .9rem;margin-bottom:1rem}
+.vp-top{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.vp-play{min-width:9.5rem}
+.vp-pitches{margin-top:.6rem;font-size:.88rem}
+.vp-steps{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.vp-steps .vp-chip:disabled{opacity:.4}
+.vp-tones .vp-chip b{margin-left:.2rem}
+.vp-bar{font-size:.85rem;color:var(--text2);font-variant-numeric:tabular-nums}
+.vp-link{font-size:.82rem;color:var(--accent);text-decoration:underline}
+.vp-pos{width:100%;margin:.7rem 0 .5rem;accent-color:var(--accent)}
+.vp-chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.vp-chip{padding:.4rem .65rem;border-radius:999px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-size:.85rem;font-weight:600}
+.vp-chip.small{padding:.25rem .7rem;font-size:.8rem}
+.vp-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.score-voices{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
+.score-voices .vp-label{min-width:0}
+.vp-mix{margin-top:.2rem}
+.vp-reset{display:block;margin-top:.6rem}
+.vp-voice{flex:none;width:6.6rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp-tempo:disabled{opacity:.35}
+.vp-line{display:flex;align-items:center;gap:.6rem;margin-top:.7rem}
+.vp-label{font-size:.8rem;color:var(--muted);min-width:6.5rem}
+.vp-tempo{flex:1;min-width:0;accent-color:var(--accent)}
+.vp-value{font-size:.85rem;color:var(--text2);width:2.8rem;text-align:right;font-variant-numeric:tabular-nums}
+.vp-loop{display:flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.85rem;color:var(--text2)}
+
+@media print{
+  .header,.toolbar,.no-print{display:none!important}
+  .main{max-width:none;padding:0}
+  .song-print{page-break-after:always;padding:1.2cm}
+  .song-print:last-child{page-break-after:auto}
+  body{background:#fff}
+  .lyrics-view{font-size:13pt}
+  .lyrics-label{font-size:9pt;color:#555}
+  .scores img{border:none;page-break-inside:avoid;cursor:default}
+}
+</style>
+  <script data-goatcounter="https://dfoerder.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useMemo} = React;
+
+// Die Sammlung (mit Notenbildern) liegt in IndexedDB – localStorage hat auf iOS nur ~5 MB.
+// Ältere Versionen speicherten sie unter LS_COLLECTION; sie wird beim ersten Laden übernommen.
+const LS_COLLECTION = 'lyrics-sammlung';
+const DB_NAME = 'lyrics-liste';
+const DB_STORE = 'daten';
+const DB_KEY_COLLECTION = 'sammlung';
+// Eigene Listen der Familienmitglieder: nur Verweise auf Lied-ids, bleiben beim Import erhalten
+const LS_MY_LISTS = 'lyrics-eigene-listen';
+// Schriftgröße der Liedtexte, pro Gerät gemerkt (Index in FONT_SCALES)
+const LS_FONT_SIZE = 'lyrics-schriftgroesse';
+// Favoriten: Lied-ids in eigener Reihenfolge, pro Gerät, bleiben beim Import erhalten
+const LS_FAVORITES = 'lyrics-favoriten';
+// Noten in der Liedansicht anzeigen (true/false), pro Gerät für alle Lieder gemerkt
+const LS_SHOW_SCORES = 'lyrics-noten-zeigen';
+// Gitarrenakkorde über dem Text zeigen (true/false) und Transponierung je Lied ({id: Halbtöne})
+const LS_SHOW_CHORDS = 'lyrics-akkorde-zeigen';
+const LS_KEY = 'lyrics-tonart';   // gewählte Zieltonart je Lied: {id: Tonhöhenklasse 0–11}
+const LS_SCORE_HIDDEN = 'lyrics-noten-stimmen';   // in den Noten ausgeblendete Stimmen je Lied: {id: [Namen]}
+// Darstellung: 'auto' (wie iPhone), 'hell', 'dunkel' – wird auch im <head> vor dem Zeichnen gelesen
+const LS_THEME = 'lyrics-darstellung';
+const THEMES = {auto: 'Automatisch (wie iPhone)', hell: 'Immer hell', dunkel: 'Immer dunkel'};
+function applyTheme(mode){
+  const el = document.documentElement;
+  if(mode==='hell') el.setAttribute('data-theme','light');
+  else if(mode==='dunkel') el.setAttribute('data-theme','dark');
+  else el.removeAttribute('data-theme');
+  const dark = mode==='dunkel' || (mode!=='hell' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', dark ? '#1b252b' : '#2a4a5a');
+}
+// Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
+// mehrere Änderungen am selben Tag: -2, -3, … anhängen
+const APP_VERSION = '2026-12-10';
+
+const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
+const DEFAULT_FONT_INDEX = 1;
+const LS_LEGACY = ['lyrics-lists','lyrics-songs'];
+const FILE_TYPE = 'lyrics-liste-sammlung';
+const ALL_ID = '__alle__';
+const FAV_ID = '__favoriten__';
+
+function uid(){ return 'meine-' + Math.random().toString(36).slice(2,8) + Date.now().toString(36); }
+
+function lieder(n){ return n + ' ' + (n===1 ? 'Lied' : 'Lieder'); }
+
+function loadJSON(key, fallback){
+  try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch(e){ return fallback; }
+}
+
+function str(v){ return v==null ? '' : String(v).trim(); }
+
+function idbRun(mode, fn){
+  return new Promise((resolve,reject)=>{
+    const open = indexedDB.open(DB_NAME, 1);
+    open.onupgradeneeded = ()=>open.result.createObjectStore(DB_STORE);
+    open.onerror = ()=>reject(open.error);
+    open.onsuccess = ()=>{
+      const db = open.result;
+      const tx = db.transaction(DB_STORE, mode);
+      const req = fn(tx.objectStore(DB_STORE));
+      tx.oncomplete = ()=>{ db.close(); resolve(req.result); };
+      tx.onabort = ()=>{ db.close(); reject(tx.error || new Error('Speichern abgebrochen')); };
+    };
+  });
+}
+
+async function loadCollection(){
+  try{
+    const stored = await idbRun('readonly', st=>st.get(DB_KEY_COLLECTION));
+    if(stored) return stored;
+    const legacy = loadJSON(LS_COLLECTION, null);
+    if(legacy){
+      await idbRun('readwrite', st=>st.put(legacy, DB_KEY_COLLECTION));
+      localStorage.removeItem(LS_COLLECTION);   // erst nach erfolgreichem Übertragen
+    }
+    return legacy;
+  }catch(e){
+    return loadJSON(LS_COLLECTION, null);       // ohne IndexedDB weiter wie bisher
+  }
+}
+
+async function saveCollection(collection){
+  try{
+    await idbRun('readwrite', st=>collection ? st.put(collection, DB_KEY_COLLECTION) : st.delete(DB_KEY_COLLECTION));
+  }catch(e){
+    if(!collection){ localStorage.removeItem(LS_COLLECTION); return; }
+    try{ localStorage.setItem(LS_COLLECTION, JSON.stringify(collection)); }
+    catch(e2){ throw new Error('Auf diesem Gerät ist nicht genug Speicher frei, um die Lieder zu speichern.'); }
+  }
+}
+
+// Bittet iOS, die Daten bei Speicherknappheit nicht automatisch zu löschen
+function requestPersistentStorage(){
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+}
+
+function cleanLyrics(text){
+  return text
+    .replace(/\r\n/g,'\n')
+    .split('\n')
+    .map(l=>l.replace(/[ \t]+$/,'').replace(/^[ \t]+/,''))
+    .join('\n')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
+}
+
+function sortSongs(arr){
+  return arr.slice().sort((a,b)=>a.title.localeCompare(b.title,'de'));
+}
+
+// ---------- Volltextsuche (nur auf dem Gerät, fehlertolerant)
+// Groß/klein, Satzzeichen und Umlaute egal (ö = o = oe), Wortanfänge genügen,
+// ab 4 Buchstaben 1 Tippfehler erlaubt, ab 7 Buchstaben 2. Alle Suchwörter müssen vorkommen.
+function normalizeSearch(s){
+  return (s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+function searchWords(s){ const n = normalizeSearch(s); return n ? n.split(' ') : []; }
+
+function editDistance(a, b, max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev = Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i]; let rowMin=i;
+    for(let j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      rowMin=Math.min(rowMin,cur[j]);
+    }
+    if(rowMin>max) return max+1;
+    prev=cur;
+  }
+  return prev[b.length];
+}
+
+// 3 = Wort beginnt mit dem Suchwort, 1 = mit Tippfehlern ähnlich, 0 = kein Treffer
+function wordMatch(token, word){
+  if(word.startsWith(token)) return 3;
+  const max = token.length>=7 ? 2 : token.length>=4 ? 1 : 0;
+  if(!max) return 0;
+  const d = Math.min(editDistance(token, word, max), editDistance(token, word.slice(0, token.length), max));
+  return d<=max ? 1 : 0;
+}
+function tokenMatch(token, words){
+  let best = 0;
+  for(const w of words){ const m = wordMatch(token, w); if(m>best){ best=m; if(best===3) break; } }
+  return best;
+}
+
+function buildSearchIndex(songs){
+  return Object.values(songs).map(s=>{
+    const lines = (s.lyrics||'').split('\n').filter(l=>l.trim()).map(l=>({text:l, words:new Set(searchWords(l))}));
+    return {
+      song: s,
+      title: new Set(searchWords(s.title)),
+      people: new Set(searchWords([s.performer, s.writers].join(' '))),
+      lyrics: new Set(lines.flatMap(l=>[...l.words])),
+      lines
+    };
+  });
+}
+
+function searchSongs(index, query){
+  const tokens = searchWords(query);
+  if(!tokens.length) return [];
+  const results = [];
+  for(const e of index){
+    let score = 0, titleHits = 0, lyricTokens = [];
+    for(const tok of tokens){
+      const t = tokenMatch(tok, e.title), p = tokenMatch(tok, e.people), l = tokenMatch(tok, e.lyrics);
+      const best = Math.max(t*3, p*2, l);
+      if(!best){ score = 0; break; }
+      score += best;
+      if(t) titleHits++;
+      if(l) lyricTokens.push(tok);
+    }
+    if(!score) continue;
+    let snippet = '';
+    if(titleHits<tokens.length && lyricTokens.length){
+      // Zeile mit den meisten Treffern als Fundstelle zeigen
+      let bestLine = null, bestCount = 0;
+      for(const line of e.lines){
+        const c = lyricTokens.reduce((n,tok)=>n+(tokenMatch(tok, line.words)?1:0), 0);
+        if(c>bestCount){ bestCount=c; bestLine=line; }
+      }
+      if(bestLine) snippet = bestLine.text;
+    }
+    results.push({song: e.song, score, snippet});
+  }
+  return results.sort((a,b)=>b.score-a.score || a.song.title.localeCompare(b.song.title,'de'));
+}
+
+// Mit Interpret: „Interpret · Jahr“ (Songwriter separat). Ohne Interpret (z.B. Choräle):
+// „Songwriter · Jahr“ in einer Zeile, ohne Beschriftung.
+function songSubline(s){
+  return [s.performer || s.writers, s.year].filter(Boolean).join(' · ');
+}
+
+function listSubline(s){
+  return [songSubline(s), s.scores && s.scores.length ? '♪ Noten' : '', s.voices && s.voices.length ? '♫ Stimmen' : ''].filter(Boolean).join(' · ');
+}
+
+function formatVersion(v){
+  const m = /^(\d{4}-\d{2}-\d{2})(?:-(\d+))?$/.exec(v);
+  return (m ? formatDate(m[1]) + (m[2] ? ` (${m[2]})` : '') : v) + (window.IS_DEV ? ' · DEV' : '');
+}
+
+function formatDate(value){
+  if(!value) return '';
+  const d = new Date(value);
+  return isNaN(d) ? value : d.toLocaleDateString('de-DE');
+}
+
+function readFileAsText(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(reader.result);
+    reader.onerror = ()=>reject(reader.error);
+    reader.readAsText(file);
+  });
+}
+
+function parseCollection(text){
+  let data;
+  try{ data = JSON.parse(text); }
+  catch(e){ throw new Error('Datei ist kein gültiges JSON.'); }
+  if(!data || data.type!==FILE_TYPE || !Array.isArray(data.songs)){
+    throw new Error('Diese Datei ist keine Lieder-Sammlung für die Lyrics-Liste.');
+  }
+  const songs = {};
+  data.songs.forEach(s=>{
+    if(!s || !str(s.id) || !str(s.title)) return;
+    const id = str(s.id);
+    songs[id] = {
+      id,
+      title: str(s.title),
+      writers: str(s.writers),
+      performer: str(s.performer),
+      year: str(s.year),
+      lyrics: cleanLyrics(str(s.lyrics))
+    };
+    const scores = (Array.isArray(s.scores) ? s.scores : [])
+      .filter(x=>typeof x==='string' && /^data:image\/(gif|png|jpeg|webp);base64,/.test(x));
+    if(scores.length) songs[id].scores = scores;
+    const voices = (Array.isArray(s.voices) ? s.voices : [])
+      .filter(v=>v && str(v.name) && typeof v.midi==='string' && /^data:audio\/(midi|mid|x-midi);base64,/.test(v.midi))
+      .map(v=>({name: str(v.name), midi: v.midi}));
+    if(voices.length) songs[id].voices = voices;
+    if(/^https:\/\/\S+$/.test(str(s.link))) songs[id].link = str(s.link);
+    if(str(s.updated) && !isNaN(Date.parse(str(s.updated)))) songs[id].updated = str(s.updated);
+    if(typeof s.musicxml==='string' && /<score-partwise/.test(s.musicxml.slice(0,3000))) songs[id].musicxml = s.musicxml;
+    const tags = (Array.isArray(s.tags) ? s.tags : []).map(str).filter(Boolean);
+    if(tags.length) songs[id].tags = [...new Set(tags)];
+    if(str(s.chords) && cleanLyrics(stripChords(str(s.chords))) === songs[id].lyrics){
+      songs[id].chords = str(s.chords).replace(/\r\n/g,'\n');
+      const capo = parseInt(s.capo, 10);
+      if(capo>0 && capo<12) songs[id].capo = capo;
+    }
+  });
+  if(Object.keys(songs).length===0) throw new Error('Die Datei enthält keine Lieder.');
+  const lists = (Array.isArray(data.lists) ? data.lists : [])
+    .filter(l=>l && str(l.id) && str(l.name) && Array.isArray(l.songIds))
+    .map(l=>({id: str(l.id), name: str(l.name), songIds: l.songIds.map(str).filter(id=>songs[id])}));
+  const tagCategories = (Array.isArray(data.tagCategories) ? data.tagCategories : [])
+    .filter(c=>c && str(c.id) && str(c.name)).map(c=>({id: str(c.id), name: str(c.name)}));
+  const tags = (Array.isArray(data.tags) ? data.tags : [])
+    .filter(t=>t && str(t.id) && str(t.name) && str(t.categoryId))
+    .map(t=>({id: str(t.id), name: str(t.name), categoryId: str(t.categoryId)}));
+  return {created: str(data.created), lists, songs, tagCategories, tags};
+}
+
+// Zeitstempel der Textfassung (UTC, sekundengenau) – damit lässt sich beim Import erkennen,
+// welche Fassung neuer ist. Lieder ohne Zeitstempel gelten als älter als jedes mit.
+function nowStamp(){ return new Date().toISOString().replace(/\.\d+Z$/,'Z'); }
+function stampTime(s){ const t = Date.parse(s||''); return isNaN(t) ? -Infinity : t; }
+function formatStamp(s){
+  const t = stampTime(s);
+  if(t===-Infinity) return 'ohne Zeitstempel';
+  return new Date(t).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+const CONTENT_FIELDS = ['title','performer','writers','year','lyrics','chords','capo'];
+function sameContent(a, b){ return CONTENT_FIELDS.every(k=>(a[k]||'')===(b[k]||'')); }
+
+// Vergleicht eine Import-Datei mit dem Gerät: neu, wird ersetzt, gleich, oder Konflikt
+// (auf dem Gerät gibt es eine neuere bzw. selbst bearbeitete Fassung ohne Zeitstempel).
+function analyzeImport(current, incoming){
+  const r = {added: [], updated: [], same: [], conflicts: []};
+  Object.values(incoming.songs).forEach(f=>{
+    const d = current && current.songs[f.id];
+    if(!d) r.added.push(f.id);
+    else if(sameContent(d, f)) r.same.push(f.id);
+    else if(stampTime(d.updated) > stampTime(f.updated) || (d.edited && !d.updated)) r.conflicts.push(f.id);
+    else r.updated.push(f.id);
+  });
+  // Listen: Hat jemand eine mitgeschickte Liste auf dem Gerät geändert und kommt sie anders
+  // wieder, wird gefragt, welche Fassung bleibt.
+  r.listConflicts = (incoming.lists||[]).filter(f=>{
+    const d = current && current.lists.find(x=>x.id===f.id);
+    return d && d.edited && !sameList(d, f);
+  }).map(f=>f.id);
+  return r;
+}
+function sameList(a, b){
+  return a.name===b.name && a.songIds.length===b.songIds.length && a.songIds.every((id,i)=>id===b.songIds[i]);
+}
+
+// Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
+// aus der Datei ersetzt, alles andere auf dem Gerät bleibt. Listen ebenso nach id.
+function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
+  const keep = new Set(keepDeviceIds||[]);
+  const keepLists = new Set(keepListIds||[]);
+  const songs = {...(current ? current.songs : {})};
+  Object.values(incoming.songs).forEach(s=>{
+    // Tags werden zusammengeführt (Datei + Gerät), auch wenn die Fassung auf dem Gerät bleibt
+    const d = songs[s.id];
+    const tags = [...new Set([...((d && d.tags) || []), ...(s.tags || [])])];
+    const next = keep.has(s.id) ? d : {...s};
+    if(!next) return;
+    songs[s.id] = tags.length ? {...next, tags} : next;
+  });
+  const lists = (current ? current.lists : []).map(l=>keepLists.has(l.id) ? l : incoming.lists.find(x=>x.id===l.id) || l);
+  incoming.lists.forEach(l=>{ if(!lists.some(x=>x.id===l.id)) lists.push(l); });
+  // Ein Lied, das mit der Datei (wieder) kommt, ist nicht mehr gelöscht
+  const trash = {...((current && current.trash) || {})};
+  Object.keys(incoming.songs).forEach(id=>{ if(!keep.has(id)) delete trash[id]; });
+  // Tag-Kategorien und Tags nach id zusammenführen; vorhandene (evtl. umbenannte) bleiben
+  const tagCategories = [...((current && current.tagCategories) || [])];
+  (incoming.tagCategories || []).forEach(c=>{ if(!tagCategories.some(x=>x.id===c.id)) tagCategories.push(c); });
+  const tags = [...((current && current.tags) || [])];
+  (incoming.tags || []).forEach(t=>{ if(!tags.some(x=>x.id===t.id)) tags.push(t); });
+  return {created: incoming.created || (current && current.created) || '', lists, songs, trash, tagCategories, tags};
+}
+
+function slugify(s){
+  return (s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+
+// ---------- Papierkorb: Gelöschte Lieder bleiben in collection.trash, bis sie endgültig
+// entfernt werden. trash = { [id]: {song, deletedAt, lists: [{id, name, pos}]} } – die
+// Listen-Zugehörigkeit (mitgeschickte Listen) wird gemerkt, damit Wiederherstellen das Lied
+// wieder an seine Stelle setzt (auch eine mitgelöschte Liste entsteht neu).
+function trashSongs(coll, ids){
+  const remove = new Set(ids.filter(id=>coll.songs[id]));
+  if(!remove.size) return coll;
+  const songs = {...coll.songs}, trash = {...(coll.trash||{})}, now = new Date().toISOString();
+  remove.forEach(id=>{
+    trash[id] = {song: songs[id], deletedAt: now,
+      lists: coll.lists.filter(l=>l.songIds.includes(id)).map(l=>({id: l.id, name: l.name, pos: l.songIds.indexOf(id)}))};
+    delete songs[id];
+  });
+  return {...coll, songs, trash, lists: coll.lists.map(l=>({...l, songIds: l.songIds.filter(id=>!remove.has(id))}))};
+}
+function restoreSongs(coll, ids){
+  const trash = {...(coll.trash||{})}, songs = {...coll.songs};
+  const lists = coll.lists.map(l=>({...l, songIds: [...l.songIds]}));
+  const back = ids.filter(id=>trash[id]);
+  back.flatMap(id=>trash[id].lists.map(m=>({...m, songId: id}))).sort((a,b)=>a.pos-b.pos).forEach(m=>{
+    let l = lists.find(x=>x.id===m.id);
+    if(!l){ l = {id: m.id, name: m.name, songIds: []}; lists.push(l); }
+    if(!l.songIds.includes(m.songId)) l.songIds.splice(Math.min(m.pos, l.songIds.length), 0, m.songId);
+  });
+  back.forEach(id=>{ songs[id] = trash[id].song; delete trash[id]; });
+  return {...coll, songs, lists, trash};
+}
+
+function RestoreDialog({trash, onRestore, onClose}){
+  const entries = Object.values(trash).sort((a,b)=>b.deletedAt.localeCompare(a.deletedAt));
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Gelöschte Lieder</h3>
+        <p>Antippen stellt ein Lied wieder her – auch in den Listen, in denen es war.</p>
+        <div className="picker-list">
+          {entries.map(e=>(
+            <div className="picker-item" key={e.song.id} onClick={()=>onRestore([e.song.id])}>
+              {e.song.title}<div className="artist">gelöscht {formatStamp(e.deletedAt)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={onClose}>Schliessen</button>
+          <button className="btn btn-primary" onClick={()=>onRestore(entries.map(e=>e.song.id))}>Alle wiederherstellen</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function newSongId(title){
+  const slug = slugify(title).slice(0,40) || 'lied';
+  return 'app-' + slug + '-' + Math.random().toString(36).slice(2,6);
+}
+
+// Lieder als Import-Datei über das Teilen-Fenster weitergeben (z.B. WhatsApp an die Familie).
+// Ohne Teilen-Funktion (Desktop) wird die Datei heruntergeladen.
+// ---------- Dateien: Noten (PDF/Bilder) und Übungsstimmen (MIDI) hochladen und wieder sichern
+function bytesToDataUri(bytes, mime){
+  let s = '';
+  for(let i=0; i<bytes.length; i+=0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+  return `data:${mime};base64,` + btoa(s);
+}
+function dataUriToBytes(uri){
+  const b = atob(uri.split(',')[1]), out = new Uint8Array(b.length);
+  for(let i=0; i<b.length; i++) out[i] = b.charCodeAt(i);
+  return out;
+}
+function readFileBytes(file){ return file.arrayBuffer().then(b=>new Uint8Array(b)); }
+
+// pdf.js wird nur beim Hochladen eines PDFs geladen (braucht dann Internet)
+let pdfjsPromise = null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsPromise) pdfjsPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = ()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; resolve(window.pdfjsLib); };
+    s.onerror = ()=>{ pdfjsPromise = null; reject(new Error('PDF-Leser konnte nicht geladen werden – ist das Gerät online?')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsPromise;
+}
+// Leeren weißen Rand abschneiden (wie tools/pdf_seiten.swift), bis auf 24 px
+function trimCanvas(c){
+  const ctx = c.getContext('2d'), {width: w, height: h} = c, d = ctx.getImageData(0,0,w,h).data;
+  let top = h, left = w, right = -1, bottom = -1;
+  for(let y=0; y<h; y+=2) for(let x=0; x<w; x+=2){
+    const i = (y*w + x)*4;
+    if(d[i] < 200 || d[i+1] < 200 || d[i+2] < 200){ if(y<top) top=y; if(y>bottom) bottom=y; if(x<left) left=x; if(x>right) right=x; }
+  }
+  if(right < 0) return c;
+  const pad = 24, x0 = Math.max(0,left-pad), y0 = Math.max(0,top-pad), x1 = Math.min(w,right+pad), y1 = Math.min(h,bottom+pad);
+  const out = document.createElement('canvas'); out.width = x1-x0; out.height = y1-y0;
+  out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+async function pdfToScores(file){
+  const pdfjs = await loadPdfJs();
+  const pdf = await pdfjs.getDocument({data: await readFileBytes(file)}).promise;
+  const pages = [];
+  for(let n=1; n<=pdf.numPages; n++){
+    const page = await pdf.getPage(n);
+    const base = page.getViewport({scale: 1});
+    const vp = page.getViewport({scale: Math.max(2, 1100/base.width)});
+    const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+    // intent 'print': zeichnet ohne requestAnimationFrame – klappt auch, wenn die App gerade im Hintergrund ist
+    await page.render({canvasContext: ctx, viewport: vp, intent: 'print'}).promise;
+    pages.push(trimCanvas(c).toDataURL('image/jpeg', 0.85));
+  }
+  return pages;
+}
+async function filesToScores(files){
+  const out = [];
+  for(const f of files){
+    if(/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) out.push(...await pdfToScores(f));
+    else if(/^image\/(png|jpeg|gif|webp)$/.test(f.type)) out.push(bytesToDataUri(await readFileBytes(f), f.type));
+    else throw new Error(`${f.name}: bitte PDF, PNG oder JPEG wählen.`);
+  }
+  return out;
+}
+
+// MIDI in Spuren zerlegen bzw. zusammensetzen (Format 1: Steuerspur + eine Spur je Stimme)
+function midiChunks(bytes){
+  const u32 = p=>((bytes[p]<<24)|(bytes[p+1]<<16)|(bytes[p+2]<<8)|bytes[p+3])>>>0;
+  const id = p=>String.fromCharCode(bytes[p],bytes[p+1],bytes[p+2],bytes[p+3]);
+  if(id(0)!=='MThd') throw new Error('keine MIDI-Datei');
+  const hlen = u32(4), format = (bytes[8]<<8)|bytes[9], division = (bytes[12]<<8)|bytes[13];
+  const tracks = []; let p = 8 + hlen;
+  while(p+8 <= bytes.length){
+    const len = u32(p+4);
+    if(id(p)==='MTrk') tracks.push(bytes.subarray(p+8, Math.min(p+8+len, bytes.length)));
+    p += 8 + len;
+  }
+  return {format, division, tracks};
+}
+function trackInfo(data){
+  let p = 0, status = 0, notes = 0, name = '';
+  const vlq = ()=>{ let v=0,b; do{ b=data[p++]; v=(v<<7)|(b&0x7f); }while(b&0x80 && p<data.length); return v; };
+  while(p < data.length){
+    vlq();
+    const b = data[p];
+    if(b===0xFF){ p++; const type = data[p++], l = vlq();
+      if(type===0x03 && !name) name = new TextDecoder().decode(data.subarray(p, p+l)); p += l; continue; }
+    if(b===0xF0 || b===0xF7){ p++; p += vlq(); continue; }
+    if(b & 0x80){ status = b; p++; }
+    const hi = status & 0xF0, d1 = data[p++], d2 = (hi===0xC0 || hi===0xD0) ? 0 : data[p++];
+    if(hi===0x90 && d2>0) notes++;
+  }
+  return {notes, name};
+}
+function buildMidi(division, tracks){
+  const parts = [], u32 = v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+  parts.push(new Uint8Array([77,84,104,100, 0,0,0,6, 0,1, (tracks.length>>8)&255, tracks.length&255, (division>>8)&255, division&255]));
+  tracks.forEach(tr=>{ parts.push(new Uint8Array([77,84,114,107, ...u32(tr.length)])); parts.push(tr); });
+  const out = new Uint8Array(parts.reduce((n,a)=>n+a.length, 0)); let o = 0;
+  parts.forEach(a=>{ out.set(a, o); o += a.length; });
+  return out;
+}
+const VOICE_ORDER = ['Sopran','Alt','Tenor','Bass'];
+function voiceName(raw, fallback){
+  const n = (raw||'').trim(), l = n.toLowerCase();
+  if(/^sopran/.test(l)) return 'Sopran';
+  if(/^alt/.test(l)) return 'Alt';
+  if(/^tenor/.test(l)) return 'Tenor';
+  if(/^(bass|base)/.test(l)) return 'Bass';
+  const m = /^voice\s*(\d+)/.exec(l); if(m) return 'Stimme ' + m[1];
+  return n || fallback;
+}
+// Eine Datei mit mehreren Stimmspuren wird aufgeteilt; eine einstimmige Datei ergibt eine Stimme
+// (Name aus dem Dateiende -s/-a/-t/-b, sonst „Alle“).
+function midiFileToVoices(bytes, filename){
+  const {division, tracks} = midiChunks(bytes);
+  const infos = tracks.map(trackInfo);
+  const noteIdx = infos.map((x,i)=>x.notes ? i : -1).filter(i=>i>=0);
+  if(noteIdx.length < 2){
+    const m = /-([satb])\.midi?$/i.exec(filename||'');
+    const name = m ? {s:'Sopran', a:'Alt', t:'Tenor', b:'Bass'}[m[1].toLowerCase()] : 'Alle';
+    return [{name, midi: bytesToDataUri(bytes, 'audio/midi')}];
+  }
+  const conductor = infos[0].notes ? [] : [tracks[0]];
+  return noteIdx.map((i,k)=>({name: voiceName(infos[i].name, 'Stimme ' + (k+1)),
+    midi: bytesToDataUri(buildMidi(division, [...conductor, tracks[i]]), 'audio/midi')}));
+}
+// .mxl ist ein ZIP mit der Partitur darin; DecompressionStream kann das ohne Bibliothek entpacken
+async function mxlToXml(bytes){
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = bytes.length - 22;
+  while(end>=0 && view.getUint32(end, true)!==0x06054b50) end--;
+  if(end<0) throw new Error('Die .mxl-Datei ist beschädigt.');
+  const entries = {}, decoder = new TextDecoder('utf-8');
+  let p = view.getUint32(end+16, true);
+  for(let i=view.getUint16(end+10, true); i>0; i--){
+    const nameLen = view.getUint16(p+28, true);
+    entries[decoder.decode(bytes.subarray(p+46, p+46+nameLen))] =
+      {method: view.getUint16(p+10, true), size: view.getUint32(p+20, true), offset: view.getUint32(p+42, true)};
+    p += 46 + nameLen + view.getUint16(p+30, true) + view.getUint16(p+32, true);
+  }
+  async function read(name){
+    const e = entries[name], start = e.offset + 30 + view.getUint16(e.offset+26, true) + view.getUint16(e.offset+28, true);
+    const data = bytes.subarray(start, start+e.size);
+    if(e.method===0) return decoder.decode(data);
+    if(typeof DecompressionStream==='undefined') throw new Error('Dieses Gerät kann .mxl nicht entpacken. Bitte als unkomprimiertes .musicxml exportieren.');
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  }
+  let root = null;
+  if(entries['META-INF/container.xml']){
+    const m = /full-path="([^"]+)"/.exec(await read('META-INF/container.xml'));
+    if(m && entries[m[1]]) root = m[1];
+  }
+  root = root || Object.keys(entries).find(n=>/\.(musicxml|xml)$/i.test(n) && !n.startsWith('META-INF/'));
+  if(!root) throw new Error('In der .mxl-Datei ist keine Partitur.');
+  return read(root);
+}
+async function fileToMusicXml(file){
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let xml;
+  if(bytes[0]===0x50 && bytes[1]===0x4B) xml = await mxlToXml(bytes);
+  else xml = new TextDecoder(bytes[0]===0xFF && bytes[1]===0xFE ? 'utf-16le' : 'utf-8').decode(bytes);
+  if(/<score-timewise/.test(xml.slice(0,3000))) throw new Error(`${file.name}: diese MusicXML-Form (score-timewise) kann die App nicht zeichnen.`);
+  if(!/<score-partwise/.test(xml.slice(0,3000))) throw new Error(`${file.name}: bitte eine MusicXML-Datei wählen (.musicxml, .xml oder .mxl).`);
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if(doc.querySelector('parsererror') || !doc.querySelector('note')) throw new Error(`${file.name}: in dieser MusicXML-Datei sind keine lesbaren Noten.`);
+  return xml;
+}
+async function filesToVoices(files){
+  let out = [];
+  for(const f of files){
+    if(!/\.midi?$/i.test(f.name) && !/midi/.test(f.type)) throw new Error(`${f.name}: bitte eine MIDI-Datei (.mid) wählen.`);
+    out = out.concat(midiFileToVoices(await readFileBytes(f), f.name));
+  }
+  const order = n=>{ const i = VOICE_ORDER.indexOf(n); return i<0 ? 99 : i; };
+  return out.sort((a,b)=>order(a.name)-order(b.name));
+}
+function voicesToMidi(voices){
+  const parsed = voices.map(v=>midiChunks(dataUriToBytes(v.midi)));
+  const first = parsed[0], conductor = trackInfo(first.tracks[0]).notes ? [] : [first.tracks[0]];
+  const noteTracks = parsed.flatMap(m=>m.tracks.filter(tr=>trackInfo(tr).notes));
+  return buildMidi(first.division, [...conductor, ...noteTracks]);
+}
+
+// Notenbilder als ein PDF (je Bild eine Seite, 144 dpi) – ohne Bibliothek
+async function scoresToPdf(scores){
+  const imgs = [];
+  for(const src of scores){
+    const img = await new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = rej; i.src = src; });
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0);
+    imgs.push({w: c.width, h: c.height, jpg: dataUriToBytes(c.toDataURL('image/jpeg', 0.9))});
+  }
+  const enc = new TextEncoder(), chunks = [], offsets = [];
+  let len = 0;
+  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const obj = (n, body)=>{ offsets[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
+  add('%PDF-1.4\n');
+  const kids = imgs.map((_,i)=>`${3+3*i} 0 R`).join(' ');
+  obj(1, ()=>add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, ()=>add(`<< /Type /Pages /Kids [${kids}] /Count ${imgs.length} >>`));
+  imgs.forEach((im,i)=>{
+    const W = (im.w/2).toFixed(2), H = (im.h/2).toFixed(2), pg = 3+3*i;
+    const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(pg, ()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${pg+2} 0 R >> >> /Contents ${pg+1} 0 R >>`));
+    obj(pg+1, ()=>add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+    obj(pg+2, ()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.length} >>\nstream\n`); add(im.jpg); add('\nendstream'); });
+  });
+  const n = 3 + 3*imgs.length, xref = len;
+  add(`xref\n0 ${n}\n0000000000 65535 f \n` + offsets.slice(1).map(o=>String(o).padStart(10,'0') + ' 00000 n \n').join(''));
+  add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(len); let o = 0;
+  chunks.forEach(c=>{ out.set(c, o); o += c.length; });
+  return out;
+}
+
+// MusicXML-Partitur als PDF (A4 hoch), gezeichnet wie in der Liedansicht: in der gewählten Tonart
+// und ohne ausgeblendete Stimmen (xml kommt schon so vorbereitet). Titel steht über der ersten Seite.
+function loadImage(src){
+  return new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>rej(new Error('Notenseite konnte nicht gezeichnet werden.')); i.src = src; });
+}
+async function musicXmlToPdf(xml, title){
+  const lib = await loadOsmd();
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const root = doc.documentElement;
+  [...root.children].filter(e=>['work', 'movement-number', 'movement-title'].includes(e.tagName)).forEach(e=>e.remove());
+  const mt = doc.createElement('movement-title'); mt.textContent = title;
+  root.insertBefore(mt, root.firstElementChild);
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-10000px;top:0;width:820px;background:#fff;color:#000';
+  document.body.appendChild(host);
+  try{
+    const osmd = new lib.OpenSheetMusicDisplay(host, {
+      backend: 'svg', autoResize: false, pageFormat: 'A4_P', pageBackgroundColor: '#FFFFFF',
+      drawTitle: true, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false,
+      drawPartNames: false, drawMeasureNumbers: false
+    });
+    await osmd.load(new XMLSerializer().serializeToString(doc));
+    osmd.render();
+    const pages = [];
+    for(const svg of host.querySelectorAll('svg')){
+      const box = svg.getBoundingClientRect();
+      const w = box.width || svg.width.baseVal.value, h = box.height || svg.height.baseVal.value;
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+      const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)));
+      const c = document.createElement('canvas');
+      c.width = 1190; c.height = Math.round(1190 * h / w);   // 1190 px = 595 pt = A4-Breite in scoresToPdf
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      pages.push(c.toDataURL('image/jpeg', 0.92));
+    }
+    if(!pages.length) throw new Error('Die Noten ergaben keine Seite.');
+    return await scoresToPdf(pages);
+  }finally{ host.remove(); }
+}
+
+// Akkordblatt als PDF (A4 hoch), wie die Akkord-Ansicht: Akkorde in der gewählten Tonart über der
+// Silbe, Wörter brechen nie mittendrin. Gezeichnet auf Canvas (1190 px = 595 pt Breite), Seiten → scoresToPdf.
+function chordSheetToPdf({title, sub, text, shift, german, flat}){
+  const W = 1190, H = 1684, M = 100, maxW = W - 2*M;
+  const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  const TEXT = `30px ${FONT}`, CHORD = `bold 26px ${FONT}`, LABEL = `bold 22px ${FONT}`;
+  const ctx = document.createElement('canvas').getContext('2d');
+  const width = (str, font)=>{ ctx.font = font; return ctx.measureText(str).width; };
+  // Zeilen in Zeichenbefehle zerlegen: {h, draw(ctx, y)}
+  const rows = [];
+  const plainRow = (str, font, color, h)=>rows.push({h, draw:(c,y)=>{ c.font = font; c.fillStyle = color; c.fillText(str, M, y + h - 10); }});
+  text.split('\n').forEach(line=>{
+    if(!line.trim()){ rows.push({h: 22, draw: ()=>{}}); return; }
+    const plain = stripChords(line);
+    if(SECTION_LABEL.test(plain.trim())){ plainRow(plain.trim().replace(/:$/,'').toUpperCase(), LABEL, '#2a6a7a', 40); return; }
+    const hasChord = /\[/.test(line);
+    // Wörter messen; ohne Akkorde einfach Text-Wörter
+    const words = hasChord ? chordWords(line) : plain.split(/( )/).filter(Boolean).map(w=>w===' ' ? ' ' : [{chord: '', text: w}]);
+    const space = width(' ', TEXT);
+    let cur = [], x = 0;
+    const flush = ()=>{
+      const items = cur; cur = []; x = 0;
+      const h = hasChord ? 74 : 44;
+      rows.push({h, draw:(c,y)=>items.forEach(it=>{
+        if(it.chord){ c.font = CHORD; c.fillStyle = '#b5532a'; c.fillText(it.chord, M + it.x, y + 28); }
+        c.font = TEXT; c.fillStyle = '#111'; c.fillText(it.text, M + it.x, y + h - 12);
+      })});
+    };
+    words.forEach(w=>{
+      if(w===' '){ if(cur.length) x += space; return; }
+      const segs = w.map(p=>{
+        const chord = p.chord ? transposeChord(p.chord, shift, german, flat) : '';
+        const tw = width(p.text || '', TEXT), cw = chord ? width(chord, CHORD) + 12 : 0;
+        return {chord, text: p.text || '', w: Math.max(tw, cw)};
+      });
+      const ww = segs.reduce((a,b)=>a + b.w, 0);
+      if(cur.length && x + ww > maxW) flush();
+      segs.forEach(sg=>{ cur.push({...sg, x}); x += sg.w; });
+    });
+    if(cur.length || !rows.length) flush();
+  });
+  // Auf Seiten verteilen
+  const pages = [];
+  let c = null, y = 0;
+  const newPage = first=>{
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
+    pages.push(cv); y = M;
+    if(first){
+      c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
+      if(sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(sub, M, y + 24); y += 40; }
+      y += 24;
+    }
+  };
+  newPage(true);
+  rows.forEach(r=>{ if(y + r.h > H - M) newPage(false); r.draw(c, y); y += r.h; });
+  return scoresToPdf(pages.map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+}
+
+// Lied als Dateien wie im Ordner privat/data auf dem Mac: name.txt (Kopf „Titel, Person, Jahr“,
+// Link-Zeile, Text), name.pdf (Noten), name.mid (alle Stimmen); mit mxl {xml, key} zusätzlich die
+// gezeichnete MusicXML-Partitur als name-noten-<tonart>.pdf
+async function songFiles(song, mxl, chordSheet){
+  const base = slugify(song.title) || 'lied';
+  const person = (song.performer || song.writers || '').replace(/\s*,\s*/g, ' / ');
+  const head = [song.title, person, song.year].filter(Boolean).join(', ');
+  const txt = [head, '', ...(song.link ? [song.link, ''] : []), song.lyrics || ''].join('\n') + '\n';
+  const files = [new File([txt], base + '.txt', {type: 'text/plain'})];
+  if(song.scores && song.scores.length) files.push(new File([await scoresToPdf(song.scores)], base + '.pdf', {type: 'application/pdf'}));
+  if(mxl && mxl.xml){
+    const pdf = await musicXmlToPdf(mxl.xml, mxl.key ? `${song.title} (${mxl.key})` : song.title);
+    files.push(new File([pdf], base + '-noten' + (mxl.key ? '-' + slugify(mxl.key) : '') + '.pdf', {type: 'application/pdf'}));
+  }
+  if(chordSheet){
+    const pdf = await chordSheetToPdf({title: song.title, ...chordSheet});
+    files.push(new File([pdf], base + '-akkorde' + (chordSheet.key ? '-' + slugify(chordSheet.key) : '') + '.pdf', {type: 'application/pdf'}));
+  }
+  if(song.voices && song.voices.length) files.push(new File([voicesToMidi(song.voices)], base + '.mid', {type: 'audio/midi'}));
+  return files;
+}
+// Gibt 'retry' zurück, wenn iOS das Teilen verweigert, weil das Vorbereiten (Noten zeichnen) zu lange
+// dauerte – dann muss ein zweiter Tipp (shareFiles) das Teilen-Fenster öffnen.
+async function saveSongFiles(song, mxl, chordSheet){
+  const files = await songFiles(song, mxl, chordSheet);
+  return shareFiles(files, song.title);
+}
+async function shareFiles(files, title){
+  if(navigator.canShare && navigator.canShare({files})){
+    try{ await navigator.share({files, title}); }
+    catch(e){
+      if(e.name==='NotAllowedError') return {retry: files};
+      if(e.name!=='AbortError') throw e;
+    }
+    return null;
+  }
+  for(const f of files){
+    const url = URL.createObjectURL(f), a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  }
+  return null;
+}
+
+async function shareSongs({name, songs, lists, collection}){
+  // Selbst bearbeitete Lieder ohne Zeitstempel (vor dieser Funktion bearbeitet) bekommen jetzt einen
+  const clean = songs.map(({edited, ...s})=>edited && !s.updated ? {...s, updated: nowStamp()} : s);
+  const cleanLists = (lists||[]).map(({edited, own, shared, fixed, ...l})=>l);
+  const data = {type: FILE_TYPE, version: 2, created: new Date().toISOString().slice(0,10), lists: cleanLists, songs: clean};
+  // Nur die Tags der mitgeschickten Lieder (samt Kategorien) mitgeben
+  const usedTags = new Set(clean.flatMap(x=>x.tags || []));
+  const tags = ((collection && collection.tags) || []).filter(t=>usedTags.has(t.id));
+  if(tags.length){
+    const cats = new Set(tags.map(t=>t.categoryId));
+    data.tags = tags;
+    data.tagCategories = collection.tagCategories.filter(c=>cats.has(c.id));
+  }
+  const slug = slugify(name) || 'lieder';
+  const file = new File([JSON.stringify(data)], `lieder-${slug}-${data.created}.json`, {type: 'application/json'});
+  const text = `Lieder für die Lyrics-Liste: ${name} (${lieder(clean.length)}). `
+    + 'Datei antippen → „In Dateien sichern“, dann in der Lyrics-Liste oben rechts ⋯ → „Lieder importieren“. '
+    + 'App: https://dfoerder.github.io/lyrics-liste/';
+  if(navigator.canShare && navigator.canShare({files: [file]})){
+    try{ await navigator.share({files: [file], title: `Lieder: ${name}`, text}); }
+    catch(e){ if(e.name!=='AbortError') throw e; }
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url; a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+function ShareChooser({collection, myLists, favorites, onShare, onClose}){
+  const songs = collection.songs;
+  const options = [
+    {label: 'Alle Lieder', songs: Object.values(songs), lists: collection.lists},
+    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: []},
+    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l]})),
+    ...myLists.map(l=>{
+      const present = l.songIds.filter(id=>songs[id]);
+      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}]};
+    })
+  ].filter(o=>o.songs.length);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Lieder weitergeben</h3>
+        <p>Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.</p>
+        <div className="picker-list">
+          {options.map((o,i)=>(
+            <div className="picker-item" key={i} onClick={()=>onShare({name: o.label.replace('★ ',''), songs: o.songs, lists: o.lists})}>
+              {o.label}<div className="artist">{lieder(o.songs.length)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={onClose}>Abbrechen</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ImportDialog({collection, pending, onImport, onCancel}){
+  const a = useMemo(()=>analyzeImport(collection, pending), [collection, pending]);
+  const [useFile,setUseFile] = useState({});          // id -> true = Fassung aus der Datei
+  const [useFileList,setUseFileList] = useState({});  // Listen-id -> true = Liste aus der Datei
+  const lists = pending.lists.length;
+  const n = Object.keys(pending.songs).length;
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Lieder importieren?</h3>
+        <p>{lieder(n)}{lists ? ` in ${lists} ${lists===1?'Liste':'Listen'}` : ''}
+          {pending.created ? ` (Stand ${formatDate(pending.created)})` : ''}.
+          {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert.`
+            + ' Alle anderen Lieder und Listen bleiben erhalten.'}</p>
+        {a.conflicts.length>0 && <React.Fragment>
+          <p><strong>Auf diesem Gerät gibt es neuere Fassungen.</strong> Welche möchtest du behalten?</p>
+          <div className="conflicts">
+            {a.conflicts.map(id=>{
+              const d = collection.songs[id], f = pending.songs[id], file = !!useFile[id];
+              return (
+                <div className="conflict" key={id}>
+                  <div className="name">{d.title}{f.title!==d.title ? ` / ${f.title}` : ''}</div>
+                  <div className="choice">
+                    <button className={'btn btn-secondary' + (!file ? ' on' : '')} onClick={()=>setUseFile({...useFile, [id]: false})}>
+                      Auf diesem Gerät<br/>{d.updated ? formatStamp(d.updated) : 'bearbeitet, ohne Zeitangabe'}</button>
+                    <button className={'btn btn-secondary' + (file ? ' on' : '')} onClick={()=>setUseFile({...useFile, [id]: true})}>
+                      Aus der Datei<br/>{formatStamp(f.updated)}</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </React.Fragment>}
+        {a.listConflicts.length>0 && <React.Fragment>
+          <p><strong>Du hast {a.listConflicts.length===1 ? 'eine Liste' : 'Listen'} auf diesem Gerät geändert</strong>, und die Datei bringt eine andere Fassung mit. Welche soll bleiben?</p>
+          <div className="conflicts">
+            {a.listConflicts.map(id=>{
+              const d = collection.lists.find(l=>l.id===id), f = pending.lists.find(l=>l.id===id), file = !!useFileList[id];
+              return (
+                <div className="conflict" key={id}>
+                  <div className="name">Liste „{d.name}“{f.name!==d.name ? ` / „${f.name}“` : ''}</div>
+                  <div className="choice">
+                    <button className={'btn btn-secondary' + (!file ? ' on' : '')} onClick={()=>setUseFileList({...useFileList, [id]: false})}>
+                      Meine Fassung<br/>{lieder(d.songIds.length)}{d.updated ? `, ${formatStamp(d.updated)}` : ''}</button>
+                    <button className={'btn btn-secondary' + (file ? ' on' : '')} onClick={()=>setUseFileList({...useFileList, [id]: true})}>
+                      Aus der Datei<br/>{lieder(f.songIds.length)}{f.updated ? `, ${formatStamp(f.updated)}` : ''}</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </React.Fragment>}
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]))}>Importieren</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Confirm({title, message, confirmLabel, danger, onConfirm, onCancel}){
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>{title}</h3>
+        <p>{message}</p>
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          <button className={"btn "+(danger?"btn-danger":"btn-primary")} onClick={onConfirm}>{confirmLabel||'OK'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PromptDialog({title, label, initialValue, placeholder, confirmLabel, onSubmit, onCancel}){
+  const [value,setValue] = useState(initialValue||'');
+  const ref = useRef(null);
+  useEffect(()=>{ ref.current && ref.current.focus(); },[]);
+  function submit(){
+    const v = value.trim();
+    if(v) onSubmit(v);
+  }
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>{title}</h3>
+        <div className="field">
+          {label && <label>{label}</label>}
+          <input ref={ref} value={value} placeholder={placeholder||''}
+            onChange={e=>setValue(e.target.value)}
+            onKeyDown={e=>{ if(e.key==='Enter') submit(); if(e.key==='Escape') onCancel(); }} />
+        </div>
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          <button className="btn btn-primary" disabled={!value.trim()} onClick={submit}>{confirmLabel||'Speichern'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SongPicker({songs, excludeIds, onPick, onClose}){
+  const [q,setQ] = useState('');
+  const term = q.trim().toLowerCase();
+  const items = sortSongs(Object.values(songs)
+    .filter(s=>!excludeIds.includes(s.id))
+    .filter(s=>!term || s.title.toLowerCase().includes(term) || (s.performer||'').toLowerCase().includes(term)));
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Lieder hinzufügen</h3>
+        <div className="field">
+          <input placeholder="Suchen…" value={q} onChange={e=>setQ(e.target.value)} />
+        </div>
+        <div className="picker-list">
+          {items.length===0 && <div className="picker-empty">
+            {term ? 'Kein passendes Lied gefunden.' : 'Alle Lieder sind schon in dieser Liste.'}</div>}
+          {items.map(s=>(
+            <div className="picker-item" key={s.id} onClick={()=>onPick(s.id)}>
+              <div>{s.title}</div>
+              {songSubline(s) && <div className="artist">{songSubline(s)}</div>}
+            </div>
+          ))}
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-primary" onClick={onClose}>Fertig</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Header({title, onBack, right}){
+  return (
+    <div className="header">
+      {onBack && <button className="icon-btn" onClick={onBack}>&#8592;</button>}
+      <h1>{title}</h1>
+      {right}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Tags
+// collection.tagCategories = [{id, name}], collection.tags = [{id, name, categoryId}],
+// song.tags = [Tag-id]. Tags reisen mit der Lieder-Datei mit und werden beim Import vereinigt.
+// Vorgegebene Tags: werden auf jedem Gerät einmal angelegt (Merker LS_TAG_SEED), danach frei
+// änderbar und löschbar. Neue Vorgaben: Eintrag ergänzen und TAG_SEED_VERSION hochzählen.
+const LS_TAG_SEED = 'lyrics-tags-vorgaben';
+const TAG_SEED_VERSION = 1;
+const TAG_SEED = [{category: 'Genre', tags: ['Worship', 'Taizé', 'Kirchengesangbuch', 'Traditionell']}];
+function seedTags(coll){
+  const cats = [...tagCats(coll)], tags = [...tagList(coll)];
+  TAG_SEED.forEach(g=>{
+    let cat = cats.find(c=>c.name.toLowerCase()===g.category.toLowerCase());
+    if(!cat){ cat = {id: uniqueId('kat-' + slugify(g.category), new Set(cats.map(c=>c.id))), name: g.category}; cats.push(cat); }
+    g.tags.forEach(name=>{
+      if(tags.some(t=>t.categoryId===cat.id && t.name.toLowerCase()===name.toLowerCase())) return;
+      tags.push({id: uniqueId('tag-' + slugify(cat.name) + '-' + slugify(name), new Set(tags.map(t=>t.id))), name, categoryId: cat.id});
+    });
+  });
+  return {...coll, tagCategories: cats, tags};
+}
+function tagCats(coll){ return (coll && coll.tagCategories) || []; }
+function tagList(coll){ return (coll && coll.tags) || []; }
+function byName(a, b){ return a.name.localeCompare(b.name, 'de'); }
+function uniqueId(base, taken){
+  let id = base, n = 2;
+  while(taken.has(id)) id = base + '-' + (n++);
+  return id;
+}
+function tagSongIds(coll, tagId){
+  return Object.values(coll.songs).filter(x=>(x.tags || []).includes(tagId)).map(x=>x.id);
+}
+function setSongTags(coll, songId, tags){
+  const song = {...coll.songs[songId]};
+  if(tags.length) song.tags = tags; else delete song.tags;
+  return {...coll, songs: {...coll.songs, [songId]: song}};
+}
+function stripTags(coll, tagIds){
+  const drop = new Set(tagIds);
+  const songs = {...coll.songs};
+  Object.values(songs).forEach(x=>{
+    if(!(x.tags || []).some(t=>drop.has(t))) return;
+    const tags = x.tags.filter(t=>!drop.has(t));
+    const n = {...x}; if(tags.length) n.tags = tags; else delete n.tags;
+    songs[x.id] = n;
+  });
+  return {...coll, songs};
+}
+function songTagNames(coll, song){
+  const all = tagList(coll);
+  return (song.tags || []).map(id=>all.find(t=>t.id===id)).filter(Boolean).sort(byName).map(t=>t.name);
+}
+
+// Tags eines Liedes wählen: oben die Kategorien, darunter deren Tags zum Antippen
+function TagChooser({collection, song, onToggle, onCreateCategory, onCreateTag, onClose}){
+  const cats = tagCats(collection).slice().sort(byName);
+  const [catId,setCatId] = useState(()=>{
+    const first = tagList(collection).find(t=>(song.tags || []).includes(t.id));
+    return first ? first.categoryId : (cats[0] && cats[0].id);
+  });
+  const [newCat,setNewCat] = useState(false);
+  const [newTag,setNewTag] = useState(false);
+  const cat = cats.find(c=>c.id===catId);
+  const tags = tagList(collection).filter(t=>t.categoryId===catId).sort(byName);
+  const names = songTagNames(collection, song);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Tags</h3>
+        <p style={{marginBottom:'.6rem'}}>„{song.title}“{names.length ? ': ' + names.join(', ') : ' hat noch keine Tags.'}</p>
+        <div className="tag-cats">
+          {cats.map(c=>(
+            <button key={c.id} className={'tag-chip' + (c.id===catId ? ' on' : '')} onClick={()=>setCatId(c.id)}>{c.name}</button>
+          ))}
+          <button className="tag-chip new" onClick={()=>setNewCat(true)}>+ Kategorie</button>
+        </div>
+        {cat ? <div className="picker-list">
+            {tags.map(t=>{
+              const on = (song.tags || []).includes(t.id);
+              return (
+                <div key={t.id} className={'picker-item choice' + (on ? ' on' : '')} onClick={()=>onToggle(t.id)}>
+                  <span className="check">{on ? '✓' : ''}</span><span>{t.name}</span>
+                </div>
+              );
+            })}
+            <div className="picker-item new-list" onClick={()=>setNewTag(true)}>+ Neuer Tag in „{cat.name}“</div>
+          </div>
+          : <p className="hint">Lege zuerst eine Kategorie an, z.B. „Thema“ oder „Anlass“.</p>}
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-primary" onClick={onClose}>Fertig</button>
+        </div>
+      </div>
+      {newCat && <PromptDialog title="Neue Kategorie" label="Name der Kategorie" placeholder="z.B. Thema"
+        confirmLabel="Anlegen"
+        onSubmit={async name=>{ setNewCat(false); const id = await onCreateCategory(name); if(id) setCatId(id); }}
+        onCancel={()=>setNewCat(false)} />}
+      {newTag && <PromptDialog title="Neuer Tag" label={`Tag in „${cat.name}“`} placeholder="z.B. Dank"
+        confirmLabel="Anlegen"
+        onSubmit={async name=>{ setNewTag(false); const id = await onCreateTag(catId, name); if(id && !(song.tags || []).includes(id)) onToggle(id); }}
+        onCancel={()=>setNewTag(false)} />}
+    </div>
+  );
+}
+
+// Eine Kategorie: ihre Tags mit Anzahl Lieder
+function TagCategoryView({collection, category, onBack, onOpenTag, onCreateTag, onRename, onDelete}){
+  const [showNew,setShowNew] = useState(false);
+  const [showRename,setShowRename] = useState(false);
+  const [showDelete,setShowDelete] = useState(false);
+  const tags = tagList(collection).filter(t=>t.categoryId===category.id).sort(byName);
+  return (
+    <React.Fragment>
+      <Header title={category.name} onBack={onBack} right={
+        <ActionMenu items={[
+          {label: '+ Neuer Tag', onClick: ()=>setShowNew(true)},
+          {label: '✎ Kategorie umbenennen', onClick: ()=>setShowRename(true)},
+          {label: '🗑 Kategorie löschen', onClick: ()=>setShowDelete(true)}
+        ]} />} />
+      <div className="main">
+        <div className="section-label">Tags</div>
+        {tags.length===0 && <div className="empty">Noch keine Tags in dieser Kategorie.</div>}
+        {tags.map(t=>(
+          <ListCard key={t.id} list={t} count={tagSongIds(collection, t.id).length} onOpen={()=>onOpenTag(t.id)} />
+        ))}
+        <button className="btn-new-list" onClick={()=>setShowNew(true)}>+ Neuer Tag</button>
+      </div>
+      {showNew && <PromptDialog title="Neuer Tag" label={`Tag in „${category.name}“`} placeholder="z.B. Dank"
+        confirmLabel="Anlegen" onSubmit={name=>{ setShowNew(false); onCreateTag(category.id, name); }}
+        onCancel={()=>setShowNew(false)} />}
+      {showRename && <PromptDialog title="Kategorie umbenennen" label="Name der Kategorie" initialValue={category.name}
+        onSubmit={name=>{ setShowRename(false); onRename(name); }} onCancel={()=>setShowRename(false)} />}
+      {showDelete && <Confirm title="Kategorie löschen?"
+        message={`„${category.name}“ und ${tags.length===1 ? 'ihr Tag' : `ihre ${tags.length} Tags`} werden gelöscht und bei allen Liedern entfernt. Die Lieder selbst bleiben.`}
+        confirmLabel="Löschen" danger
+        onConfirm={()=>{ setShowDelete(false); onDelete(); }} onCancel={()=>setShowDelete(false)} />}
+    </React.Fragment>
+  );
+}
+
+function ListCard({list, count, onOpen}){
+  return (
+    <div className="card">
+      <div className="card-row" onClick={onOpen}>
+        <div className="title">{list.name}</div>
+        <div className="sub">{lieder(count)}</div>
+        <div className="chev">&#8250;</div>
+      </div>
+    </div>
+  );
+}
+
+// Suchfeld und Trefferliste – auf der Startseite (alle Lieder) und in jeder Liste (nur deren Lieder)
+function SearchField({query, onChange, placeholder}){
+  return (
+    <div className="search">
+      <input type="text" enterKeyHint="search" autoComplete="off" placeholder={placeholder} value={query}
+        onChange={e=>onChange(e.target.value)}
+        onKeyDown={e=>{ if(e.key==='Escape') onChange(''); }} />
+      {query.trim() && <button className="search-clear" title="Suche löschen" onClick={()=>onChange('')}>&#10005;</button>}
+    </div>
+  );
+}
+function SearchResults({results, onOpenSong}){
+  return (
+    <React.Fragment>
+      {results.length===0
+        ? <div className="empty">Kein Lied gefunden.</div>
+        : <div className="hint">{results.length===1 ? '1 Lied gefunden' : `${results.length} Lieder gefunden`}</div>}
+      <ul className="song-list">
+        {results.map(r=>(
+          <li className="song-item" key={r.song.id} onClick={()=>onOpenSong(r.song.id)}>
+            <div className="title">
+              <span className="song-name">{r.song.title}</span>
+              {listSubline(r.song) && <span className="artist">{listSubline(r.song)}</span>}
+              {r.snippet && <span className="snippet">„{r.snippet}“</span>}
+            </div>
+            <div className="chev">&#8250;</div>
+          </li>
+        ))}
+      </ul>
+    </React.Fragment>
+  );
+}
+
+function ClearAllConfirm({hasOwnLists, onConfirm, onCancel}){
+  return <Confirm title="Alle Lieder entfernen?"
+    message={'Alle Lieder und die mitgeschickten Listen kommen zu den gelöschten Liedern. Auf der Startseite über ⋯ → „Gelöschte wiederherstellen“ holst du sie zurück, oder du importierst die Datei erneut.'
+      + (hasOwnLists ? ' Deine eigenen Listen bleiben erhalten und füllen sich beim nächsten Import wieder.' : '')}
+    confirmLabel="Entfernen" danger onConfirm={onConfirm} onCancel={onCancel} />;
+}
+
+function HomeView({collection, myLists, favorites, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
+  const [showClear,setShowClear] = useState(false);
+  const [showNewCat,setShowNewCat] = useState(false);
+  const [showNewList,setShowNewList] = useState(false);
+  const [showShare,setShowShare] = useState(false);
+  const [showRestore,setShowRestore] = useState(false);
+  const [showPurge,setShowPurge] = useState(false);
+  const trash = (collection && collection.trash) || {};
+  const trashCount = Object.keys(trash).length;
+  const fileRef = useRef(null);
+  const songs = collection ? collection.songs : {};
+  const songCount = collection ? Object.keys(collection.songs).length : 0;
+  const openFile = ()=>fileRef.current && fileRef.current.click();
+  const searchIndex = useMemo(()=>buildSearchIndex(songs), [songs]);
+  const results = useMemo(()=>searchSongs(searchIndex, query), [searchIndex, query]);
+  const searching = query.trim().length>0;
+  return (
+    <React.Fragment>
+      <Header title="Lyrics-Liste" right={
+        <ActionMenu items={[
+          {label: '+ Neues Lied', onClick: onNewSong},
+          {label: '📥 Lieder importieren', onClick: openFile},
+          songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare(true)},
+          songCount>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
+          trashCount>0 && {label: `♻ Gelöschte wiederherstellen (${trashCount})`, onClick: ()=>setShowRestore(true)},
+          trashCount>0 && {label: `✕ Gelöschte endgültig entfernen (${trashCount})`, onClick: ()=>setShowPurge(true)},
+          {label: `🌓 Darstellung: ${THEMES[theme]}`, onClick: ()=>{
+            const order = Object.keys(THEMES);
+            onThemeChange(order[(order.indexOf(theme)+1) % order.length]);
+          }}
+        ]} />
+      } />
+      <input ref={fileRef} type="file" accept="application/json,.json" style={{display:'none'}}
+        onChange={e=>{ const f=e.target.files[0]; if(f) onImportFile(f); e.target.value=''; }} />
+      <div className="main">
+        {songCount===0 &&
+          <div className="empty">
+            Noch keine Lieder auf diesem Gerät.<br/>Importiere die Lieder-Datei, die du bekommen hast.
+            <div><button className="btn btn-primary" onClick={openFile}>Datei importieren</button></div>
+            <div><button className="btn btn-secondary" onClick={onNewSong}>+ Neues Lied anlegen</button></div>
+          </div>}
+        {songCount===0 && <VersionTap>App-Version: {formatVersion(APP_VERSION)}</VersionTap>}
+        {songCount>0 &&
+          <SearchField query={query} onChange={onQueryChange} placeholder="Lieder durchsuchen (Titel, Text, Interpret)…" />}
+        {songCount>0 && searching && <SearchResults results={results} onOpenSong={onOpenSong} />}
+        {songCount>0 && !searching &&
+          <React.Fragment>
+            <div className="card card-fav">
+              <div className="card-row" onClick={()=>onOpenList(FAV_ID)}>
+                <div className="title">&#9733; Favoriten</div>
+                <div className="sub">{lieder(favorites.filter(id=>songs[id]).length)}</div>
+                <div className="chev">&#8250;</div>
+              </div>
+            </div>
+            <div className="card card-all">
+              <div className="card-row" onClick={()=>onOpenList(ALL_ID)}>
+                <div className="title">Alle Lieder</div>
+                <div className="sub">{lieder(songCount)}</div>
+                <div className="chev">&#8250;</div>
+              </div>
+            </div>
+            <div className="section-label">Listen</div>
+            {collection.lists.map(l=>(
+              <ListCard key={l.id} list={l} count={l.songIds.length} onOpen={()=>onOpenList(l.id)} />
+            ))}
+            {myLists.map(l=>(
+              <ListCard key={l.id} list={l} count={l.songIds.filter(id=>songs[id]).length}
+                onOpen={()=>onOpenList(l.id)} />
+            ))}
+            <button className="btn-new-list" onClick={()=>setShowNewList(true)}>+ Neue Liste</button>
+            <div className="section-label">Tag-Kategorien</div>
+            {tagCats(collection).slice().sort(byName).map(c=>{
+              const n = tagList(collection).filter(t=>t.categoryId===c.id).length;
+              return (
+                <div className="card" key={c.id}>
+                  <div className="card-row" onClick={()=>onOpenTagCategory(c.id)}>
+                    <div className="title">🏷 {c.name}</div>
+                    <div className="sub">{n===1 ? '1 Tag' : `${n} Tags`}</div>
+                    <div className="chev">&#8250;</div>
+                  </div>
+                </div>
+              );
+            })}
+            <button className="btn-new-list" onClick={()=>setShowNewCat(true)}>+ Neue Tag-Kategorie</button>
+            <VersionTap>Stand Lieder: {formatDate(collection.created || collection.importedAt)} · App-Version: {formatVersion(APP_VERSION)}</VersionTap>
+          </React.Fragment>}
+      </div>
+      {showClear && <ClearAllConfirm hasOwnLists={myLists.length>0}
+        onConfirm={()=>{ setShowClear(false); onClear(); }} onCancel={()=>setShowClear(false)} />}
+      {showRestore && <RestoreDialog trash={trash}
+        onRestore={ids=>{ onRestore(ids); if(ids.length>=trashCount) setShowRestore(false); }}
+        onClose={()=>setShowRestore(false)} />}
+      {showPurge && <Confirm title="Gelöschte endgültig entfernen?"
+        message={`${lieder(trashCount)} ${trashCount===1 ? 'wird' : 'werden'} ganz von diesem Gerät entfernt und ${trashCount===1 ? 'kann' : 'können'} nicht mehr wiederhergestellt werden – nur noch über eine Lieder-Datei.`}
+        confirmLabel="Endgültig entfernen" danger
+        onConfirm={()=>{ setShowPurge(false); onPurge(); }}
+        onCancel={()=>setShowPurge(false)} />}
+      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites}
+        onShare={sel=>{ setShowShare(false); onShare(sel); }}
+        onClose={()=>setShowShare(false)} />}
+      {showNewCat && <PromptDialog title="Neue Tag-Kategorie" label="Name der Kategorie" placeholder="z.B. Thema, Anlass, Kirchenjahr"
+        confirmLabel="Anlegen"
+        onSubmit={async name=>{ setShowNewCat(false); const id = await onCreateCategory(name); if(id) onOpenTagCategory(id); }}
+        onCancel={()=>setShowNewCat(false)} />}
+      {showNewList && <PromptDialog title="Neue Liste" label="Name der Liste" placeholder="z.B. Meine Lieblingslieder"
+        confirmLabel="Anlegen"
+        onSubmit={name=>{ setShowNewList(false); onCreateMyList(name); }}
+        onCancel={()=>setShowNewList(false)} />}
+    </React.Fragment>
+  );
+}
+
+// Mitgeschickte Liste in der Listenansicht: bearbeitbar wie eine eigene (own), aber als
+// mitgeschickt markiert (shared). Unbearbeitet alphabetisch, nach dem ersten Ändern eigene Reihenfolge.
+function sharedListView(l){
+  return l ? {...l, own: true, shared: true} : null;
+}
+
+// Eigene Listen in eigener Reihenfolge, mitgeschickte alphabetisch, bis sie geändert werden
+function listSongs(list, songs){
+  const present = list.songIds.map(id=>songs[id]).filter(Boolean);
+  return (list.own && !list.shared) || list.edited ? present : sortSongs(present);
+}
+
+function ListView({list, songs, query, onQueryChange, onBack, onOpenSong, onPrint, onUpdate, onDelete, onNewSong, onShare, onClearAll, hasOwnLists, extraItems, extra}){
+  const [showPicker,setShowPicker] = useState(false);
+  const [showRename,setShowRename] = useState(false);
+  const [showDelete,setShowDelete] = useState(false);
+  const [showClear,setShowClear] = useState(false);
+  const orderedSongs = listSongs(list, songs);
+  const missing = list.songIds.length - orderedSongs.length;
+  const listIndex = useMemo(()=>buildSearchIndex(Object.fromEntries(orderedSongs.map(s=>[s.id, s]))), [list, songs]);
+  const searching = query.trim().length>0;
+  const results = useMemo(()=>searchSongs(listIndex, query), [listIndex, query]);
+
+  function move(index, delta){
+    // Verschieben innerhalb der vorhandenen Lieder; fehlende ids bleiben hinten erhalten
+    const ids = orderedSongs.map(s=>s.id);
+    const target = index + delta;
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    onUpdate({...list, songIds: [...ids, ...list.songIds.filter(id=>!songs[id])]});
+  }
+  function remove(id){
+    onUpdate({...list, songIds: list.songIds.filter(x=>x!==id)});
+  }
+
+  return (
+    <React.Fragment>
+      <Header title={list.name} onBack={onBack} right={
+        <ActionMenu items={[
+          list.own && {label: '+ Lieder hinzufügen', onClick: ()=>setShowPicker(true)},
+          list.id===ALL_ID && {label: '+ Neues Lied', onClick: onNewSong},
+          orderedSongs.length>0 && {label: '🖨 Drucken / Anzeigen', onClick: onPrint},
+          orderedSongs.length>0 && {label: '📤 Liste weitergeben', onClick: ()=>onShare({name: list.name, songs: orderedSongs,
+            lists: list.id===ALL_ID || list.id===FAV_ID ? [] : [{id: list.id, name: list.name, songIds: orderedSongs.map(s=>s.id)}]})},
+          list.own && !list.fixed && {label: '✎ Liste umbenennen', onClick: ()=>setShowRename(true)},
+          !list.fixed && list.id!==ALL_ID && {label: '🗑 Liste löschen', onClick: ()=>setShowDelete(true)},
+          list.id===ALL_ID && orderedSongs.length>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
+          ...(extraItems || [])
+        ]} />} />
+      <div className="main">
+        {orderedSongs.length>0 && <SearchField query={query} onChange={onQueryChange}
+          placeholder={list.id===ALL_ID ? 'Lieder durchsuchen (Titel, Text, Interpret)…' : `In „${list.name}“ suchen …`} />}
+        {searching && <SearchResults results={results} onOpenSong={onOpenSong} />}
+        {!searching && <React.Fragment>
+        {missing>0 && <div className="hint">
+          {missing===1
+            ? '1 Lied dieser Liste ist gerade nicht in der Sammlung. Kommt es mit einer neuen Lieder-Datei zurück, erscheint es wieder.'
+            : `${missing} Lieder dieser Liste sind gerade nicht in der Sammlung. Kommen sie mit einer neuen Lieder-Datei zurück, erscheinen sie wieder.`}</div>}
+        {orderedSongs.length===0 && <div className="empty">
+          {list.tag ? 'Noch keine Lieder mit diesem Tag. Im Lied oben rechts ⋯ → „🏷 Tags“.'
+            : list.id===FAV_ID ? 'Noch keine Favoriten. Im Lied oben rechts ⋯ → „☆ Zu Favoriten“.'
+            : list.own ? 'Noch keine Lieder in dieser Liste.' : 'Diese Liste enthält keine Lieder.'}
+          {list.own && <div><button className="btn btn-primary" onClick={()=>setShowPicker(true)}>+ Lieder hinzufügen</button></div>}</div>}
+        <ul className="song-list">
+          {orderedSongs.map((s,i)=>(
+            <li className="song-item" key={s.id} onClick={()=>onOpenSong(s.id)}>
+              <div className="title">
+                <span className="song-name">{s.title}</span>
+                {listSubline(s) && <span className="artist">{listSubline(s)}</span>}
+              </div>
+              {list.own ? <React.Fragment>
+                <button className="reorder-btn" title="Nach oben" disabled={i===0}
+                  onClick={e=>{ e.stopPropagation(); move(i,-1); }}>&#8593;</button>
+                <button className="reorder-btn" title="Nach unten" disabled={i===orderedSongs.length-1}
+                  onClick={e=>{ e.stopPropagation(); move(i,1); }}>&#8595;</button>
+                <button className="reorder-btn" title="Aus Liste entfernen"
+                  onClick={e=>{ e.stopPropagation(); remove(s.id); }}>&#10005;</button>
+              </React.Fragment>
+              : <div className="chev">&#8250;</div>}
+            </li>
+          ))}
+        </ul>
+        </React.Fragment>}
+      </div>
+      {showClear && <ClearAllConfirm hasOwnLists={hasOwnLists}
+        onConfirm={()=>{ setShowClear(false); onClearAll(); }} onCancel={()=>setShowClear(false)} />}
+      {extra}
+      {showPicker && <SongPicker songs={songs} excludeIds={list.songIds}
+        onPick={id=>onUpdate({...list, songIds:[...list.songIds, id]})}
+        onClose={()=>setShowPicker(false)} />}
+      {showRename && <PromptDialog title="Liste umbenennen" label="Name der Liste" initialValue={list.name}
+        onSubmit={name=>{ setShowRename(false); onUpdate({...list, name}); }}
+        onCancel={()=>setShowRename(false)} />}
+      {showDelete && <div className="overlay" onClick={()=>setShowDelete(false)}>
+        <div className="dialog" onClick={e=>e.stopPropagation()}>
+          <h3>Liste löschen?</h3>
+          <p>„{list.name}“ wird von diesem Gerät gelöscht. Sollen die {lieder(orderedSongs.length)} darin
+            in der Sammlung bleiben oder mitgelöscht werden? Mitgelöschte Lieder verschwinden auch aus
+            allen anderen Listen; über ⋯ → „Gelöschte wiederherstellen“ auf der Startseite kommen sie
+            zurück{list.shared && ' (samt Liste)'}.{list.shared && ' Eine mitgeschickte Liste kommt mit einer neuen Lieder-Datei wieder.'}</p>
+          <div className="dialog-actions" style={{flexWrap:'wrap'}}>
+            <button className="btn btn-secondary" onClick={()=>setShowDelete(false)}>Abbrechen</button>
+            <button className="btn btn-secondary" onClick={()=>{ setShowDelete(false); onDelete(false); }}>Nur Liste löschen</button>
+            {orderedSongs.length>0 && <button className="btn btn-danger" onClick={()=>{ setShowDelete(false); onDelete(true); }}>Liste und {lieder(orderedSongs.length)} löschen</button>}
+          </div>
+        </div>
+      </div>}
+    </React.Fragment>
+  );
+}
+
+function SongMeta({song}){
+  return (
+    <div className="song-meta">
+      <h2>{song.title}</h2>
+      {songSubline(song) && <div className="artist">{songSubline(song)}</div>}
+      {song.writers && song.performer && <div className="writers">Songwriter: {song.writers}</div>}
+    </div>
+  );
+}
+
+const SECTION_LABEL = /^(strophe|vers|verse|refrain|chorus|pre-?chorus|bridge|intro|outro|tag|ende|schluss|coda|zwischenteil|interlude)(\s*\d+)?(\s*\([^)]*\))?\s*:?$/i;
+
+// ---------- Noten aus MusicXML selbst zeichnen (OpenSheetMusicDisplay, nur bei Bedarf geladen;
+// der Service Worker hält die Bibliothek danach für offline bereit)
+const OSMD_URL = 'https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js';
+let osmdPromise = null;
+function loadOsmd(){
+  if(window.opensheetmusicdisplay) return Promise.resolve(window.opensheetmusicdisplay);
+  if(!osmdPromise) osmdPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = OSMD_URL;
+    s.crossOrigin = 'anonymous';
+    s.onload = ()=>resolve(window.opensheetmusicdisplay);
+    s.onerror = ()=>{ osmdPromise = null; reject(new Error('Notenanzeige konnte nicht geladen werden – beim ersten Mal braucht das Internet.')); };
+    document.head.appendChild(s);
+  });
+  return osmdPromise;
+}
+function MusicXmlScore({xml: original, shift=0, hidden=[], onFail}){
+  const hiddenKey = hidden.join('\n');
+  const xml = useMemo(()=>{
+    try{ return hideXmlVoices(transposeXml(original, shift), hidden); }catch(e){ return original; }
+  }, [original, shift, hiddenKey]);
+  const ref = useRef(null);
+  const [state,setState] = useState('loading');
+  useEffect(()=>{
+    let cancelled = false, osmd = null;
+    loadOsmd().then(async lib=>{
+      if(cancelled || !ref.current) return;
+      osmd = new lib.OpenSheetMusicDisplay(ref.current, {
+        backend: 'svg', autoResize: true, drawTitle: false, drawSubtitle: false, drawComposer: false,
+        drawLyricist: false, drawPartNames: false, drawMeasureNumbers: false, drawingParameters: 'compacttight'
+      });
+      await osmd.load(xml);
+      if(cancelled) return;
+      osmd.zoom = window.innerWidth < 600 ? 0.62 : 0.85;
+      osmd.render();
+      setState('ok');
+    }).catch(e=>{ if(!cancelled){ setState('error'); onFail && onFail(e.message || String(e)); } });
+    return ()=>{ cancelled = true; try{ osmd && osmd.clear(); }catch(e){} };
+  }, [xml]);
+  return (
+    <div className="mxl-score">
+      {state==='loading' && <div className="hint" style={{padding:'1rem'}}>Noten werden gezeichnet …</div>}
+      <div ref={ref} />
+    </div>
+  );
+}
+
+function Scores({scores, onOpen}){
+  if(!scores || !scores.length) return null;
+  return (
+    <div className="scores">
+      {scores.map((src,i)=><img key={i} src={src} alt={`Noten, Seite ${i+1}`} onClick={onOpen} />)}
+    </div>
+  );
+}
+
+// Noten bildschirmfüllend, mit Zoomstufen (Pinch-Zoom von iOS geht zusätzlich)
+const SCORE_ZOOMS = [1, 1.5, 2, 3];
+function ScoreViewer({scores, title, onClose}){
+  const [zoom,setZoom] = useState(0);
+  return (
+    <div className="score-viewer">
+      <div className="score-bar">
+        <button className="icon-btn" title="Schließen" onClick={onClose}>&#10005;</button>
+        <span className="label">{title}</span>
+        <button className="size-btn" title="Verkleinern" disabled={zoom===0} onClick={()=>setZoom(z=>Math.max(0,z-1))}>&minus;</button>
+        <button className="size-btn" title="Vergrößern" disabled={zoom===SCORE_ZOOMS.length-1}
+          onClick={()=>setZoom(z=>Math.min(SCORE_ZOOMS.length-1,z+1))}>+</button>
+      </div>
+      <div className="score-scroll">
+        <div style={{width: (SCORE_ZOOMS[zoom]*100)+'%'}}>
+          {scores.map((src,i)=><img key={i} src={src} alt={`Noten, Seite ${i+1}`} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Gitarrenakkorde (ChordPro im Text: „Her[E]bei“), Transponieren
+function stripChords(text){ return (text||'').replace(/\[[^\]\n]*\]/g, ''); }
+const chordCount = text => ((text||'').match(/\[[^\]\n]*\]/g) || []).length;
+// ChordPro-Zeile → Text und Akkorde je Position im Text, und zurück
+function parseChordLine(line){
+  const marks = {}; let text = '';
+  line.split(/(\[[^\]\n]*\])/).forEach(part=>{
+    const m = /^\[([^\]]*)\]$/.exec(part);
+    if(m) (marks[text.length] = marks[text.length] || []).push(m[1]);
+    else text += part;
+  });
+  return {text, marks};
+}
+function buildChordLine(text, marks){
+  let out = text;
+  Object.keys(marks).map(Number).sort((a,b)=>b-a).forEach(p=>{
+    out = out.slice(0,p) + marks[p].map(c=>`[${c}]`).join('') + out.slice(p);
+  });
+  return out;
+}
+// Akkorde auf einen geänderten Text übertragen: sie bleiben in Zeilen, deren Text gleich geblieben ist
+function reconcileChords(chords, lyrics){
+  const pool = new Map();
+  (chords||'').split('\n').forEach(l=>{
+    const p = parseChordLine(l);
+    if(Object.keys(p.marks).length) pool.set(p.text, [...(pool.get(p.text) || []), l]);
+  });
+  return lyrics.split('\n').map(l=>{ const q = pool.get(l); return q && q.length ? q.shift() : l; }).join('\n');
+}
+// Beginn jeder Silbe einer Liedzeile, gezählt nach Vokalen (wie syllable_starts in tools/lieder.py)
+function syllableStarts(line){
+  const out = [];
+  for(const w of line.matchAll(/[^\s\d.,;:!?'"„“”‘’()…–—-]+/g)){
+    let lastEnd = null;
+    for(const v of w[0].matchAll(/(qu)|au|äu|eu|ei|ai|ie|aa|ee|oo|[aeiouäöüy]/gi)){
+      if(v[1]) continue;
+      if(lastEnd===null) out.push(w.index);
+      else {
+        const gap = w[0].slice(lastEnd, v.index);
+        out.push(w.index + v.index - (gap ? /(sch|ch|ck|ph|th|qu|.)$/i.exec(gap)[0].length : 0));
+      }
+      lastEnd = v.index + v[0].length;
+    }
+    if(lastEnd===null) out.push(w.index);
+  }
+  return out;
+}
+// Akkorde der 1. Strophe je Zeile und Silbe auf die übrigen Strophen übertragen. Zeilen, die schon
+// Akkorde haben, bleiben; Zeilen mit anderer Silbenzahl auch.
+function chordsToAllStanzas(chords){
+  const source = [];
+  let stanza = -1, n = 0, blank = true, filled = 0, skipped = 0;
+  const text = chords.split('\n').map(line=>{
+    if(!line.trim()){ blank = true; return line; }
+    const p = parseChordLine(line);
+    if(SECTION_LABEL.test(p.text.trim())) return line;
+    if(blank){ stanza++; n = 0; blank = false; }
+    const i = n++, starts = syllableStarts(p.text);
+    if(stanza===0){
+      const bySyllable = {};
+      Object.keys(p.marks).map(Number).forEach(pos=>{
+        const k = Math.max(0, starts.filter(x=>x<=pos).length - 1);
+        bySyllable[k] = [...(bySyllable[k] || []), ...p.marks[pos]];
+      });
+      source[i] = {count: starts.length, bySyllable};
+      return line;
+    }
+    if(Object.keys(p.marks).length || !source[i] || !Object.keys(source[i].bySyllable).length) return line;
+    if(starts.length!==source[i].count){ skipped++; return line; }
+    const marks = {};
+    Object.keys(source[i].bySyllable).forEach(k=>{ marks[starts[k]] = source[i].bySyllable[k]; });
+    filled++;
+    return buildChordLine(p.text, marks);
+  }).join('\n');
+  return {text, filled, skipped};
+}
+
+// Deutsche Schreibweise (H, B = Bb, Fis, Es, fis = Moll) oder englische (B, Bb, F#, Am)
+const NAMES = {
+  de: {sharp: ['C','Cis','D','Dis','E','F','Fis','G','Gis','A','Ais','H'], flat: ['C','Des','D','Es','E','F','Ges','G','As','A','B','H']},
+  en: {sharp: ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], flat: ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']}
+};
+// ♭-Tonarten: F, B, Es, As, Des (Dur) bzw. d, g, c, f, b (Moll) – sonst ♯
+function flatKey(n, minor){ return (minor ? [2,7,0,5,10] : [5,10,3,8,1]).includes(((n%12)+12)%12); }
+const DE_STEP = {c:0,d:2,e:4,f:5,g:7,a:9,h:11,b:10};
+const EN_STEP = {c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+function chordsAreGerman(text){
+  const de = /\[\(?([Hh]|[a-h]|[A-Ha-h](is|es)|[AE]s(?![a-z]))/.test(text||'');
+  const en = /\[\(?[A-G](#|b|m(?!aj))/.test(text||'');
+  return de || !en;
+}
+function parseRoot(s, german){
+  const m = german ? /^([A-Ha-h])(is|es|s(?=$|[^a-z]))?/.exec(s) : /^([A-Ga-g])([#b])?/.exec(s);
+  if(!m) return null;
+  let n = (german ? DE_STEP : EN_STEP)[m[1].toLowerCase()];
+  if(n===undefined) return null;
+  if(german){ if(m[2]==='is') n++; else if(m[2]==='es' || m[2]==='s') n--; }
+  else { if(m[2]==='#') n++; else if(m[2]==='b') n--; }
+  return {n: (n+12)%12, minor: german && m[1]===m[1].toLowerCase(), rest: s.slice(m[0].length)};
+}
+function nameOf(n, minor, german, flat){
+  const name = NAMES[german ? 'de' : 'en'][flat ? 'flat' : 'sharp'][(n%12+12)%12];
+  return minor ? name.toLowerCase() : name;
+}
+function transposeChord(chord, shift, german, flat){
+  if(!shift) return chord;
+  const paren = /^\((.*)\)$/.exec(chord);
+  const inner = paren ? paren[1] : chord;
+  const [main, bass] = inner.split('/');
+  const r = parseRoot(main, german);
+  if(!r) return chord;
+  let out = nameOf(r.n+shift, r.minor, german, flat) + r.rest;
+  if(bass){ const b = parseRoot(bass, german); out += '/' + (b ? nameOf(b.n+shift, false, german, flat) + b.rest : bass); }
+  return paren ? `(${out})` : out;
+}
+// ---------- Gemeinsame Tonart: Noten (MusicXML), Übungsstimmen (MIDI) und Akkorde auf eine Zieltonart
+// Tonart = {pc: Grundton 0–11, minor}
+const majorTonicOfFifths = f => (((f*7) % 12) + 12) % 12;
+function keyOfFifths(fifths, minor){ return {pc: (majorTonicOfFifths(fifths) + (minor ? 9 : 0)) % 12, minor: !!minor}; }
+function xmlKey(xml){
+  const f = /<fifths>(-?\d+)<\/fifths>/.exec(xml||''), m = /<mode>(\w+)<\/mode>/.exec(xml||'');
+  return f ? keyOfFifths(parseInt(f[1],10), m && m[1]==='minor') : null;
+}
+function voicesKey(voices){
+  const t = parsedVoices(voices||[]).find(x=>x.fifths!==null && x.fifths!==undefined);
+  return t ? keyOfFifths(t.fifths, t.minorKey) : null;
+}
+function chordsKey(text, german){
+  const m = /\[\(?([^\]\)\/]+)/.exec(text||'');
+  const r = m && parseRoot(m[1], german);
+  return r ? {pc: r.n, minor: r.minor || /^m(?!aj)/.test(r.rest)} : null;
+}
+function keyLabel(key){
+  const name = nameOf(key.pc, false, true, flatKey(key.pc, key.minor));
+  return key.minor ? `${name.toLowerCase()}-Moll` : `${name}-Dur`;
+}
+// Halbtöne von einer Tonart zur Zieltonart, -6 … +5 (lieber tiefer als höher)
+function shiftTo(from, targetPc){
+  if(!from || targetPc===null || targetPc===undefined) return 0;
+  let d = ((targetPc - from.pc) % 12 + 12) % 12;
+  return d > 5 ? d - 12 : d;
+}
+
+// MusicXML um shift Halbtöne transponieren: Tonart und jede Note, mit passender Schreibweise
+const XML_LETTERS = ['C','D','E','F','G','A','B'], XML_NAT = [0,2,4,5,7,9,11];
+const MAJOR_TONIC_LETTER = {'-6':4,'-5':1,'-4':5,'-3':2,'-2':6,'-1':3,'0':0,'1':4,'2':1,'3':5,'4':2,'5':6,'6':3};
+// Bass in singbarer Lage: Durch Transponieren rutscht die tiefste Stimme oft unter F2. Solche Stellen
+// kommen eine Oktave höher – ganze Abschnitte statt einzelner Töne (kleinste Sprünge, nicht über den
+// Tenor). Geht schon das Original tiefer, gilt dessen tiefster Ton als Grenze.
+const BASS_FLOOR = 41;   // F2
+// lines: [{notes:[{midi, beat, dur, join}]}] in Originalhöhe (join = gehört zum vorigen Ton: Haltebogen/Akkord)
+// → {line: Index der Bassstimme, lift: [true/false je Ton]} oder null, wenn nichts zu tun ist
+function liftBass(lines, shift){
+  if(!shift) return null;
+  const sung = lines.map((l,i)=>({i, notes: l.notes, avg: l.notes.reduce((s,n)=>s+n.midi,0)/(l.notes.length||1)}))
+    .filter(l=>l.notes.length).sort((a,b)=>a.avg-b.avg);
+  if(sung.length < 2) return null;
+  const bass = sung[0].notes, upper = sung[1].notes;
+  const floor = Math.min(BASS_FLOOR, ...bass.map(n=>n.midi));
+  const p = bass.map(n=>n.midi + shift);
+  if(p.every(x=>x>=floor)) return null;
+  const above = bass.map(n=>{
+    let m = Infinity;
+    upper.forEach(u=>{ if(u.beat < n.beat+n.dur-1e-6 && u.beat+u.dur > n.beat+1e-6) m = Math.min(m, u.midi+shift); });
+    return m;
+  });
+  const node = (i,s)=> s ? 1 + (p[i]+12 > above[i] ? 20 : 0) + (p[i]+12 > 62 ? 50 : 0) : (p[i] < floor ? Infinity : 0);
+  const edge = (i,a,b)=>{
+    if(a===b) return 0;
+    if(bass[i].join) return Infinity;
+    const prev = bass[i-1], rest = bass[i].beat > prev.beat + prev.dur + 1e-6;
+    const leap = Math.abs(p[i] - p[i-1] + 12*(b-a));
+    return (rest ? 2 : 4) + Math.max(0, leap-7) + (leap > 12 ? 20 : 0);
+  };
+  let cost = [node(0,0), node(0,1)];
+  const from = [[0,0]];
+  for(let i=1; i<p.length; i++){
+    const next = [0,1].map(b=>{
+      const c0 = cost[0]+edge(i,0,b), c1 = cost[1]+edge(i,1,b);
+      return c0 <= c1 ? [c0 + node(i,b), 0] : [c1 + node(i,b), 1];
+    });
+    from.push(next.map(x=>x[1]));
+    cost = next.map(x=>x[0]);
+  }
+  const lift = new Array(p.length);
+  let s = cost[1] < cost[0] ? 1 : 0;
+  for(let i=p.length-1; i>=0; i--){ lift[i] = s===1; s = from[i][s]; }
+  return lift.some(Boolean) ? {line: sung[0].i, lift} : null;
+}
+// Stimmen einer MusicXML-Partitur (je Partie und <voice>) mit Takt-Position, für liftBass
+function xmlLines(doc){
+  const lines = {}, order = [];
+  doc.querySelectorAll('part').forEach(part=>{
+    let start = 0, divisions = 1;
+    part.querySelectorAll(':scope > measure').forEach(measure=>{
+      let pos = 0, len = 0, last = 0;
+      Array.from(measure.children).forEach(el=>{
+        if(el.tagName==='attributes'){ const d = el.querySelector('divisions'); if(d) divisions = parseInt(d.textContent,10) || divisions; }
+        else if(el.tagName==='backup') pos -= parseInt(el.querySelector('duration').textContent,10);
+        else if(el.tagName==='forward') pos += parseInt(el.querySelector('duration').textContent,10);
+        else if(el.tagName==='note'){
+          if(el.querySelector('grace')) return;
+          const durEl = el.querySelector('duration'), dur = durEl ? parseInt(durEl.textContent,10) : 0;
+          const chord = !!el.querySelector('chord'), at = chord ? last : pos;
+          if(!chord){ last = pos; pos += dur; }
+          len = Math.max(len, pos);
+          const pitch = el.querySelector('pitch');
+          if(!pitch) return;
+          const key = part.id + '/' + ((el.querySelector('voice')||{}).textContent || '1');
+          if(!lines[key]){ lines[key] = {notes: [], els: []}; order.push(key); }
+          const L = XML_LETTERS.indexOf(pitch.querySelector('step').textContent);
+          const alter = pitch.querySelector('alter');
+          lines[key].notes.push({midi: 12*(parseInt(pitch.querySelector('octave').textContent,10)+1) + XML_NAT[L] + (alter ? parseInt(alter.textContent,10) : 0),
+            beat: start + at/divisions, dur: dur/divisions, join: chord || !!el.querySelector('tie[type="stop"]')});
+          lines[key].els.push(pitch);
+        }
+      });
+      start += len/divisions;
+    });
+  });
+  return order.map(k=>lines[k]);
+}
+function xmlBassLift(xml, shift){
+  if(!shift || !xml) return null;
+  try{ return liftBass(xmlLines(new DOMParser().parseFromString(xml, 'application/xml')), shift); }catch(e){ return null; }
+}
+function voicesBassLift(voices, shift){
+  if(!shift || !voices || !voices.length) return null;
+  return liftBass(parsedVoices(voices).map(t=>({notes: t.notes.map((n,k)=>({...n, join: k>0 && Math.abs(n.beat - t.notes[k-1].beat) < 1e-6}))})), shift);
+}
+
+function transposeXml(xml, shift){
+  if(!shift) return xml;
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const lines = xmlLines(doc), bassLift = liftBass(lines, shift);
+  const lifted = new Set(bassLift ? lines[bassLift.line].els.filter((_,k)=>bassLift.lift[k]) : []);
+  const keyEl = doc.querySelector('key fifths');
+  const oldF = keyEl ? parseInt(keyEl.textContent,10) : 0;
+  let newF = ((oldF + 7*shift) % 12 + 12) % 12; if(newF > 6) newF -= 12;
+  let d = ((MAJOR_TONIC_LETTER[newF] - MAJOR_TONIC_LETTER[oldF]) % 7 + 7) % 7;
+  if(shift < 0 && d > 0) d -= 7;
+  doc.querySelectorAll('key fifths').forEach(el=>{ el.textContent = String(newF); });
+  doc.querySelectorAll('pitch').forEach(p=>{
+    const step = p.querySelector('step'), oct = p.querySelector('octave');
+    let alterEl = p.querySelector('alter');
+    const L = XML_LETTERS.indexOf(step.textContent), o = parseInt(oct.textContent,10);
+    const a = alterEl ? parseInt(alterEl.textContent,10) : 0;
+    const midi = 12*(o+1) + XML_NAT[L] + a + shift;
+    const abs = o*7 + L + d, nL = ((abs % 7) + 7) % 7, nO = Math.floor(abs / 7);
+    const nA = midi - (12*(nO+1) + XML_NAT[nL]);
+    step.textContent = XML_LETTERS[nL]; oct.textContent = String(nO + (lifted.has(p) ? 1 : 0));
+    if(nA){ if(!alterEl){ alterEl = doc.createElement('alter'); p.insertBefore(alterEl, oct); } alterEl.textContent = String(nA); }
+    else if(alterEl) alterEl.remove();
+  });
+  doc.querySelectorAll('accidental').forEach(el=>el.remove());
+  return new XMLSerializer().serializeToString(doc);
+}
+
+// Stimmen der Partitur: je Partie und <voice>, Namen aus dem Partienamen („Sopran/Alt“)
+const xmlNoteVoice = note => (note.querySelector('voice')||{}).textContent || '1';
+const xmlScorePart = (doc, part) => Array.from(doc.querySelectorAll('score-part')).find(s=>s.getAttribute('id')===part.getAttribute('id'));
+function xmlVoiceList(doc){
+  const out = [];
+  doc.querySelectorAll('part').forEach(part=>{
+    const ids = [];
+    part.querySelectorAll('note').forEach(n=>{ const v = xmlNoteVoice(n); if(!ids.includes(v)) ids.push(v); });
+    const sp = xmlScorePart(doc, part), nameEl = sp && sp.querySelector('part-name');
+    const full = nameEl ? nameEl.textContent.trim() : '';
+    const names = full.split('/').map(n=>n.trim()).filter(Boolean);
+    ids.forEach((voice,i)=>out.push({part, voice, name: names.length===ids.length ? names[i]
+      : full ? (ids.length>1 ? `${full} ${i+1}` : full) : `Stimme ${out.length+1}`}));
+  });
+  return out;
+}
+function xmlVoiceNames(xml){
+  try{ return xmlVoiceList(new DOMParser().parseFromString(xml, 'application/xml')).map(v=>v.name); }catch(e){ return []; }
+}
+// Entfernt Stimmen aus der Partitur. Der Platz im Takt bleibt über <forward> stimmig; eine leere Partie
+// fällt ganz weg. Bleibt in einer Partie nur eine Stimme, wählt die Notenanzeige die Halsrichtung selbst.
+function hideXmlVoices(xml, hidden){
+  if(!hidden.length) return xml;
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const list = xmlVoiceList(doc);
+  const isHidden = v => hidden.includes(v.name);
+  if(!list.some(isHidden) || list.every(isHidden)) return xml;
+  new Set(list.map(v=>v.part)).forEach(part=>{
+    const inPart = list.filter(v=>v.part===part), kept = inPart.filter(v=>!isHidden(v));
+    if(kept.length===inPart.length) return;
+    if(!kept.length){
+      const sp = xmlScorePart(doc, part);
+      if(sp) sp.remove();
+      part.remove();
+      return;
+    }
+    part.querySelectorAll('note').forEach(n=>{
+      if(kept.some(v=>v.voice===xmlNoteVoice(n))){
+        const stem = n.querySelector('stem');
+        if(stem && kept.length===1) stem.remove();
+        return;
+      }
+      const dur = n.querySelector('duration');
+      if(dur && !n.querySelector('chord') && !n.querySelector('grace')){
+        const fwd = doc.createElement('forward'), d = doc.createElement('duration');
+        d.textContent = dur.textContent;
+        fwd.appendChild(d);
+        n.parentNode.insertBefore(fwd, n);
+      }
+      n.remove();
+    });
+  });
+  return new XMLSerializer().serializeToString(doc);
+}
+
+// Eine Zeile in Wörter zerlegen; jedes Wort besteht aus Stücken {chord, text}. Wörter brechen nie.
+function chordWords(line){
+  const words = [[]];
+  line.split(/(\[[^\]]*\])/).forEach(part=>{
+    if(!part) return;
+    const m = /^\[([^\]]*)\]$/.exec(part);
+    if(m){ words[words.length-1].push({chord: m[1], text: ''}); return; }
+    part.split(/( +)/).forEach((piece, k)=>{
+      if(!piece) return;
+      if(/^ +$/.test(piece)){ words.push(' ', []); return; }
+      const w = words[words.length-1], last = w[w.length-1];
+      if(last && !last.text && last.chord!==null && k===0) last.text = piece;
+      else w.push({chord: null, text: piece});
+    });
+  });
+  return words.filter(w=>w===' ' || w.length);
+}
+function ChordSheet({text, shift, german, flat}){
+  return (
+    <div className="lyrics-view chord-view">
+      {text.split('\n').map((line,i)=>{
+        if(!line.trim()) return <div className="lyrics-gap" key={i} />;
+        if(SECTION_LABEL.test(stripChords(line).trim())) return <div className="lyrics-label" key={i}>{stripChords(line).trim().replace(/:$/,'')}</div>;
+        if(!/\[/.test(line)) return <div className="lyrics-line" key={i}>{line}</div>;
+        return (
+          <div className="lyrics-line chord-line" key={i}>
+            {chordWords(line).map((w,k)=> w===' ' ? ' ' :
+              <span className="cw" key={k}>{w.map((p,j)=>
+                <span className="cs" key={j}>
+                  <span className="cc">{p.chord ? transposeChord(p.chord, shift, german, flat) : ' '}</span>
+                  <span className="ct">{p.text || ' '}</span>
+                </span>)}
+              </span>)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Lyrics({text}){
+  if(!text) return <div className="lyrics-view lyrics-empty">(kein Text hinterlegt)</div>;
+  return (
+    <div className="lyrics-view">
+      {text.split('\n').map((line,i)=>
+        !line.trim() ? <div className="lyrics-gap" key={i} />
+        : SECTION_LABEL.test(line.trim()) ? <div className="lyrics-label" key={i}>{line.trim().replace(/:$/,'')}</div>
+        : <div className="lyrics-line" key={i}>{line}</div>
+      )}
+    </div>
+  );
+}
+
+function FontSizeButtons({fontIndex, onChange}){
+  return (
+    <div className="no-print" style={{display:'flex',gap:'.1rem'}}>
+      <button className="size-btn small" title="Schrift kleiner" disabled={fontIndex<=0}
+        onClick={()=>onChange(-1)}>A</button>
+      <button className="size-btn large" title="Schrift größer" disabled={fontIndex>=FONT_SCALES.length-1}
+        onClick={()=>onChange(1)}>A</button>
+    </div>
+  );
+}
+
+// Ein Lied in eigene Listen legen/herausnehmen, optional neue Liste anlegen
+function ListChooser({song, myLists, onToggle, onCreate, onClose}){
+  const [creating,setCreating] = useState(myLists.length===0);
+  const [name,setName] = useState('');
+  const inputRef = useRef(null);
+  useEffect(()=>{ if(creating && inputRef.current) inputRef.current.focus(); },[creating]);
+  function create(){
+    const n = name.trim();
+    if(!n) return;
+    onCreate(n);
+    setName(''); setCreating(false);
+  }
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Zu Liste hinzufügen</h3>
+        <p style={{marginBottom:'.7rem'}}>„{song.title}" in Listen legen. Nochmal antippen nimmt es wieder heraus.</p>
+        <div className="picker-list">
+          {myLists.map(l=>{
+            const on = l.songIds.includes(song.id);
+            return (
+              <div key={l.id} className={'picker-item choice' + (on ? ' on' : '')} onClick={()=>onToggle(l.id)}>
+                <span className="check">{on ? '✓' : ''}</span>
+                <span>{l.name}</span>
+              </div>
+            );
+          })}
+          {creating
+            ? <div className="new-list-row">
+                <input ref={inputRef} value={name} placeholder="Name der neuen Liste"
+                  onChange={e=>setName(e.target.value)}
+                  onKeyDown={e=>{ if(e.key==='Enter') create(); if(e.key==='Escape') setCreating(false); }} />
+                <button className="btn btn-primary" disabled={!name.trim()} onClick={create}>Anlegen</button>
+              </div>
+            : <div className="picker-item new-list" onClick={()=>setCreating(true)}>+ Neue Liste</div>}
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-primary" onClick={onClose}>Fertig</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Stimmen (MIDI-Übungsplayer)
+// Lieder können je Stimme eine MIDI-Datei haben (song.voices = [{name, midi: data-URI}]).
+// Der Klang wird mit Web Audio selbst erzeugt – keine Bibliothek, keine Klangdateien.
+const LS_VOICE = 'lyrics-stimme';      // alt: zuletzt gewählte Stimme, wird einmal nach LS_MIX übernommen
+const LS_MIX = 'lyrics-stimmen-mix';   // je Stimmname {on, level}, pro Gerät, gilt für alle Lieder
+const LS_MIX_FOLLOW = 'lyrics-stimmen-wie-noten';   // Mixer zeigt nur die in den Noten eingeblendeten Stimmen (Standard: ja)
+const MIX_DEFAULT = {on:true, level:100};
+const mixOf = (mix, name) => mix[name] || MIX_DEFAULT;
+const mixGain = m => m.on ? Math.pow(m.level/100, 2) : 0;   // quadratisch: klingt gleichmäßiger als linear
+
+function loadMix(tracks){
+  try{
+    const saved = localStorage.getItem(LS_MIX);
+    if(saved) return JSON.parse(saved) || {};
+    const old = localStorage.getItem(LS_VOICE);
+    if(!old || !tracks.some(t=>t.name===old)) return {};
+    const mix = {};
+    tracks.forEach(t=>{ mix[t.name] = {on:true, level:t.name===old ? 100 : 50}; });
+    localStorage.setItem(LS_MIX, JSON.stringify(mix));
+    localStorage.removeItem(LS_VOICE);
+    return mix;
+  }catch(e){ return {}; }
+}
+
+function dataUriBytes(uri){
+  const bin = atob(uri.slice(uri.indexOf(',')+1));
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Liest Noten (in Viertelschlägen), Grundtempo und Taktart aus einer MIDI-Datei.
+// Es zählt das erste Tempo der Datei; Tempowechsel werden ignoriert.
+function parseMidi(bytes){
+  let p = 0;
+  const u32 = ()=>{ const v=((bytes[p]<<24)|(bytes[p+1]<<16)|(bytes[p+2]<<8)|bytes[p+3])>>>0; p+=4; return v; };
+  const u16 = ()=>{ const v=(bytes[p]<<8)|bytes[p+1]; p+=2; return v; };
+  const vlq = ()=>{ let v=0,b; do{ b=bytes[p++]; v=(v<<7)|(b&0x7f); }while(b&0x80 && p<bytes.length); return v; };
+  const id4 = ()=>String.fromCharCode(bytes[p],bytes[p+1],bytes[p+2],bytes[p+3]);
+  if(id4()!=='MThd') throw new Error('keine MIDI-Datei');
+  p+=4; const hlen=u32(), hstart=p; u16(); const tracks=u16(), div=u16(); p=hstart+hlen;
+  if(div & 0x8000) throw new Error('SMPTE-Zeit wird nicht unterstützt');
+  let tempo=500000, tempoSet=false, num=4, den=4, fifths=null, minorKey=false;
+  const notes=[];
+  for(let t=0; t<tracks && p+8<=bytes.length; t++){
+    const id=id4(); p+=4; const len=u32(), end=Math.min(p+len, bytes.length);
+    if(id!=='MTrk'){ p=end; continue; }
+    let tick=0, status=0; const open={};
+    while(p<end){
+      tick += vlq();
+      const b = bytes[p];
+      if(b===0xFF){
+        p++; const type=bytes[p++], l=vlq();
+        if(type===0x51 && !tempoSet){ tempo=(bytes[p]<<16)|(bytes[p+1]<<8)|bytes[p+2]; tempoSet=true; }
+        if(type===0x58){ num=bytes[p]; den=Math.pow(2, bytes[p+1]); }
+        if(type===0x59 && fifths===null){ fifths=(bytes[p]<<24>>24); minorKey=bytes[p+1]===1; }
+        p+=l; continue;
+      }
+      if(b===0xF0 || b===0xF7){ p++; p+=vlq(); continue; }
+      if(b & 0x80){ status=b; p++; }
+      const hi=status & 0xF0;
+      const d1=bytes[p++], d2=(hi===0xC0 || hi===0xD0) ? 0 : bytes[p++];
+      if(hi===0x90 && d2>0) (open[d1]=open[d1]||[]).push(tick);
+      else if(hi===0x80 || (hi===0x90 && d2===0)){
+        const start=(open[d1]||[]).shift();
+        if(start!==undefined && tick>start) notes.push({beat:start/div, dur:(tick-start)/div, midi:d1});
+      }
+    }
+    p=end;
+  }
+  notes.sort((a,b)=>a.beat-b.beat);
+  const length = notes.reduce((m,n)=>Math.max(m, n.beat+n.dur), 0);
+  return {notes, bpm: 60000000/tempo, beatsPerBar: num*4/den, length, fifths, minorKey};
+}
+
+const parsedVoicesCache = new WeakMap();
+function parsedVoices(voices){
+  if(!parsedVoicesCache.has(voices)){
+    const tracks=[];
+    voices.forEach(v=>{
+      try{ const m=parseMidi(dataUriBytes(v.midi)); if(m.notes.length) tracks.push({name:v.name, ...m}); }
+      catch(e){ console.warn('Stimme', v.name, 'nicht lesbar:', e.message); }
+    });
+    parsedVoicesCache.set(voices, tracks);
+  }
+  return parsedVoicesCache.get(voices);
+}
+
+let audioCtx = null, silentAudio = null;
+function getAudio(){
+  // iPhone: Ton auch bei eingeschaltetem Stummschalter (Safari 16.4+) …
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  // iOS kann den Ton „unterbrechen“ (state 'interrupted', z.B. nach Stopp, Anruf, Mitteilung oder
+  // App-Wechsel) – ein solcher Kontext kommt oft nicht wieder. Dann im Tipp einen neuen anlegen.
+  if(audioCtx && (audioCtx.state==='closed' || audioCtx.state==='interrupted')){
+    try{ audioCtx.close(); }catch(e){}
+    audioCtx = null;
+  }
+  if(!audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }
+  if(audioCtx.state!=='running'){ try{ const p = audioCtx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
+  // Ein winziger stummer Puffer noch im Tipp schaltet die Tonausgabe auf iOS sicher frei
+  try{
+    const b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+    src.buffer = b; src.connect(audioCtx.destination); src.start(0);
+  }catch(e){}
+  return audioCtx;
+}
+// … und für ältere iOS-Versionen: ein stummes <audio> im Hintergrund schaltet Web Audio
+// auf den Medienkanal, der den Stummschalter nicht beachtet.
+function silentWavUri(){
+  const n=800, buf=new Uint8Array(44+n), dv=new DataView(buf.buffer);
+  const s=(o,t)=>{ for(let i=0;i<t.length;i++) buf[o+i]=t.charCodeAt(i); };
+  s(0,'RIFF'); dv.setUint32(4,36+n,true); s(8,'WAVEfmt '); dv.setUint32(16,16,true);
+  dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,8000,true); dv.setUint32(28,8000,true);
+  dv.setUint16(32,1,true); dv.setUint16(34,8,true); s(36,'data'); dv.setUint32(40,n,true); buf.fill(128,44);
+  let bin=''; buf.forEach(b=>bin+=String.fromCharCode(b));
+  return 'data:audio/wav;base64,'+btoa(bin);
+}
+function setSilentAudio(on){
+  try{
+    if(on){
+      if(!silentAudio){ silentAudio=new Audio(silentWavUri()); silentAudio.loop=true; silentAudio.setAttribute('playsinline',''); }
+      const p=silentAudio.play(); if(p && p.catch) p.catch(()=>{});
+    } else if(silentAudio) silentAudio.pause();
+  }catch(e){}
+}
+
+const midiFreq = m => 440*Math.pow(2,(m-69)/12);
+
+// Ausgang für die Übungsstimmen: lauter (VOICE_VOLUME) mit einem Begrenzer davor, damit vier
+// Stimmen zusammen nicht verzerren. Ein Begrenzer je AudioContext.
+const VOICE_VOLUME = 0.55;
+function voiceOut(ctx){
+  if(!ctx.__voiceOut){
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -12; lim.knee.value = 6; lim.ratio.value = 12;
+    lim.attack.value = 0.002; lim.release.value = 0.2;
+    const post = ctx.createGain(); post.gain.value = 0.85;   // Reserve für Spitzen beim Einschwingen
+    lim.connect(post); post.connect(ctx.destination);
+    ctx.__voiceOut = lim;
+  }
+  return ctx.__voiceOut;
+}
+
+// Ein Ton: Dreieck + leise Oktave, weich gefiltert, mit sanftem Ein- und Ausklang
+function playTone(ctx, dest, midi, t0, dur, nodes){
+  const f=midiFreq(midi);
+  const o1=ctx.createOscillator(), o2=ctx.createOscillator(), g2=ctx.createGain(), env=ctx.createGain(), lp=ctx.createBiquadFilter();
+  o1.type='triangle'; o1.frequency.value=f;
+  o2.type='sine'; o2.frequency.value=f*2; g2.gain.value=0.2;
+  lp.type='lowpass'; lp.frequency.value=Math.min(5000, f*6);
+  o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(lp); lp.connect(dest);
+  const a=0.04, r=Math.min(0.12, dur*0.3);
+  env.gain.setValueAtTime(0,t0);
+  env.gain.linearRampToValueAtTime(1,t0+a);
+  env.gain.setValueAtTime(1,Math.max(t0+a,t0+dur-r));
+  env.gain.linearRampToValueAtTime(0,t0+dur);
+  [o1,o2].forEach(o=>{ o.start(t0); o.stop(t0+dur+0.05); nodes.add(o); o.onended=()=>nodes.delete(o); });
+}
+
+const LS_STEP_SINGLE = 'lyrics-toene-einzeln';
+function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
+  const tracks = parsedVoices(voices);
+  const [playing,setPlaying] = useState(false);
+  const [mix,setMix] = useState(()=>loadMix(tracks));
+  const [follow,setFollow] = useState(()=>loadJSON(LS_MIX_FOLLOW, true)!==false);
+  const [tempo,setTempo] = useState(100);          // Prozent des Originaltempos
+  const [loop,setLoop] = useState(false);
+  const [pos,setPos] = useState(0);                // Position in Schlägen
+  const [single,setSingle] = useState(()=>loadJSON(LS_STEP_SINGLE, true)!==false);   // Töne erst einzeln
+  const eng = useRef(null);
+  const settings = useRef({});
+  const bassLift = useMemo(()=>voicesBassLift(voices, transpose), [voices, transpose]);
+  // In den Noten ausgeblendete Stimmen: nur wenn sie zu den Übungsstimmen passen und eine übrig bleibt
+  const notInScore = tracks.filter(t=>scoreHidden.includes(t.name));
+  const canFollow = notInScore.length>0 && notInScore.length<tracks.length;
+  const shown = follow && canFollow ? tracks.filter(t=>!notInScore.includes(t)) : tracks;
+  settings.current = {mix, shown, tempo, loop, transpose, bassLift, single};
+
+  const total = tracks.length ? Math.max(...tracks.map(t=>t.length)) : 0;
+  const baseBpm = tracks.length ? tracks[0].bpm : 100;
+  const bpb = tracks.length ? tracks[0].beatsPerBar : 4;
+
+  function levels(){
+    const {mix, shown} = settings.current;
+    return tracks.map(t=>shown.includes(t) ? mixGain(mixOf(mix, t.name)) : 0);
+  }
+
+  // Anfangstöne: der erste Ton jeder eingeschalteten Stimme ab der aktuellen Stelle, von der
+  // tiefsten Stimme aufwärts einzeln, danach alle zusammen. Lautstärke gleich, Tonart wie beim Üben.
+  const pitchEng = useRef(null);
+  function stopPitches(){
+    const pe=pitchEng.current; pitchEng.current=null;
+    if(!pe) return;
+    const now=pe.ctx.currentTime;
+    pe.master.gain.cancelScheduledValues(now);
+    pe.master.gain.setValueAtTime(pe.master.gain.value, now);
+    pe.master.gain.linearRampToValueAtTime(0, now+0.05);
+    pe.nodes.forEach(o=>{ try{ o.stop(now+0.06); }catch(err){} });
+    clearTimeout(pe.timer);
+    setTimeout(()=>pe.master.disconnect(), 150);
+  }
+  // Einsatzstellen der eingeschalteten Stimmen (Schläge, an denen eine Stimme einen Ton beginnt)
+  function onsets(){
+    const lv=levels(), set=new Set();
+    tracks.forEach((t,ti)=>{ if(lv[ti]) t.notes.forEach(n=>set.add(Math.round(n.beat*1000)/1000)); });
+    return [...set].sort((a,b)=>a-b);
+  }
+  // Töne an einer Stelle: je eingeschaltete Stimme der Ton, der dort klingt. first=true (Anfangstöne):
+  // sonst der nächste Ton ab der Stelle, damit Auftakt-Pausen nicht stumm bleiben.
+  function pitchesAt(beat, first){
+    const lv=levels(), {transpose, bassLift}=settings.current, out=[];
+    tracks.forEach((t,ti)=>{
+      if(!lv[ti]) return;
+      let k=t.notes.findIndex(n=>n.beat<=beat+1e-6 && beat<n.beat+n.dur-1e-6);
+      if(k<0 && first) k=t.notes.findIndex(n=>n.beat>=beat-1e-6);
+      if(k<0) return;
+      const lift=bassLift && bassLift.line===ti && bassLift.lift[k] ? 12 : 0;
+      out.push({name: t.name, midi: t.notes[k].midi + transpose + lift});
+    });
+    return out;
+  }
+  // Einzeln von der tiefsten Stimme aufwärts, danach alle zusammen
+  function playPitches(notes, mode){
+    notes = notes.map(n=>typeof n==='number' ? n : n.midi);
+    if(!notes.length) return;
+    const single = mode==='chord' ? false : settings.current.single;
+    stopPitches();
+    const ctx=getAudio();
+    setSilentAudio(true);
+    const master=ctx.createGain(); master.gain.value=VOICE_VOLUME; master.connect(voiceOut(ctx));
+    const pe={ctx, master, nodes:new Set()};
+    const order=notes.slice().sort((a,b)=>a-b), one=0.75, gap=0.12;
+    let t=ctx.currentTime+0.1;
+    if(mode==='one'){
+      playTone(ctx, master, order[0], t, 1.4, pe.nodes);
+      pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, 1800);
+      pitchEng.current=pe;
+      return;
+    }
+    if(order.length>1 && single){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.15; }
+    const chordGain=ctx.createGain(); chordGain.gain.value=1/Math.sqrt(order.length); chordGain.connect(master);
+    order.forEach(m=>playTone(ctx, chordGain, m, t, 1.8, pe.nodes));
+    pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+2.1)*1000);
+    pitchEng.current=pe;
+  }
+  function startPitches(){ playPitches(pitchesAt(pos, true)); }
+  // Aktuelle Stelle für die Ton-Knöpfe: pos selbst, wenn dort eine Stimme einsetzt, sonst die nächste
+  function currentBeat(){
+    const list=onsets(); if(!list.length) return pos;
+    return list.includes(Math.round(pos*1000)/1000) ? pos : (list.find(b=>b>=pos-1e-6) ?? pos);
+  }
+  // Schritt für Schritt: zur nächsten/vorigen Einsatzstelle und dort die Töne spielen
+  function step(dir){
+    const list=onsets(); if(!list.length) return;
+    let beat;
+    if(dir>0) beat=list.find(b=>b>pos+1e-6);
+    else if(dir<0){ const before=list.filter(b=>b<pos-1e-6); beat=before.length ? before[before.length-1] : list[0]; }
+    else beat=list.includes(Math.round(pos*1000)/1000) ? pos : (list.find(b=>b>=pos-1e-6) ?? list[0]);
+    if(beat===undefined) return;
+    setPos(beat);
+    playPitches(pitchesAt(beat, false));
+  }
+  function changeSingle(v){
+    setSingle(v);
+    try{ localStorage.setItem(LS_STEP_SINGLE, JSON.stringify(v)); }catch(e){}
+  }
+
+  function stop(resetPos){
+    const e=eng.current; eng.current=null;
+    if(e){
+      clearInterval(e.timer);
+      const now=e.ctx.currentTime;
+      e.master.gain.cancelScheduledValues(now);
+      e.master.gain.setValueAtTime(e.master.gain.value, now);
+      e.master.gain.linearRampToValueAtTime(0, now+0.05);
+      e.nodes.forEach(o=>{ try{ o.stop(now+0.06); }catch(err){} });
+      e.ctx.onstatechange = null;
+      setTimeout(()=>e.master.disconnect(), 150);
+    }
+    // Die stumme Hintergrund-Tonspur läuft bis zum Schließen des Players weiter: sie hier zu
+    // pausieren, ließ iOS manchmal den Ton unterbrechen, und der nächste Start blieb stumm.
+    setPlaying(false);
+    if(resetPos) setPos(0);
+  }
+
+  function start(fromBeat){
+    stopPitches();
+    if(eng.current) stop(false);
+    const ctx=getAudio();
+    setSilentAudio(true);
+    const master=ctx.createGain(); master.gain.value=VOICE_VOLUME; master.connect(voiceOut(ctx));
+    const lv=levels();
+    const gains=tracks.map((_,i)=>{ const g=ctx.createGain(); g.gain.value=lv[i]; g.connect(master); return g; });
+    const spb=60/(baseBpm*settings.current.tempo/100);
+    const e={ctx, master, gains, spb, nodes:new Set(), startTime:ctx.currentTime+0.1, startBeat:fromBeat,
+             next: tracks.map(t=>{ const i=t.notes.findIndex(n=>n.beat>=fromBeat-1e-6); return i<0 ? t.notes.length : i; })};
+    const tick=()=>{
+      if(eng.current!==e) return;
+      const nowBeat=e.startBeat+(ctx.currentTime-e.startTime)/e.spb;
+      const horizon=nowBeat+2;
+      tracks.forEach((t,ti)=>{
+        while(e.next[ti]<t.notes.length && t.notes[e.next[ti]].beat<horizon){
+          const k=e.next[ti]++, n=t.notes[k], bl=settings.current.bassLift;
+          const t0=e.startTime+(n.beat-e.startBeat)*e.spb;
+          playTone(ctx, gains[ti], n.midi + settings.current.transpose + (bl && bl.line===ti && bl.lift[k] ? 12 : 0), Math.max(t0, ctx.currentTime), Math.max(0.08, n.dur*e.spb-0.03), e.nodes);
+        }
+      });
+      if(nowBeat>=total+0.2){
+        if(settings.current.loop) start(0);
+        else stop(true);
+        return;
+      }
+      setPos(Math.max(0, nowBeat));
+    };
+    e.timer=setInterval(tick, 80);
+    // Unterbricht iOS den Ton während des Übens (Anruf, Mitteilung, App-Wechsel): sauber stoppen,
+    // damit der nächste Start einen frischen Tonkontext bekommt statt stumm zu bleiben.
+    ctx.onstatechange=()=>{ if(eng.current===e && (ctx.state==='interrupted' || ctx.state==='closed')) stop(false); };
+    eng.current=e;
+    setPlaying(true);
+    tick();
+  }
+
+  // Lautstärken live anpassen
+  useEffect(()=>{
+    const e=eng.current; if(!e) return;
+    levels().forEach((v,i)=>e.gains[i].gain.setTargetAtTime(v, e.ctx.currentTime, 0.03));
+  }, [mix, shown.length]);
+  // Tempo geändert: an der aktuellen Stelle neu einsetzen
+  useEffect(()=>{ if(eng.current) start(Math.max(0,pos)); }, [tempo]);
+  useEffect(()=>()=>{ stop(false); stopPitches(); setSilentAudio(false); }, []);
+
+  if(!tracks.length) return null;
+
+  function changeMix(next){
+    setMix(next);
+    try{ localStorage.setItem(LS_MIX, JSON.stringify(next)); }catch(e){}
+  }
+  function changeVoice(name, change){
+    changeMix({...mix, [name]: {...mixOf(mix, name), ...change}});
+  }
+  function allEqual(){
+    const next={...mix};
+    shown.forEach(t=>{ next[t.name]=MIX_DEFAULT; });
+    changeMix(next);
+  }
+  function changeFollow(v){
+    setFollow(v);
+    try{ localStorage.setItem(LS_MIX_FOLLOW, JSON.stringify(v)); }catch(e){}
+  }
+  const mixed = shown.some(t=>{ const m=mixOf(mix, t.name); return !m.on || m.level!==100; });
+  function seek(beat){
+    setPos(beat);
+    if(eng.current) start(beat);
+  }
+  const bars=Math.max(1, Math.ceil(total/bpb-1e-6));
+  const bar=Math.min(bars, Math.floor(pos/bpb+1e-6)+1);
+
+  return (
+    <div className="voice-player no-print">
+      <div className="vp-top">
+        <button className="btn btn-primary vp-play" onClick={()=>playing ? stop(false) : start(pos>=total ? 0 : pos)}>
+          {playing ? '■ Stopp' : '▶ Stimmen üben'}
+        </button>
+        <span className="vp-bar">Takt {bar} / {bars}</span>
+        {pos>0 && !playing && <button className="vp-link" onClick={()=>seek(0)}>Zum Anfang</button>}
+      </div>
+      {!playing && <React.Fragment>
+        <button className="btn btn-secondary vp-pitches" onClick={startPitches}>
+          🎵 {pos>0 && pos<total ? `Töne ab Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</button>
+        <div className="vp-steps" role="group" aria-label="Schritt für Schritt">
+          <button className="vp-chip" onClick={()=>step(-1)} disabled={pos<=0}>◀ Zurück</button>
+          <button className="vp-chip" onClick={()=>step(0)}>↻ Nochmal</button>
+          <button className="vp-chip on" onClick={()=>step(1)} disabled={pos>=total}>Nächster ▶</button>
+          <span className="vp-bar">Schlag {Math.floor(pos%bpb+1e-6)+1}{pos%bpb%1>1e-3 ? ' und' : ''}</span>
+        </div>
+        {(()=>{
+          const notes=pitchesAt(currentBeat(), pos<=0);
+          if(!notes.length) return null;
+          const vk=voicesKey(voices), flat=vk ? flatKey(vk.pc+transpose, vk.minor) : false;
+          return (
+            <div className="vp-steps vp-tones" role="group" aria-label="Töne an dieser Stelle">
+              {notes.map(n=>(
+                <button key={n.name} className="vp-chip" onClick={()=>playPitches([n], 'one')}>
+                  {n.name} <b>{nameOf(((n.midi%12)+12)%12, false, true, flat)}</b></button>
+              ))}
+              {notes.length>1 && <button className="vp-chip on" onClick={()=>playPitches(notes, 'chord')}>🎶 Zusammen</button>}
+            </div>
+          );
+        })()}
+        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Beim Weitergehen erst einzeln, dann zusammen</label>
+      </React.Fragment>}
+      <input className="vp-pos" type="range" min={0} max={Math.max(0,(bars-1)*bpb)} step={bpb}
+        value={Math.min(Math.floor(pos/bpb+1e-6)*bpb, (bars-1)*bpb)} aria-label="Takt"
+        onChange={ev=>seek(Number(ev.target.value))} />
+      <div className="vp-mix" role="group" aria-label="Stimmen">
+        {shown.map(t=>{
+          const m=mixOf(mix, t.name);
+          return (
+            <div className="vp-line" key={t.name}>
+              <button className={'vp-chip vp-voice'+(m.on?' on':'')} aria-pressed={m.on}
+                onClick={()=>changeVoice(t.name, {on:!m.on})}>{t.name}</button>
+              <input className="vp-tempo" type="range" min={5} max={100} step={5} value={m.level} disabled={!m.on}
+                aria-label={'Lautstärke '+t.name} onChange={ev=>changeVoice(t.name, {level:Number(ev.target.value)})} />
+              <span className="vp-value">{m.on ? m.level+'%' : 'aus'}</span>
+            </div>
+          );
+        })}
+        {mixed && <button className="vp-link vp-reset" onClick={allEqual}>Alle an, gleich laut</button>}
+      </div>
+      {canFollow && <label className="vp-loop"><input type="checkbox" checked={follow} onChange={ev=>changeFollow(ev.target.checked)} /> Nur Stimmen aus den Noten</label>}
+      <div className="vp-line">
+        <span className="vp-label">Tempo</span>
+        <input className="vp-tempo" type="range" min={50} max={130} step={5} value={tempo}
+          aria-label="Tempo" onChange={ev=>setTempo(Number(ev.target.value))} />
+        <span className="vp-value">{tempo}%</span>
+      </div>
+      <label className="vp-loop"><input type="checkbox" checked={loop} onChange={ev=>setLoop(ev.target.checked)} /> Wiederholen</label>
+    </div>
+  );
+}
+
+// Lied auf diesem Gerät bearbeiten. Ein neuer Import überschreibt die Änderungen.
+// Akkorde eingeben: auf eine Silbe tippen, Akkord eintragen. Der Text selbst bleibt dabei unberührt.
+function ChordDialog({value, used, onSubmit, onCancel}){
+  const [v,setV] = useState(value);
+  const [error,setError] = useState('');
+  const ref = useRef(null);
+  useEffect(()=>{ ref.current && ref.current.focus(); },[]);
+  function submit(text){
+    const list = text.trim().split(/\s+/).filter(Boolean);
+    const bad = list.find(c=>!/^\(?[A-Ha-h][^\s\[\]]*\)?$/.test(c));
+    if(bad){ setError(`„${bad}“ ist kein Akkord.`); return; }
+    onSubmit(list);
+  }
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Akkord</h3>
+        {used.length>0 && <div className="chord-chips">
+          {used.map(c=><button key={c} className="btn btn-secondary" onClick={()=>onSubmit([c])}>{c}</button>)}
+        </div>}
+        <div className="field">
+          <input ref={ref} value={v} placeholder="z.B. E, H7, fis" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+            onChange={e=>{ setV(e.target.value); setError(''); }}
+            onKeyDown={e=>{ if(e.key==='Enter') submit(v); if(e.key==='Escape') onCancel(); }} />
+          {error ? <div className="hint" style={{color:'var(--danger)'}}>{error}</div>
+            : <div className="hint">Zwei Akkorde auf einer Silbe mit Leerzeichen trennen.</div>}
+        </div>
+        <div className="dialog-actions">
+          {value && <button className="btn btn-secondary danger-text" onClick={()=>onSubmit([])}>Entfernen</button>}
+          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          <button className="btn btn-primary" onClick={()=>submit(v)}>Übernehmen</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function ChordEditor({lyrics, chords, capo, onDone}){
+  const [text,setText] = useState(()=>reconcileChords(chords, lyrics));
+  const [kapo,setKapo] = useState(capo ? String(capo) : '');
+  const [edit,setEdit] = useState(null);     // {line, pos}
+  const [note,setNote] = useState('');
+  const lines = text.split('\n');
+  const used = [...new Set((text.match(/\[[^\]\n]*\]/g) || []).map(c=>c.slice(1,-1)))];
+  const stanzas = lyrics.split(/\n\n+/).length;
+  function done(){ onDone(chordCount(text) ? text : '', Math.min(12, Math.max(0, parseInt(kapo,10) || 0))); }
+  function apply(list){
+    const p = parseChordLine(lines[edit.line]);
+    if(list.length) p.marks[edit.pos] = list; else delete p.marks[edit.pos];
+    setText(lines.map((l,i)=> i===edit.line ? buildChordLine(p.text, p.marks) : l).join('\n'));
+    setNote('');
+    setEdit(null);
+  }
+  function toAll(){
+    const r = chordsToAllStanzas(text);
+    setText(r.text);
+    setNote(`${r.filled} ${r.filled===1 ? 'Zeile' : 'Zeilen'} ergänzt` + (r.skipped ? `, ${r.skipped} mit anderer Silbenzahl ausgelassen.` : '.'));
+  }
+  function button(i, marks, pos, piece){
+    const c = marks[pos];
+    return (
+      <button type="button" className="cs" key={pos} aria-label={c ? `Akkord ${c.join(' ')} ändern` : 'Akkord eingeben'} onClick={()=>setEdit({line:i, pos})}>
+        <span className="cc">{c ? c.join(' ') : ' '}</span>
+        <span className="ct">{piece || ' '}</span>
+      </button>
+    );
+  }
+  function renderLine(line, i){
+    const {text: t, marks} = parseChordLine(line);
+    const cuts = new Set([...syllableStarts(t), ...Object.keys(marks).map(Number)]);
+    const parts = [];
+    for(const m of t.matchAll(/\s+|\S+/g)){
+      if(!m[0].trim()){
+        parts.push(marks[m.index] ? button(i, marks, m.index, m[0]) : ' ');
+        continue;
+      }
+      const inWord = [...cuts].filter(x=>x>m.index && x<m.index+m[0].length).sort((a,b)=>a-b);
+      const bounds = [m.index, ...inWord, m.index+m[0].length];
+      parts.push(<span className="cw" key={'w'+m.index}>{bounds.slice(0,-1).map((b,k)=>button(i, marks, b, t.slice(b, bounds[k+1])))}</span>);
+    }
+    if(marks[t.length]) parts.push(button(i, marks, t.length, ''));
+    return <div className="lyrics-line chord-line" key={i}>{parts}</div>;
+  }
+  const current = edit ? (parseChordLine(lines[edit.line]).marks[edit.pos] || []).join(' ') : '';
+  return (
+    <React.Fragment>
+      <Header title="Gitarrenakkorde" onBack={done}
+        right={<button className="btn btn-primary" onClick={done}>Fertig</button>} />
+      <div className="main">
+        <div className="hint">Tippe auf eine Silbe und trage den Akkord ein, z.B. E, H7 oder fis.</div>
+        <div className="chord-bar" style={{marginTop:'.6rem'}}>
+          <label htmlFor="kapo">Kapo</label>
+          <input id="kapo" value={kapo} inputMode="numeric" style={{width:'3.5rem',padding:'.3rem .5rem',border:'1px solid var(--border2)',borderRadius:'.4rem',background:'var(--bg-card)',color:'var(--text)'}}
+            onChange={e=>setKapo(e.target.value.replace(/\D/g,'').slice(0,2))} />
+          {stanzas>1 && <button className="btn btn-secondary" style={{padding:'.3rem .6rem',fontSize:'.8rem'}} onClick={toAll}>Strophe 1 auf alle übertragen</button>}
+        </div>
+        {note && <div className="hint" style={{marginBottom:'.6rem'}}>{note}</div>}
+        <div className="lyrics-view chord-view">
+          {lines.map((line,i)=>{
+            if(!line.trim()) return <div className="lyrics-gap" key={i} />;
+            const label = stripChords(line).trim();
+            if(SECTION_LABEL.test(label)) return <div className="lyrics-label" key={i}>{label.replace(/:$/,'')}</div>;
+            return renderLine(line, i);
+          })}
+        </div>
+      </div>
+      {edit && <ChordDialog value={current} used={used} onSubmit={apply} onCancel={()=>setEdit(null)} />}
+    </React.Fragment>
+  );
+}
+
+function SongEditor({song, onSave, onCancel, onDelete}){
+  const [f,setF] = useState({title: song.title, performer: song.performer, writers: song.writers,
+                              year: song.year, lyrics: song.lyrics, link: song.link || ''});
+  const initial = useRef({scores: song.scores || [], voices: song.voices || []}).current;
+  const [scores,setScores] = useState(initial.scores);
+  const [voices,setVoices] = useState(initial.voices);
+  const [musicxml,setMusicxml] = useState(song.musicxml || '');
+  const [chords,setChords] = useState(song.chords || '');
+  const [capo,setCapo] = useState(song.capo || 0);
+  const [chordEdit,setChordEdit] = useState(false);
+  const [busy,setBusy] = useState('');
+  const [fileError,setFileError] = useState('');
+  const [confirmDiscard,setConfirmDiscard] = useState(false);
+  const [confirmDelete,setConfirmDelete] = useState(false);
+  const [saving,setSaving] = useState(false);
+  const isNew = !song.id;
+  const changed = Object.keys(f).some(k=>f[k]!==(song[k] || '')) || scores!==initial.scores || voices!==initial.voices
+    || musicxml!==(song.musicxml || '') || chords!==(song.chords || '') || capo!==(song.capo || 0);
+  const cleaned = cleanLyrics(f.lyrics);
+  const keptChords = chords ? chordCount(reconcileChords(chords, cleaned)) : 0;
+  const bracketsInText = /[\[\]]/.test(cleaned);
+  const linkOk = !f.link.trim() || /^https:\/\/\S+$/.test(f.link.trim());
+  const [pasteMsg,setPasteMsg] = useState('');
+  const [pasteReplace,setPasteReplace] = useState(null);   // Text, der den vorhandenen ersetzen soll
+  async function pasteClipboard(){
+    setPasteMsg('');
+    let text = '';
+    try{ text = await navigator.clipboard.readText(); }
+    catch(e){ setPasteMsg('Kein Zugriff auf die Zwischenablage. Bitte lange ins Textfeld drücken und „Einsetzen“ wählen.'); return; }
+    text = (text || '').trim();
+    if(!text){ setPasteMsg('Die Zwischenablage ist leer.'); return; }
+    if(/^https:\/\/\S+$/.test(text)){
+      setF(x=>({...x, link: text})); setPasteMsg('Link eingefügt.'); return;
+    }
+    if(f.lyrics.trim()){ setPasteReplace(text); return; }
+    setF(x=>({...x, lyrics: cleanLyrics(text)}));
+  }
+  async function pick(kind, e){
+    const files = [...e.target.files]; e.target.value = '';
+    if(!files.length) return;
+    setFileError(''); setBusy(kind==='scores' ? 'Noten werden umgewandelt …' : kind==='musicxml' ? 'MusicXML wird gelesen …' : 'MIDI wird gelesen …');
+    try{
+      if(kind==='scores') setScores(await filesToScores(files));
+      else if(kind==='musicxml') setMusicxml(await fileToMusicXml(files[0]));
+      else setVoices(await filesToVoices(files));
+    }catch(err){ setFileError(err.message || String(err)); }
+    setBusy('');
+  }
+  const set = k => e => setF({...f, [k]: e.target.value});
+  function cancel(){ changed ? setConfirmDiscard(true) : onCancel(); }
+  async function save(){
+    if(!f.title.trim() || saving || !linkOk || busy) return;
+    setSaving(true);
+    const {scores: _s, voices: _v, link: _l, musicxml: _m, chords: _c, capo: _k, ...rest} = song;
+    const next = {...rest, id: song.id || newSongId(f.title), title: f.title.trim(), performer: f.performer.trim(),
+      writers: f.writers.trim(), year: f.year.trim(), lyrics: cleaned, edited: true, updated: nowStamp()};
+    if(f.link.trim()) next.link = f.link.trim();
+    if(scores.length) next.scores = scores;
+    if(voices.length) next.voices = voices;
+    if(musicxml) next.musicxml = musicxml;
+    const finalChords = chords ? reconcileChords(chords, cleaned) : '';
+    if(chordCount(finalChords) && stripChords(finalChords)===cleaned){
+      next.chords = finalChords;
+      if(capo) next.capo = capo;
+    }
+    const ok = await onSave(next);
+    if(!ok) setSaving(false);
+  }
+  if(chordEdit){
+    return <ChordEditor lyrics={cleaned} chords={chords} capo={capo}
+      onDone={(text, k)=>{ setChords(text); setCapo(text ? k : 0); setChordEdit(false); }} />;
+  }
+  return (
+    <React.Fragment>
+      <Header title={isNew ? 'Neues Lied' : 'Lied bearbeiten'} onBack={cancel}
+        right={<button className="btn btn-primary" disabled={!f.title.trim() || !changed || saving || !linkOk || !!busy} onClick={save}>Speichern</button>} />
+      <div className="main editor">
+        <div className="field"><label>Titel</label><input value={f.title} onChange={set('title')} /></div>
+        <div className="editor-row">
+          <div className="field"><label>Interpret</label><input value={f.performer} onChange={set('performer')} /></div>
+          <div className="field year"><label>Jahr</label><input value={f.year} inputMode="numeric" onChange={set('year')} /></div>
+        </div>
+        <div className="field"><label>Songwriter</label><input value={f.writers} onChange={set('writers')} /></div>
+        <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
+          <button className="btn btn-secondary" style={{marginBottom:'.4rem'}} onClick={pasteClipboard}>📋 Aus Zwischenablage einfügen</button>
+          {pasteMsg && <div className="hint">{pasteMsg}</div>}
+          {pasteReplace!==null && <Confirm title="Liedtext ersetzen?"
+            message="Im Feld steht schon ein Text. Soll er durch den Text aus der Zwischenablage ersetzt werden?"
+            confirmLabel="Ersetzen" danger
+            onConfirm={()=>{ setF(x=>({...x, lyrics: cleanLyrics(pasteReplace)})); setPasteReplace(null); }}
+            onCancel={()=>setPasteReplace(null)} />}
+          <textarea value={f.lyrics} onChange={set('lyrics')} />
+          {keptChords < chordCount(chords) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chords)-keptChords} von {chordCount(chords)} fallen beim Speichern weg.</div>}</div>
+        <div className="field"><label>Gitarrenakkorde</label>
+          <div className="file-row">
+            <span>{chords ? `${keptChords} ${keptChords===1 ? 'Akkord' : 'Akkorde'}` + (capo ? `, Kapo ${capo}` : '') : 'keine'}</span>
+            <button className="btn btn-secondary" disabled={!cleaned || bracketsInText} onClick={()=>setChordEdit(true)}>{chords ? 'Bearbeiten' : 'Eingeben'}</button>
+            {chords && <button className="btn btn-secondary" onClick={()=>{ setChords(''); setCapo(0); }}>Entfernen</button>}
+          </div>
+          {!cleaned && <div className="hint">Zuerst den Liedtext eintragen.</div>}
+          {bracketsInText && <div className="hint" style={{color:'var(--danger)'}}>Der Text enthält eckige Klammern [ ]. Bitte zuerst entfernen, sonst gehen keine Akkorde.</div>}</div>
+        <div className="field"><label>Link zum Anhören (Spotify, YouTube …)</label>
+          <input type="url" value={f.link} onChange={set('link')} placeholder="https://open.spotify.com/…"
+            autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          {!linkOk && <div className="hint" style={{color:'var(--danger)'}}>Der Link muss mit https:// beginnen.</div>}</div>
+        <div className="field"><label>Noten (PDF oder Bild)</label>
+          <div className="file-row">
+            <span>{scores.length ? `${scores.length} ${scores.length===1 ? 'Seite' : 'Seiten'}` : 'keine'}</span>
+            <span className="btn btn-secondary file-pick">{scores.length ? 'Ersetzen' : 'Datei wählen'}
+              <input type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/gif" multiple onChange={e=>pick('scores', e)} /></span>
+            {scores.length>0 && <button className="btn btn-secondary" onClick={()=>setScores([])}>Entfernen</button>}
+          </div></div>
+        <div className="field"><label>Noten als MusicXML</label>
+          <div className="file-row">
+            <span>{musicxml ? 'vorhanden' + (xmlKey(musicxml) ? ` (${keyLabel(xmlKey(musicxml))})` : '') : 'keine'}</span>
+            <span className="btn btn-secondary file-pick">{musicxml ? 'Ersetzen' : 'Datei wählen'}
+              <input type="file" onChange={e=>pick('musicxml', e)} /></span>
+            {musicxml && <button className="btn btn-secondary" onClick={()=>setMusicxml('')}>Entfernen</button>}
+          </div>
+          <div className="hint">Eine Datei .musicxml, .xml oder .mxl. Die App zeichnet die Noten dann selbst und kann sie transponieren.</div></div>
+        <div className="field"><label>Übungsstimmen (MIDI)</label>
+          <div className="file-row">
+            <span>{voices.length ? voices.map(v=>v.name).join(', ') : 'keine'}</span>
+            <span className="btn btn-secondary file-pick">{voices.length ? 'Ersetzen' : 'Datei wählen'}
+              <input type="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple onChange={e=>pick('voices', e)} /></span>
+            {voices.length>0 && <button className="btn btn-secondary" onClick={()=>setVoices([])}>Entfernen</button>}
+          </div>
+          <div className="hint">Eine Datei mit allen Stimmen (eine Spur je Stimme) oder einzelne Dateien name-s/-a/-t/-b.mid.</div></div>
+        {busy && <div className="hint">{busy}</div>}
+        {fileError && <div className="hint" style={{color:'var(--danger)'}}>{fileError}</div>}
+        <div className="hint">Die Änderung gilt nur auf diesem Gerät und bekommt einen Zeitstempel. Bringt eine
+          Lieder-Datei später eine ältere Fassung, fragt der Import, welche du behalten willst. Weitergeben kannst du es im Menü ⋯ auf der Startseite oder im Lied.</div>
+        {!isNew && onDelete && <button className="btn btn-secondary danger-text" onClick={()=>setConfirmDelete(true)}>Lied löschen</button>}
+      </div>
+      {confirmDelete && <Confirm title="Lied löschen?"
+        message={`„${song.title}“ kommt zu den gelöschten Liedern. Auf der Startseite über ⋯ → „Gelöschte wiederherstellen“ holst du es zurück.`}
+        confirmLabel="Löschen" danger
+        onConfirm={onDelete}
+        onCancel={()=>setConfirmDelete(false)} />}
+      {confirmDiscard && <Confirm title="Änderungen verwerfen?"
+        message="Deine Änderungen an diesem Lied werden nicht gespeichert."
+        confirmLabel="Verwerfen" danger
+        onConfirm={onCancel}
+        onCancel={()=>setConfirmDiscard(false)} />}
+    </React.Fragment>
+  );
+}
+
+function ActionMenu({items}){
+  const [open,setOpen] = useState(false);
+  if(!items.some(Boolean)) return null;
+  return (
+    <div className="menu-wrap">
+      <button className="icon-btn" title="Aktionen" aria-label="Aktionen" onClick={()=>setOpen(!open)}>&#8943;</button>
+      {open && <React.Fragment>
+        <div className="menu-backdrop" onClick={()=>setOpen(false)} />
+        <div className="menu" role="menu">
+          {items.filter(Boolean).map(it=>(
+            <button key={it.label} role="menuitem" onClick={()=>{ setOpen(false); it.onClick(); }}>{it.label}</button>
+          ))}
+        </div>
+      </React.Fragment>}
+    </div>
+  );
+}
+
+// Tonart-Leiste: Zieltonart wählen; Noten, Übungsstimmen und Akkorde folgen gemeinsam
+function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLifted}){
+  const shown = target===null ? refKey : {pc: target, minor: refKey.minor};
+  const differ = keys.chords && (keys.notes || keys.voices) && keys.chords.pc !== (keys.notes || keys.voices).pc;
+  const chip = (label, key)=> key && target!==key.pc &&
+    <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(key.pc)}>{label} ({keyLabel(key)})</button>;
+  return (
+    <div className="chord-bar no-print">
+      <span>Tonart</span>
+      <button className="size-btn" title="Einen Halbton tiefer" onClick={()=>onStep(-1)}>−</button>
+      <strong>{keyLabel(shown)}</strong>
+      <button className="size-btn" title="Einen Halbton höher" onClick={()=>onStep(1)}>+</button>
+      {capo ? <span>· Kapo {capo}</span> : null}
+      {target===null
+        ? <span>· Original{differ ? ` (Noten ${keyLabel(keys.notes || keys.voices)}, Akkorde ${keyLabel(keys.chords)})` : ''}</span>
+        : <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(null)}>Original</button>}
+      {differ && chip('wie Akkorde', keys.chords)}
+      {differ && chip('wie Noten', keys.notes || keys.voices)}
+      {imageShown && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Das Notenbild bleibt in der Originaltonart.</span>}
+      {bassLifted && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Bass stellenweise eine Oktave höher, damit er nicht unter F2 fällt.</span>}
+    </div>
+  );
+}
+
+// Stimmen in den gezeichneten Noten ein-/ausblenden; mindestens eine bleibt sichtbar
+function ScoreVoiceBar({names, hidden, onChange}){
+  const visible = names.filter(n=>!hidden.includes(n)).length;
+  return (
+    <div className="score-voices no-print" role="group" aria-label="Stimmen in den Noten">
+      <span className="vp-label">In den Noten</span>
+      <div className="vp-chips">
+        {names.map(n=>{
+          const on = !hidden.includes(n);
+          return <button key={n} className={'vp-chip small'+(on?' on':'')} aria-pressed={on} disabled={on && visible===1}
+            onClick={()=>onChange(on ? [...hidden, n] : hidden.filter(h=>h!==n))}>{n}</button>;
+        })}
+      </div>
+    </div>
+  );
+}
+
+function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+  const [showChooser,setShowChooser] = useState(false);
+  const [showTags,setShowTags] = useState(false);
+  const [showScores,setShowScores] = useState(false);
+  const [editing,setEditing] = useState(false);
+  const [practice,setPractice] = useState(false);
+  const [scoresVisible,setScoresVisible] = useState(()=>loadJSON(LS_SHOW_SCORES, true)!==false);
+  const hasChords = !!song.chords;
+  const [chordsVisible,setChordsVisible] = useState(()=>loadJSON(LS_SHOW_CHORDS, false)===true);
+  const german = useMemo(()=>chordsAreGerman(song.chords), [song.chords]);
+  // Zieltonart (null = alles im Original) – gilt für Noten, Übungsstimmen und Akkorde zusammen
+  const [target,setTarget] = useState(()=>{ const m = loadJSON(LS_KEY, {}); return (m && Number.isInteger(m[song.id])) ? m[song.id] : null; });
+  const keys = useMemo(()=>({
+    notes: song.musicxml ? xmlKey(song.musicxml) : null,
+    voices: song.voices && song.voices.length ? voicesKey(song.voices) : null,
+    chords: song.chords ? chordsKey(song.chords, german) : null
+  }), [song.musicxml, song.voices, song.chords, german]);
+  function toggleChords(){
+    const v = !chordsVisible;
+    setChordsVisible(v);
+    try{ localStorage.setItem(LS_SHOW_CHORDS, JSON.stringify(v)); }catch(e){}
+  }
+  function saveTarget(v){
+    setTarget(v);
+    try{ const m = loadJSON(LS_KEY, {}) || {}; if(v===null) delete m[song.id]; else m[song.id] = v; localStorage.setItem(LS_KEY, JSON.stringify(m)); }catch(e){}
+  }
+  function toggleScores(){
+    const v = !scoresVisible;
+    setScoresVisible(v);
+    try{ localStorage.setItem(LS_SHOW_SCORES, JSON.stringify(v)); }catch(e){}
+  }
+  const [scoreHidden,setScoreHidden] = useState(()=>{ const m = loadJSON(LS_SCORE_HIDDEN, {}); return (m && Array.isArray(m[song.id])) ? m[song.id] : []; });
+  const scoreVoices = useMemo(()=>song.musicxml ? xmlVoiceNames(song.musicxml) : [], [song.musicxml]);
+  function saveScoreHidden(names){
+    setScoreHidden(names);
+    try{ const m = loadJSON(LS_SCORE_HIDDEN, {}) || {}; if(names.length) m[song.id] = names; else delete m[song.id]; localStorage.setItem(LS_SCORE_HIDDEN, JSON.stringify(m)); }catch(e){}
+  }
+  const hasVoices = !!(song.voices && song.voices.length);
+  const hasMxl = !!song.musicxml;
+  const refKey = (chordsVisible && keys.chords) || keys.notes || keys.voices || keys.chords;
+  const shiftNotes = shiftTo(keys.notes, target), shiftVoices = shiftTo(keys.voices || keys.notes, target);
+  const shiftChords = shiftTo(keys.chords, target);
+  const chordFlat = target!==null && keys.chords ? flatKey(target, keys.chords.minor) : false;
+  function stepKey(d){ saveTarget((((target===null ? refKey.pc : target) + d) % 12 + 12) % 12); }
+  const [useImage,setUseImage] = useState(false);
+  const [mxlError,setMxlError] = useState('');
+  const bassLifted = useMemo(()=>!!((hasMxl && scoresVisible && !useImage && xmlBassLift(song.musicxml, shiftNotes))
+    || (practice && hasVoices && voicesBassLift(song.voices, shiftVoices))), [song, shiftNotes, shiftVoices, scoresVisible, useImage, practice]);
+  const hasScores = !!(song.scores && song.scores.length) || hasMxl;
+  const inLists = myLists.filter(l=>l.songIds.includes(song.id)).map(l=>l.name);
+  const tagNames = songTagNames(collection, song);
+  // Tonart der gezeichneten Noten (wie in der KeyBar) für „Als Dateien sichern“
+  const notesKeyLabel = keys.notes ? keyLabel(target===null ? keys.notes : {pc: target, minor: keys.notes.minor}) : '';
+  const chordsKeyLabel = keys.chords ? keyLabel(target===null ? keys.chords : {pc: target, minor: keys.chords.minor}) : '';
+  const withChordSheet = hasChords && chordsVisible;
+  const [saving,setSaving] = useState(false);
+  const [shareRetry,setShareRetry] = useState(null);
+  async function saveFiles(){
+    setSaving(true);
+    try{
+      let mxl = null;
+      if(hasMxl){
+        let xml = song.musicxml;
+        try{ xml = hideXmlVoices(transposeXml(song.musicxml, shiftNotes), scoreHidden); }catch(e){}
+        mxl = {xml, key: notesKeyLabel};
+      }
+      const sheet = withChordSheet ? {text: song.chords, shift: shiftChords, german, flat: chordFlat, key: chordsKeyLabel,
+        sub: ['Akkorde' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : ''), song.capo ? 'Kapo ' + song.capo : ''].filter(Boolean).join(' · ')} : null;
+      const r = await saveSongFiles(song, mxl, sheet);
+      if(r && r.retry) setShareRetry(r.retry);
+    }catch(e){ onError('Sichern hat nicht geklappt: ' + (e.message || e)); }
+    finally{ setSaving(false); }
+  }
+  if(editing){
+    return <SongEditor song={song} onCancel={()=>setEditing(false)} onDelete={onDeleteSong}
+      onSave={async s=>{ const ok = await onSaveSong(s); if(ok) setEditing(false); return ok; }} />;
+  }
+  return (
+    <React.Fragment>
+      <Header title={song.title} onBack={onBack}
+        right={<React.Fragment>
+          <FontSizeButtons fontIndex={fontIndex} onChange={onFontChange} />
+          <ActionMenu items={[
+            {label: isFavorite ? '★ Aus Favoriten entfernen' : '☆ Zu Favoriten', onClick: onToggleFavorite},
+            {label: '+ Zu Liste hinzufügen', onClick: ()=>setShowChooser(true)},
+            {label: '🏷 Tags', onClick: ()=>setShowTags(true)},
+            hasScores && {label: scoresVisible ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: toggleScores},
+            hasChords && {label: chordsVisible ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: toggleChords},
+            hasVoices && {label: practice ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: ()=>setPractice(!practice)},
+            {label: '✎ Bearbeiten', onClick: ()=>setEditing(true)},
+            {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [song], lists: []})},
+            {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
+                + (hasMxl ? ', Noten-PDF' + (notesKeyLabel ? ' in ' + notesKeyLabel : '') : '')
+                + (withChordSheet ? ', Akkordblatt' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : '') : '') + (hasVoices ? ', MIDI' : '') + ')',
+              onClick: saveFiles}
+          ]} />
+        </React.Fragment>} />
+      <div className="main" style={{'--lyrics-scale': FONT_SCALES[fontIndex]}}>
+        <SongMeta song={song} />
+        {song.link && <div className="song-lists no-print">
+          <a className="btn btn-secondary" href={song.link} target="_blank" rel="noopener noreferrer">&#9654; Song spielen</a>
+        </div>}
+        {(isFavorite || inLists.length>0 || song.edited || tagNames.length>0) && <div className="song-status no-print">
+          {[isFavorite && '★ Favorit', inLists.length>0 && 'In: ' + inLists.join(', '),
+            tagNames.length>0 && '🏷 ' + tagNames.join(', '),
+            song.edited && 'auf diesem Gerät bearbeitet'].filter(Boolean).join(' · ')}</div>}
+        {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
+          {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
+          {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
+          {hasVoices && <button className={practice ? 'on' : ''} title="Stimmen üben" aria-label="Stimmen üben" onClick={()=>setPractice(!practice)}>♫</button>}
+        </div>}
+        {refKey && ((hasChords && chordsVisible) || (practice && hasVoices) || (hasMxl && scoresVisible && !useImage) || target!==null) &&
+          <KeyBar target={target} refKey={refKey} keys={keys} capo={hasChords && chordsVisible ? song.capo : 0}
+            onStep={stepKey} onSet={saveTarget} bassLifted={bassLifted}
+            imageShown={target!==null && scoresVisible && (!hasMxl || useImage) && song.scores && song.scores.length>0} />}
+        {practice && hasVoices && <VoicePlayer key={song.id} voices={song.voices} transpose={shiftVoices} scoreHidden={hasMxl ? scoreHidden : []} />}
+        {scoresVisible && hasMxl && !useImage && !mxlError && scoreVoices.length>1 &&
+          <ScoreVoiceBar names={scoreVoices} hidden={scoreHidden} onChange={saveScoreHidden} />}
+        {scoresVisible && hasScores && <div className="scores-wrap" style={{position:'relative'}}>
+          <button className="scores-close no-print" title="Noten ausblenden" aria-label="Noten ausblenden" onClick={toggleScores}>✕</button>
+          {hasMxl && !useImage && !mxlError
+            ? <MusicXmlScore xml={song.musicxml} shift={shiftNotes} hidden={scoreHidden} onFail={setMxlError} />
+            : <Scores scores={song.scores} onOpen={()=>setShowScores(true)} />}
+          {mxlError && <div className="hint" style={{color:'var(--danger)'}}>{mxlError} Es wird das Notenbild gezeigt.</div>}
+          {hasMxl && song.scores && song.scores.length>0 && !mxlError &&
+            <button className="mxl-switch no-print" onClick={()=>setUseImage(!useImage)}>
+              {useImage ? 'Gezeichnete Noten zeigen' : 'Original-Notenblatt zeigen'}</button>}
+        </div>}
+        {hasChords && chordsVisible
+          ? <ChordSheet text={song.chords} shift={shiftChords} german={german} flat={chordFlat} />
+          : (song.lyrics || !hasScores) && <Lyrics text={song.lyrics} />}
+        {song.updated && <div className="text-stamp">Textstand {formatStamp(song.updated)}</div>}
+      </div>
+      {showScores && <ScoreViewer scores={song.scores} title={song.title} onClose={()=>setShowScores(false)} />}
+      {saving && <div className="overlay"><div className="dialog"><p style={{margin:0}}>Dateien werden vorbereitet{hasMxl ? ' – die Noten werden gezeichnet' : ''} …</p></div></div>}
+      {shareRetry && <Confirm title="Dateien sind bereit"
+        message="Das Vorbereiten hat etwas gedauert. Tippe auf „Teilen“, um die Dateien zu sichern oder zu senden."
+        confirmLabel="Teilen"
+        onConfirm={()=>{ const f = shareRetry; setShareRetry(null);
+          shareFiles(f, song.title).catch(e=>onError('Sichern hat nicht geklappt: ' + (e.message || e))); }}
+        onCancel={()=>setShareRetry(null)} />}
+      {showTags && <TagChooser collection={collection} song={song}
+        onToggle={tagId=>tagActions.toggle(song.id, tagId)}
+        onCreateCategory={tagActions.createCategory} onCreateTag={tagActions.createTag}
+        onClose={()=>setShowTags(false)} />}
+      {showChooser && <ListChooser song={song} myLists={myLists}
+        onToggle={listId=>onToggleList(listId, song.id)}
+        onCreate={name=>onCreateListWithSong(name, song.id)}
+        onClose={()=>setShowChooser(false)} />}
+    </React.Fragment>
+  );
+}
+
+function PrintView({list, songs, onBack, fontIndex, onFontChange}){
+  const orderedSongs = listSongs(list, songs);
+  return (
+    <React.Fragment>
+      <div className="header no-print">
+        <button className="icon-btn" onClick={onBack}>&#8592;</button>
+        <h1>{list.name}</h1>
+        <FontSizeButtons fontIndex={fontIndex} onChange={onFontChange} />
+        <button className="btn btn-primary" onClick={()=>window.print()}>Drucken</button>
+      </div>
+      <div className="main" style={{'--lyrics-scale': FONT_SCALES[fontIndex]}}>
+        {orderedSongs.map(s=>(
+          <div className="song-print" key={s.id}>
+            <SongMeta song={s} />
+            <Scores scores={s.scores} onOpen={()=>{}} />
+            {(s.lyrics || !(s.scores && s.scores.length)) && <Lyrics text={s.lyrics} />}
+          </div>
+        ))}
+      </div>
+    </React.Fragment>
+  );
+}
+
+// ---------- Bug-Melder (zum Testen; Einschalten: 5× auf die Versionszeile tippen oder ?bugs=1)
+// Bugs liegen in localStorage 'lyrics-bugs' und werden als GitHub-Issue gemeldet: der Melder öffnet
+// ein vorausgefülltes Issue, dort nur noch „Submit new issue" tippen (GitHub-Konto nötig). Kein Token
+// im Code (App ist öffentlich). Issues sind öffentlich: nie Liedtext mitschicken, nur Titel/Ansicht.
+// Feld 'mailed' heisst aus Kompatibilität mit alten Einträgen weiter so (= gesendet).
+const LS_BUGMODE = 'lyrics-bugmode';
+const LS_BUGS = 'lyrics-bugs';
+const BUG_ISSUE_URL = 'https://github.com/dfoerder/lyrics-liste/issues/new';
+const BUG_KINDS = [{id:'bug', label:'🐞 Fehler'}, {id:'feature', label:'💡 Neues Feature'}];
+const BUG_SEVS = [{id:'blocker', label:'🔴 Blockiert'}, {id:'major', label:'🟠 Stört'}, {id:'minor', label:'🟡 Kosmetik'}];
+
+function bugModeOn(){ try{ return localStorage.getItem(LS_BUGMODE)==='1'; }catch(e){ return false; } }
+function bugSnapshot(){
+  return {...(window.__bugCtx||{}), version: APP_VERSION, url: location.href,
+    viewport: window.innerWidth + '×' + window.innerHeight,
+    standalone: !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone),
+    ua: navigator.userAgent, errors: (window.__bugLog||[]).slice(-8)};
+}
+function bugCtxLine(c){
+  if(!c) return '';
+  return [c.phase || '?', c.list, c.song, 'App ' + formatVersion(c.version || APP_VERSION)].filter(Boolean).join(' · ');
+}
+function bugMailBody(bugs){
+  return bugs.map((b,i)=>{
+    const c = b.ctx || {};
+    const tag = b.kind==='feature' ? 'Neues Feature' : (BUG_SEVS.find(s=>s.id===b.sev) || BUG_SEVS[1]).label.replace(/^\S+\s/,'');
+    return [
+      (bugs.length>1 ? `${i+1}. ` : '') + `[${tag}] ${b.text}`,
+      `Gemeldet: ${new Date(b.ts).toLocaleString('de-CH')}`,
+      `Ansicht: ${bugCtxLine(c)}`,
+      `Gerät: ${c.viewport || '?'}${c.standalone ? ', Homescreen-App' : ', Browser'} – ${c.ua || ''}`,
+      ...(c.errors && c.errors.length ? ['Letzte Fehler:', ...c.errors.map(e=>`  ${e.t.slice(11,19)} ${e.kind}: ${e.msg}`)] : []),
+      `Bug-ID: ${b.id}`
+    ].join('\n');
+  }).join('\n\n');
+}
+
+// Versionszeile: fünfmal antippen schaltet den Bug-Melder an oder aus.
+function VersionTap({children}){
+  const [taps,setTaps] = useState(0);
+  const on = bugModeOn();
+  function tap(){
+    const n = taps + 1;
+    if(n>=5){
+      try{ on ? localStorage.removeItem(LS_BUGMODE) : localStorage.setItem(LS_BUGMODE,'1'); }catch(e){}
+      location.reload();
+      return;
+    }
+    setTaps(n);
+  }
+  return (
+    <div className="stand" onClick={tap} style={{userSelect:'none', WebkitUserSelect:'none'}}>
+      {children}
+      {taps>=2 && <div>{on ? 'Bug-Melder aus' : 'Bug-Melder an'} in {5-taps} …</div>}
+      {on && taps<2 && <div>🐞 Bug-Melder aktiv</div>}
+    </div>
+  );
+}
+
+function BugReporter(){
+  const [open,setOpen] = useState(false);
+  const [list,setList] = useState(()=>loadJSON(LS_BUGS, []));
+  const [text,setText] = useState('');
+  const [sev,setSev] = useState('major');
+  const [kind,setKind] = useState('bug');
+  const [ctx,setCtx] = useState(null);
+  const [msg,setMsg] = useState('');
+  const [showList,setShowList] = useState(false);
+  const [confirm,setConfirm] = useState(null);   // 'hide' | 'clear' | {del: id}
+  const openCount = list.filter(b=>!b.mailed).length;
+  const persist = l => { setList(l); try{ localStorage.setItem(LS_BUGS, JSON.stringify(l)); }catch(e){} };
+
+  function openMail(bugs, l){
+    const one = bugs.length===1 && (bugs[0].kind==='feature' ? 'Feature-Wunsch – ' : 'Bug – ') + bugs[0].text.slice(0,50);
+    const subject = one || bugs.length + ' Meldungen';
+    let body = bugMailBody(bugs);
+    if(body.length > 6000) body = body.slice(0, 6000) + '\n… (gekürzt)';
+    const labels = bugs.every(b=>b.kind==='feature') ? 'enhancement' : 'bug';
+    const href = `${BUG_ISSUE_URL}?labels=${labels}&title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const ids = new Set(bugs.map(b=>b.id));
+    persist(l.map(b=>ids.has(b.id) ? {...b, mailed: new Date().toISOString()} : b));
+    setMsg('GitHub-Issue geöffnet – dort nur noch „Submit new issue" tippen.');
+    window.open(href, '_blank');
+  }
+  function save(alsoMail){
+    const body = text.trim();
+    if(!body){ setMsg('Bitte kurz beschreiben, was passiert ist.'); return; }
+    const bug = {id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6),
+      ts: new Date().toISOString(), kind, sev: kind==='feature' ? '' : sev, text: body, ctx: ctx || bugSnapshot()};
+    const next = [bug, ...list];
+    persist(next);
+    setText('');
+    if(alsoMail) openMail([bug], next);
+    else setMsg(`✓ Gespeichert (${next.filter(b=>!b.mailed).length} noch nicht gesendet)`);
+  }
+
+  if(!open) return (
+    <button className="bug-fab no-print" aria-label="Bug melden"
+      onClick={()=>{ setCtx(bugSnapshot()); setMsg(''); setConfirm(null); setOpen(true); }}>
+      🐞{openCount>0 && <span className="count">{openCount}</span>}
+    </button>
+  );
+  const close = ()=>{ setOpen(false); setShowList(false); setConfirm(null); };
+  return (
+    <div className="overlay no-print" onClick={close}>
+      <div className="dialog bug-sheet" onClick={e=>e.stopPropagation()}>
+        <h3>{kind==='feature' ? 'Neues Feature wünschen' : 'Bug melden'}</h3>
+        <div className="ctx">Ansicht: {bugCtxLine(ctx)}</div>
+        <div className="bug-sevs">
+          {BUG_KINDS.map(k=><button key={k.id} className={'btn btn-secondary' + (kind===k.id ? ' on' : '')} onClick={()=>setKind(k.id)}>{k.label}</button>)}
+        </div>
+        {kind==='bug' && <div className="bug-sevs">
+          {BUG_SEVS.map(s=><button key={s.id} className={'btn btn-secondary' + (sev===s.id ? ' on' : '')} onClick={()=>setSev(s.id)}>{s.label}</button>)}
+        </div>}
+        <textarea rows={4} value={text} onChange={e=>setText(e.target.value)}
+          placeholder={kind==='feature' ? 'Was soll die App können? z.B. Lieder nach Jahr sortieren' : 'Was ist passiert? z.B. Nach dem Import fehlt die Liste Weihnachten'} />
+        <div className="dialog-actions" style={{marginTop:'.7rem'}}>
+          <button className="btn btn-secondary" onClick={()=>save(false)}>Nur speichern</button>
+          <button className="btn btn-primary" onClick={()=>save(true)}>Als GitHub-Issue senden</button>
+        </div>
+        {msg && <div className="bug-msg">{msg}</div>}
+        <button className="btn btn-secondary" style={{width:'100%', marginTop:'.8rem'}} onClick={()=>setShowList(!showList)}>
+          {showList ? '▾' : '▸'} Gemeldete Bugs ({list.length}{openCount ? `, ${openCount} nicht gesendet` : ''})</button>
+        {showList && <div style={{marginTop:'.5rem'}}>
+          {list.map(b=>(
+            <div className="bug-item" key={b.id}>
+              <span>{b.kind==='feature' ? '💡' : (BUG_SEVS.find(s=>s.id===b.sev) || BUG_SEVS[1]).label.split(' ')[0]}</span>
+              <div className="txt">{b.text}
+                <div className="meta">{new Date(b.ts).toLocaleString('de-CH')} · {b.mailed ? '✓ gesendet' : 'nicht gesendet'}</div></div>
+              {confirm && confirm.del===b.id
+                ? <span><button onClick={()=>{ persist(list.filter(x=>x.id!==b.id)); setConfirm(null); }}>Löschen</button>
+                    <button onClick={()=>setConfirm(null)}>Nein</button></span>
+                : <button onClick={()=>setConfirm({del: b.id})}>✕</button>}
+            </div>
+          ))}
+          <div className="dialog-actions" style={{marginTop:'.6rem', flexWrap:'wrap'}}>
+            {openCount>0 && <button className="btn btn-secondary" onClick={()=>openMail(list.filter(b=>!b.mailed), list)}>Alle nicht gesendeten senden</button>}
+            {list.some(b=>b.mailed) && <button className="btn btn-secondary" onClick={()=>setConfirm('clear')}>Gesendete löschen</button>}
+            <button className="btn btn-secondary" onClick={()=>setConfirm('hide')}>Melder ausblenden</button>
+          </div>
+        </div>}
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={close}>Schliessen</button>
+        </div>
+      </div>
+      {confirm==='clear' && <Confirm title="Gesendete Bugs löschen?" message="Bugs, die schon als GitHub-Issue geöffnet wurden, werden aus der Liste entfernt."
+        confirmLabel="Löschen" danger onConfirm={()=>{ persist(list.filter(b=>!b.mailed)); setConfirm(null); }} onCancel={()=>setConfirm(null)} />}
+      {confirm==='hide' && <Confirm title="Bug-Melder ausblenden?" message="Wieder einschalten: unten auf der Startseite fünfmal auf die Versionszeile tippen. Die gespeicherten Bugs bleiben."
+        confirmLabel="Ausblenden" onConfirm={()=>{ try{ localStorage.removeItem(LS_BUGMODE); }catch(e){} location.reload(); }} onCancel={()=>setConfirm(null)} />}
+    </div>
+  );
+}
+
+function App(){
+  const [collection,setCollection] = useState(undefined);   // undefined = wird noch geladen
+  const collRef = useRef(collection); collRef.current = collection;
+  // Vorgegebene Tags einmal pro Gerät anlegen, sobald es eine Sammlung gibt
+  useEffect(()=>{
+    if(!collection || loadJSON(LS_TAG_SEED, 0) >= TAG_SEED_VERSION) return;
+    commit(seedTags(collection), 'Die vorgegebenen Tags konnten nicht angelegt werden.').then(ok=>{
+      if(ok) try{ localStorage.setItem(LS_TAG_SEED, JSON.stringify(TAG_SEED_VERSION)); }catch(e){}
+    });
+  },[collection]);
+  const [myLists,setMyLists] = useState(()=>loadJSON(LS_MY_LISTS, []));
+  const [favorites,setFavorites] = useState(()=>{
+    const f = loadJSON(LS_FAVORITES, []);
+    return Array.isArray(f) ? f.filter(x=>typeof x==='string') : [];
+  });
+  const [fontIndex,setFontIndex] = useState(()=>{
+    const i = loadJSON(LS_FONT_SIZE, DEFAULT_FONT_INDEX);
+    return Number.isInteger(i) && i>=0 && i<FONT_SCALES.length ? i : DEFAULT_FONT_INDEX;
+  });
+  const [phase,setPhase] = useState('home');
+  const [activeListId,setActiveListId] = useState(null);
+  const [activeSongId,setActiveSongId] = useState(null);
+  const [searchQuery,setSearchQuery] = useState('');
+  const [listQuery,setListQuery] = useState('');   // Suche innerhalb der geöffneten Liste
+  const [activeCatId,setActiveCatId] = useState(null);
+   // geöffnete Tag-Kategorie
+  const [saveAsList,setSaveAsList] = useState(null);     // {name, songIds, existing} – Tag als Liste speichern
+  const [tagEdit,setTagEdit] = useState(null);           // 'rename' | 'delete' für den geöffneten Tag
+  const [theme,setTheme] = useState(()=>{ const m = loadJSON(LS_THEME, 'auto'); return THEMES[m] ? m : 'auto'; });
+  useEffect(()=>{
+    applyTheme(theme);
+    try{ localStorage.setItem(LS_THEME, JSON.stringify(theme)); }catch(e){}
+    if(theme!=='auto' || !window.matchMedia) return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const update = ()=>applyTheme('auto');
+    mq.addEventListener ? mq.addEventListener('change', update) : mq.addListener(update);
+    return ()=>{ mq.removeEventListener ? mq.removeEventListener('change', update) : mq.removeListener(update); };
+  },[theme]);
+  const [pendingImport,setPendingImport] = useState(null);
+  const [importError,setImportError] = useState('');
+  const [saveError,setSaveError] = useState('');
+
+  useEffect(()=>{
+    loadCollection().then(c=>{
+      setCollection(c || null);
+      if(c) requestPersistentStorage();
+    });
+  },[]);
+  useEffect(()=>{ localStorage.setItem(LS_MY_LISTS, JSON.stringify(myLists)); },[myLists]);
+  useEffect(()=>{ try{ localStorage.setItem(LS_FAVORITES, JSON.stringify(favorites)); }catch(e){} },[favorites]);
+  useEffect(()=>{ try{ localStorage.setItem(LS_FONT_SIZE, JSON.stringify(fontIndex)); }catch(e){} },[fontIndex]);
+
+  const songs = collection ? collection.songs : {};
+  const myList = myLists.find(l=>l.id===activeListId);
+  const activeList = !collection ? null
+    : activeListId===ALL_ID ? {id: ALL_ID, name: 'Alle Lieder', songIds: Object.keys(songs)}
+    : activeListId===FAV_ID ? {id: FAV_ID, name: 'Favoriten', songIds: favorites, own: true, fixed: true}
+    : myList ? {...myList, own: true}
+    : sharedListView(collection.lists.find(l=>l.id===activeListId));
+  // Alle Listen (eigene und mitgeschickte), z.B. für „Zu Liste hinzufügen“
+  const allLists = [...(collection ? collection.lists : []), ...myLists]
+    .slice().sort((a,b)=>a.name.localeCompare(b.name, 'de'));
+  const activeTagId = activeListId && activeListId.startsWith('tag:') ? activeListId.slice(4) : null;
+  const activeTag = activeTagId ? tagList(collection).find(t=>t.id===activeTagId) : null;
+  const tagView = activeTag ? {id: activeListId, name: activeTag.name, songIds: tagSongIds(collection, activeTag.id), tag: true, fixed: true} : null;
+  const activeCat = activeCatId ? tagCats(collection).find(c=>c.id===activeCatId) : null;
+  const activeSong = activeSongId ? songs[activeSongId] : null;
+
+  function changeFont(delta){
+    setFontIndex(i=>Math.min(FONT_SCALES.length-1, Math.max(0, i+delta)));
+  }
+  function goHome(){
+    setActiveListId(null); setActiveSongId(null); setActiveCatId(null); setPhase('home');
+  }
+  // ---- Tags (immer auf collRef.current aufbauen: „Neuer Tag“ + sofortiges Ankreuzen folgen
+  // direkt aufeinander, bevor React neu zeichnet)
+  async function createCategory(name){
+    const n = name.trim(); if(!n) return null;
+    const cats = tagCats(collRef.current);
+    const same = cats.find(c=>c.name.toLowerCase()===n.toLowerCase());
+    if(same) return same.id;
+    const id = uniqueId('kat-' + (slugify(n) || 'x'), new Set(cats.map(c=>c.id)));
+    return await commit({...collRef.current, tagCategories: [...cats, {id, name: n}]}, 'Die Kategorie konnte nicht gespeichert werden.') ? id : null;
+  }
+  async function createTag(categoryId, name){
+    const n = name.trim(); if(!n) return null;
+    const tags = tagList(collRef.current);
+    const same = tags.find(t=>t.categoryId===categoryId && t.name.toLowerCase()===n.toLowerCase());
+    if(same) return same.id;
+    const cat = tagCats(collRef.current).find(c=>c.id===categoryId);
+    const id = uniqueId('tag-' + slugify(cat ? cat.name : 'x') + '-' + (slugify(n) || 'x'), new Set(tags.map(t=>t.id)));
+    return await commit({...collRef.current, tags: [...tags, {id, name: n, categoryId}]}, 'Der Tag konnte nicht gespeichert werden.') ? id : null;
+  }
+  async function toggleSongTag(songId, tagId){
+    const c = collRef.current, cur = c.songs[songId].tags || [];
+    await commit(setSongTags(c, songId, cur.includes(tagId) ? cur.filter(t=>t!==tagId) : [...cur, tagId]), 'Der Tag konnte nicht gespeichert werden.');
+  }
+  async function renameCategory(name){
+    await commit({...collRef.current, tagCategories: tagCats(collRef.current).map(c=>c.id===activeCatId ? {...c, name: name.trim()} : c)}, 'Umbenennen hat nicht geklappt.');
+  }
+  async function deleteCategory(){
+    const ids = tagList(collRef.current).filter(t=>t.categoryId===activeCatId).map(t=>t.id);
+    const next = stripTags(collRef.current, ids);
+    if(!await commit({...next, tagCategories: tagCats(collRef.current).filter(c=>c.id!==activeCatId),
+      tags: tagList(collRef.current).filter(t=>t.categoryId!==activeCatId)}, 'Löschen hat nicht geklappt.')) return;
+    goHome();
+  }
+  async function renameTag(name){
+    await commit({...collRef.current, tags: tagList(collRef.current).map(t=>t.id===activeTagId ? {...t, name: name.trim()} : t)}, 'Umbenennen hat nicht geklappt.');
+  }
+  async function deleteTag(){
+    const next = stripTags(collRef.current, [activeTagId]);
+    if(!await commit({...next, tags: tagList(collRef.current).filter(t=>t.id!==activeTagId)}, 'Löschen hat nicht geklappt.')) return;
+    setActiveListId(null); setPhase('tagcat');
+  }
+  // Tag → gleichnamige Liste. Gibt es die Liste schon, werden fehlende Lieder ergänzt.
+  function askSaveTagAsList(){
+    const ids = sortSongs(tagView.songIds.map(id=>songs[id]).filter(Boolean)).map(x=>x.id);
+    const existing = allLists.find(l=>l.name.toLowerCase()===tagView.name.toLowerCase()) || null;
+    setSaveAsList({name: tagView.name, songIds: ids, existing});
+  }
+  function saveTagAsList(){
+    const {name, songIds, existing} = saveAsList;
+    setSaveAsList(null);
+    let id;
+    if(existing){
+      id = existing.id;
+      const add = songIds.filter(x=>!existing.songIds.includes(x));
+      if(collection.lists.some(l=>l.id===id)) updateSharedList(id, l=>({...l, songIds: [...l.songIds, ...add]}));
+      else setMyLists(prev=>prev.map(l=>l.id===id ? {...l, songIds: [...l.songIds, ...add]} : l));
+    }else{
+      id = uid();
+      setMyLists(prev=>[...prev, {id, name, songIds}]);
+    }
+    setActiveCatId(null); setActiveListId(id); setListQuery(''); setPhase('list');
+  }
+  async function handleImportFile(file){
+    try{
+      const text = await readFileAsText(file);
+      setPendingImport(parseCollection(text));
+    }catch(e){
+      setImportError(e.message || 'Import fehlgeschlagen.');
+    }
+  }
+  async function confirmImport(keepDeviceIds, keepListIds){
+    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds), importedAt: new Date().toISOString()};
+    setPendingImport(null);
+    try{
+      await saveCollection(next);   // erst speichern, dann anzeigen – bei vollem Speicher bleibt der alte Stand
+    }catch(e){
+      setImportError(e.message || 'Die Lieder konnten nicht gespeichert werden.');
+      return;
+    }
+    setCollection(next);
+    LS_LEGACY.forEach(k=>localStorage.removeItem(k));
+    requestPersistentStorage();
+    goHome();
+  }
+  async function clearAll(){
+    // Lieder kommen in den Papierkorb (wiederherstellbar); eigene Listen bleiben bewusst erhalten
+    const trashed = trashSongs(collection, Object.keys(collection.songs));
+    if(!await commit({...trashed, lists: []}, 'Die Lieder konnten nicht entfernt werden.')) return;
+    LS_LEGACY.forEach(k=>localStorage.removeItem(k));
+    goHome();
+  }
+  async function restore(ids){ await commit(restoreSongs(collection, ids), 'Wiederherstellen hat nicht geklappt.'); }
+  async function purgeTrash(){ await commit({...collection, trash: {}}, 'Entfernen hat nicht geklappt.'); }
+  function createMyList(name){
+    const l = {id: uid(), name, songIds: []};
+    setMyLists(prev=>[...prev, l]);
+    setActiveListId(l.id);
+    setListQuery('');
+    setPhase('list');
+  }
+  // Mitgeschickte Liste ändern: bekommt edited + Zeitstempel, damit ein späterer Import fragt.
+  // Beim ersten Ändern wird die bisher angezeigte (alphabetische) Reihenfolge übernommen.
+  async function updateSharedList(id, change){
+    const lists = collection.lists.map(l=>{
+      if(l.id!==id) return l;
+      const base = l.edited ? l : {...l, songIds: [...sortSongs(l.songIds.map(x=>songs[x]).filter(Boolean)).map(x=>x.id),
+        ...l.songIds.filter(x=>!songs[x])]};
+      return {...change(base), id, edited: true, updated: nowStamp()};
+    });
+    await commit({...collection, lists}, 'Die Liste konnte nicht gespeichert werden.');
+  }
+  function toggleSongInList(listId, songId){
+    if(collection && collection.lists.some(l=>l.id===listId)){
+      updateSharedList(listId, l=>({...l, songIds: l.songIds.includes(songId) ? l.songIds.filter(x=>x!==songId) : [...l.songIds, songId]}));
+      return;
+    }
+    setMyLists(prev=>prev.map(l=>l.id!==listId ? l : {...l,
+      songIds: l.songIds.includes(songId) ? l.songIds.filter(x=>x!==songId) : [...l.songIds, songId]}));
+  }
+  function createMyListWithSong(name, songId){
+    setMyLists(prev=>[...prev, {id: uid(), name, songIds: [songId]}]);
+  }
+  async function saveSong(song){
+    const base = collection || {created: '', importedAt: new Date().toISOString(), lists: [], songs: {}};
+    const next = {...base, songs: {...base.songs, [song.id]: song}};
+    try{
+      await saveCollection(next);
+    }catch(e){
+      setSaveError(e.message || 'Das Lied konnte nicht gespeichert werden.');
+      return false;
+    }
+    setCollection(next);
+    return true;
+  }
+  async function commit(next, errMsg){
+    try{ await saveCollection(next); }
+    catch(e){ setSaveError(e.message || errMsg); return false; }
+    collRef.current = next;
+    setCollection(next);
+    return true;
+  }
+  async function deleteSong(id){
+    if(!await commit(trashSongs(collection, [id]), 'Das Lied konnte nicht gelöscht werden.')) return;
+    setActiveSongId(null);
+    setPhase(activeListId ? 'list' : 'home');
+  }
+  async function share(sel){
+    try{ await shareSongs({...sel, collection}); }
+    catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
+  }
+  function newSong(){
+    setActiveSongId(null);
+    setPhase('new');
+  }
+  function toggleFavorite(songId){
+    setFavorites(prev=>prev.includes(songId) ? prev.filter(x=>x!==songId) : [...prev, songId]);
+  }
+  function updateMyList({id, name, songIds}){
+    if(id===FAV_ID){ setFavorites(songIds); return; }
+    if(collection && collection.lists.some(l=>l.id===id)){
+      updateSharedList(id, l=>({...l, name, songIds}));
+      return;
+    }
+    setMyLists(prev=>prev.map(l=>l.id===id ? {id, name, songIds} : l));
+  }
+  // Liste löschen (eigene oder mitgeschickte); withSongs löscht auch ihre Lieder vom Gerät.
+  async function deleteList(withSongs){
+    const list = activeList;
+    const songIds = withSongs ? list.songIds.filter(id=>collection.songs[id]) : [];
+    if(list.shared || songIds.length){
+      const trashed = trashSongs(collection, songIds);
+      const next = {...trashed, lists: trashed.lists.filter(l=>l.id!==list.id)};
+      if(!await commit(next, 'Die Liste konnte nicht gelöscht werden.')) return;
+    }
+    if(!list.shared) setMyLists(prev=>prev.filter(l=>l.id!==list.id));
+    goHome();
+  }
+
+  if(collection===undefined){
+    return <React.Fragment><Header title="Lyrics-Liste" /><div className="loading">Lieder werden geladen…</div></React.Fragment>;
+  }
+
+  let view;
+  if(phase==='list' && tagView){
+    view = <ListView list={tagView} songs={songs}
+      query={listQuery} onQueryChange={setListQuery}
+      onBack={()=>{ setActiveListId(null); setPhase(activeCat ? 'tagcat' : 'home'); }}
+      onOpenSong={id=>{ setActiveSongId(id); setPhase('song'); }}
+      onPrint={()=>setPhase('print')} onShare={share}
+      extraItems={[
+        tagView.songIds.length>0 && {label: '📋 Als Liste speichern', onClick: askSaveTagAsList},
+        {label: '✎ Tag umbenennen', onClick: ()=>setTagEdit('rename')},
+        {label: '🗑 Tag löschen', onClick: ()=>setTagEdit('delete')}
+      ]}
+      extra={<React.Fragment>
+        {saveAsList && <Confirm title="Als Liste speichern?"
+          message={saveAsList.existing
+            ? `Die Liste „${saveAsList.existing.name}“ gibt es schon. Die ${lieder(saveAsList.songIds.filter(x=>!saveAsList.existing.songIds.includes(x)).length)} mit diesem Tag, die noch fehlen, werden hinten angefügt.`
+            : `Es entsteht die Liste „${saveAsList.name}“ mit ${lieder(saveAsList.songIds.length)}. Sie ändert sich danach nicht mehr mit dem Tag mit.`}
+          confirmLabel={saveAsList.existing ? 'Ergänzen' : 'Liste anlegen'}
+          onConfirm={saveTagAsList} onCancel={()=>setSaveAsList(null)} />}
+        {tagEdit==='rename' && <PromptDialog title="Tag umbenennen" label="Name des Tags" initialValue={tagView.name}
+          onSubmit={name=>{ setTagEdit(null); renameTag(name); }} onCancel={()=>setTagEdit(null)} />}
+        {tagEdit==='delete' && <Confirm title="Tag löschen?"
+          message={`„${tagView.name}“ wird bei ${lieder(tagView.songIds.length)} entfernt und gelöscht. Die Lieder selbst bleiben.`}
+          confirmLabel="Löschen" danger
+          onConfirm={()=>{ setTagEdit(null); deleteTag(); }} onCancel={()=>setTagEdit(null)} />}
+      </React.Fragment>} />;
+  }
+  else if(phase==='tagcat' && activeCat){
+    view = <TagCategoryView collection={collection} category={activeCat} onBack={goHome}
+      onOpenTag={id=>{ setActiveListId('tag:' + id); setListQuery(''); setPhase('list'); }}
+      onCreateTag={createTag} onRename={renameCategory} onDelete={deleteCategory} />;
+  }
+  else if(phase==='list' && activeList){
+    view = <ListView list={activeList} songs={songs}
+      query={listQuery} onQueryChange={setListQuery}
+      onClearAll={clearAll} hasOwnLists={myLists.length>0}
+      onBack={goHome}
+      onOpenSong={id=>{ setActiveSongId(id); setPhase('song'); }}
+      onPrint={()=>setPhase('print')}
+      onNewSong={newSong}
+      onUpdate={updateMyList}
+      onDelete={deleteList} onShare={share} />;
+  }
+  else if(phase==='song' && activeSong){
+    view = <SongView key={activeSong.id} song={activeSong} collection={collection}
+      tagActions={{toggle: toggleSongTag, createCategory, createTag}} myLists={allLists} onSaveSong={saveSong}
+      onDeleteSong={()=>deleteSong(activeSong.id)} onShare={share} onError={setSaveError}
+      isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
+      onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : 'home'); }}
+      fontIndex={fontIndex} onFontChange={changeFont}
+      onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} />;
+  }
+  else if(phase==='new'){
+    view = <SongEditor song={{id: null, title: '', performer: '', writers: '', year: '', lyrics: ''}}
+      onCancel={()=>setPhase(activeListId ? 'list' : 'home')}
+      onSave={async s=>{ const ok = await saveSong(s); if(ok){ setActiveSongId(s.id); setPhase('song'); } return ok; }} />;
+  }
+  else if(phase==='print' && (tagView || activeList)){
+    view = <PrintView list={tagView || activeList} songs={songs} onBack={()=>setPhase('list')}
+      fontIndex={fontIndex} onFontChange={changeFont} />;
+  }
+  else {
+    view = <HomeView collection={collection} myLists={myLists} favorites={favorites}
+      theme={theme} onThemeChange={setTheme} onRestore={restore} onPurge={purgeTrash}
+      query={searchQuery} onQueryChange={setSearchQuery}
+      onOpenSong={id=>{ setActiveListId(null); setActiveSongId(id); setPhase('song'); }}
+      onShare={share} onNewSong={newSong}
+      onOpenList={id=>{ setActiveListId(id); setListQuery(''); setPhase('list'); }}
+      onImportFile={handleImportFile}
+      onClear={clearAll}
+      onCreateMyList={createMyList}
+      onOpenTagCategory={id=>{ setActiveCatId(id); setActiveListId(null); setPhase('tagcat'); }}
+      onCreateCategory={createCategory} />;
+  }
+
+  window.__bugCtx = {phase, list: activeList ? activeList.name : '', song: activeSong ? activeSong.title : ''};
+
+  return (
+    <React.Fragment>
+      {view}
+      {bugModeOn() && <BugReporter />}
+      {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
+        onImport={confirmImport}
+        onCancel={()=>setPendingImport(null)} />}
+      {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
+        confirmLabel="OK"
+        onConfirm={()=>setSaveError('')}
+        onCancel={()=>setSaveError('')} />}
+      {importError && <Confirm title="Import fehlgeschlagen" message={importError}
+        confirmLabel="OK"
+        onConfirm={()=>setImportError('')}
+        onCancel={()=>setImportError('')} />}
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
+}
+</script>
+</body>
+</html>

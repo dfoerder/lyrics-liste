@@ -1,6 +1,11 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderung der CDN-Versionen in index.html: CDN_ASSETS anpassen und CACHE hochzählen.
-const CACHE = 'lyrics-liste-v2';
+// Normale Version und DEV-Version (Ordner /dev/) haben je einen eigenen Cache. Beide liegen auf
+// derselben Website wie andere Apps (dfoerder.github.io) – beim Aufräumen nur die eigenen löschen.
+const IS_DEV = /\/dev\/$/.test(self.registration.scope);
+const PREFIX = IS_DEV ? 'lyrics-liste-dev-' : 'lyrics-liste-';
+const CACHE = PREFIX + 'v2';
+const isOwnCache = k => k.startsWith(PREFIX) && (IS_DEV || !k.startsWith('lyrics-liste-dev-'));
 
 const APP_SHELL = [
   './',
@@ -36,7 +41,7 @@ self.addEventListener('install', event=>{
 self.addEventListener('activate', event=>{
   event.waitUntil((async ()=>{
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>isOwnCache(k) && k!==CACHE).map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -58,9 +63,9 @@ self.addEventListener('fetch', event=>{
       try{
         return await fetchAndCache(req);
       }catch(e){
-        const hit = await caches.match(req, {ignoreSearch:true});
+        const hit = await (await caches.open(CACHE)).match(req, {ignoreSearch:true});
         if(hit) return hit;
-        if(req.mode==='navigate') return caches.match('./');
+        if(req.mode==='navigate') return (await caches.open(CACHE)).match('./');
         throw e;
       }
     })());

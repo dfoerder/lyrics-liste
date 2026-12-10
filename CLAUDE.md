@@ -66,6 +66,19 @@ bei einem Import erhalten. Deshalb Lied-ids in der Sammlung nie ändern.
 **Eine einzige Datei:** `index.html` enthält die gesamte App (React via
 Babel-Standalone über CDN, kein Build-Schritt, kein npm).
 
+**DEV-Version** (Entscheid 10.12.2026): https://dfoerder.github.io/lyrics-liste/dev/ — Ordner `dev/`
+mit `index.html` und `sw.js` (beide **gleich** wie oben; DEV erkennt sich zur Laufzeit am Pfad `/dev/`),
+eigenem `dev/manifest.webmanifest` („Lyrics DEV“) und `dev/icons/` (Symbol mit „DEV“-Band).
+**Ablauf: Änderungen an der App zuerst nur in `dev/index.html` (bzw. `dev/sw.js`) machen und pushen;
+der Besitzer testet. Erst nach seinem „passt“ mit `tools/dev_freigeben.sh` nach oben kopieren** (danach
+sind beide Dateien wieder gleich). Getrennte Daten: ein Skript ganz oben im `<head>` (`window.IS_DEV`)
+leitet in DEV alle `localStorage`-Schlüssel `lyrics-…` auf `lyrics-dev-…` und die IndexedDB
+`lyrics-liste` auf `lyrics-liste-dev` um (Patch von `Storage.prototype` / `IDBFactory.prototype.open`),
+setzt `html.is-dev` (Band „DEV-VERSION“ oben) und Titel „Lyrics DEV“; `formatVersion` hängt „· DEV“ an.
+Service Worker: eigener Cache je Version (`lyrics-liste-v2` / `lyrics-liste-dev-v2`, aus
+`registration.scope`); beim Aufräumen werden nur eigene Caches gelöscht (`isOwnCache`) – nicht die der
+anderen Version und nicht die anderer Apps auf dfoerder.github.io.
+
 **App-Version:** `APP_VERSION` in `index.html` (Datum `JJJJ-MM-TT`) steht unten auf der
 Startseite. Bei jeder Änderung an der App auf das aktuelle Datum setzen, damit man auf den
 Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben Tag: `-2`,
@@ -76,7 +89,7 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
   Eigene Dateien: Netz zuerst, offline aus dem Cache. CDN: Cache zuerst.
   **Wenn die CDN-Versionen in `index.html` geändert werden:** `CDN_ASSETS` (beim Install
   geladen) bzw. `LAZY_ASSETS` (erst bei Bedarf, z.B. Notenanzeige, PDF-Leser) in `sw.js`
-  anpassen und `CACHE` hochzählen (zurzeit `lyrics-liste-v2`).
+  anpassen und die Versionsnummer in `CACHE` hochzählen (zurzeit `…-v2`).
 - `manifest.webmanifest` + `icons/` — Installierbarkeit (Homescreen)
 
 **Import-Datei** (`type: "lyrics-liste-sammlung"`, `version: 2`):
