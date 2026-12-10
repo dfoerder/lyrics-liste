@@ -218,6 +218,10 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Häkchen „Beim Weitergehen erst einzeln, dann zusammen“ (`localStorage` `lyrics-toene-einzeln`, Standard an).
   Darunter je Stimme ein Knopf „Sopran H“ (Tonname deutsch, ♭/♯ nach Tonart) für den Einzelton und
   „🎶 Zusammen“ für den Akkord an der aktuellen Stelle (`currentBeat`, `playPitches(…, 'one'|'chord')`).
+  Passage üben: „⇤ Anfang hier“ / „Ende hier ⇥“ setzen `passA`/`passB` auf die aktuelle Einsatzstelle
+  (erster bzw. letzter Ton); „🔁 Passage üben“ (`startPassage`) spielt in Endlosschleife
+  `start(a, {a, last, b})`: nur Töne mit Einsatz ≤ `last`, die ganz ausklingen (`b` = Ende des längsten),
+  dann 1 Schlag Pause und neu (`round` = Durchgang, Anzeige oben). Tempo/Takt-Regler behalten die Passage.
   iPhone-Stummschalter: `navigator.audioSession.type='playback'` plus stummes
   `<audio>` im Hintergrund (`setSilentAudio`; läuft vom ersten Start bis zum Schließen des Players,
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
