@@ -456,6 +456,7 @@ def cmd_hinzufuegen(args, data):
         song['link'] = check_link(link)
     if keep.get('musicxml'):
         song['musicxml'] = keep['musicxml']
+    keep_arrangements(song, keep)
     if keep.get('tags'):
         song['tags'] = keep['tags']
     if keep.get('chords'):
@@ -767,6 +768,7 @@ def cmd_uebersicht(args, data):
               + (f' | Stimmen: {voices_info(s)}' if s.get('voices') else '')
               + (f' | Akkorde: {chords_info(s)}' if s.get('chords') else '')
               + (f' | MusicXML: {len(s["musicxml"].encode()) // 1024} KB' if s.get('musicxml') else '')
+              + (f' | Fassungen: {arrangements_info(s)}' if s.get('arrangements') else '')
               + (' | Link' if s.get('link') else '')
               + (f' | Listen: {", ".join(lists)}' if lists else '')
               + (f' | Tags: {", ".join(tag_names(data, s))}' if s.get('tags') else ''))
@@ -830,6 +832,12 @@ def validate(data):
             problems.append(f'{song_line(s)}: Link muss mit https:// beginnen')
         if not s.get('lyrics') and not s.get('scores'):
             problems.append(f'{song_line(s)} hat weder Text noch Noten')
+        names = [a.get('name', '') for a in s.get('arrangements', [])]
+        if s.get('arrangements') and (not all(names) or len({n.casefold() for n in names + [main_arrangement(s)]}) != len(names) + 1):
+            problems.append(f'{song_line(s)}: Fassungen brauchen eindeutige Namen ({", ".join([main_arrangement(s)] + names)})')
+        for a in s.get('arrangements', []):
+            if not (a.get('musicxml') or a.get('voices') or a.get('scores')):
+                problems.append(f'{song_line(s)}: Fassung "{a.get("name")}" hat weder Noten noch Stimmen')
     for l in data['lists']:
         for i in l['songIds']:
             if i not in ids:
@@ -1227,6 +1235,7 @@ def cmd_aus_ordner(args, data):
             song['capo'] = capo
     if existing and existing.get('musicxml'):
         song['musicxml'] = existing['musicxml']
+    keep_arrangements(song, existing)
     if existing and existing.get('tags'):
         song['tags'] = existing['tags']   # Tags kommen aus der App und bleiben beim Neu-Einlesen
     if not g.get('akkorde') and existing and existing.get('chords') and strip_chords(existing['chords']) == lyrics:
@@ -1325,6 +1334,96 @@ def cmd_musicxml(args, data):
     return True
 
 
+MAIN_ARRANGEMENT = 'Standard'   # wie in der App, wenn die Hauptfassung keinen Namen hat
+
+
+def main_arrangement(s):
+    return s.get('arrangementName') or MAIN_ARRANGEMENT
+
+
+def arrangements_info(s):
+    """z.B. 'SATB (Haupt), 2-stimmig [Noten, Stimmen: Melodie, 2. Stimme]' – ohne Inhalt."""
+    parts = [f'{main_arrangement(s)} (Haupt)']
+    for a in s.get('arrangements', []):
+        what = [w for w in ('Noten' if a.get('musicxml') else '', 'Notenbild' if a.get('scores') else '',
+                            f'Stimmen: {", ".join(v["name"] for v in a.get("voices", []))}' if a.get('voices') else '') if w]
+        parts.append(f'{a["name"]} [{", ".join(what)}]')
+    return ', '.join(parts)
+
+
+def keep_arrangements(song, old):
+    """Fassungen bleiben beim Neu-Einlesen eines Liedes erhalten."""
+    if old and old.get('arrangements'):
+        song['arrangements'] = old['arrangements']
+        if old.get('arrangementName'):
+            song['arrangementName'] = old['arrangementName']
+
+
+def read_arrangement_voices(files, split):
+    """Eine Datei: mehrstimmig aufteilen, sonst als eine Stimme „Melodie“; mehrere Dateien: je Datei eine Stimme."""
+    if len(files) == 1:
+        try:
+            return split_voices(files[0])
+        except Fehler:
+            if split:
+                raise
+            return [read_voice(files[0], 'Melodie')]
+    voices = [read_voice(f) for f in files]
+    order = {n: i for i, n in enumerate(VOICE_ORDER)}
+    voices.sort(key=lambda v: order.get(v['name'], len(order)))
+    return voices
+
+
+def cmd_fassung(args, data):
+    """Weitere Fassung eines Liedes (z.B. „2-stimmig“ neben „SATB“): eigene Noten und Übungsstimmen,
+    Text und Akkorde gelten für alle. Die Hauptfassung sind Noten/Stimmen des Liedes selbst."""
+    s = require_song(data, args.id)
+    changed = False
+    if args.hauptname is not None:
+        if args.hauptname.strip():
+            s['arrangementName'] = args.hauptname.strip()
+        else:
+            s.pop('arrangementName', None)
+        changed = True
+    if args.name:
+        name = args.name.strip()
+        arrs = s.setdefault('arrangements', [])
+        a = next((x for x in arrs if x['name'].casefold() == name.casefold()), None)
+        if args.entfernen:
+            if not a:
+                raise Fehler(f'{song_line(s)} hat keine Fassung "{name}".')
+            arrs.remove(a)
+            print(f'Fassung entfernt: {song_line(s)} – {name}')
+        else:
+            if name.casefold() == main_arrangement(s).casefold():
+                raise Fehler(f'"{name}" ist der Name der Hauptfassung – deren Noten setzen musicxml/stimmen/noten.')
+            if not (args.musicxml or args.midi or args.bilder):
+                raise Fehler('Bitte --musicxml, --midi und/oder --bilder angeben (oder --entfernen).')
+            if not a:
+                a = {'name': name}
+                arrs.append(a)
+            if args.musicxml:
+                path = Path(args.musicxml).expanduser()
+                xml = path.read_text(encoding='utf-8')
+                if 'score-partwise' not in xml[:2000]:
+                    raise Fehler(f'{path.name} ist keine MusicXML-Partitur (score-partwise).')
+                a['musicxml'] = xml
+            if args.midi:
+                a['voices'] = read_arrangement_voices(args.midi, args.aufteilen)
+            if args.bilder:
+                a['scores'] = [u for f in args.bilder for u in read_scores(f)]
+            print(f'Fassung gesetzt: {song_line(s)} – {name}')
+        if not arrs:
+            s.pop('arrangements', None)
+            s.pop('arrangementName', None)
+        changed = True
+    if not changed:
+        raise Fehler('Fassungsname oder --hauptname angeben.')
+    if s.get('arrangements'):
+        print(f'Fassungen: {arrangements_info(s)}')
+    return True
+
+
 def cmd_ignorieren(args, data):
     """Dateigruppe beim Scan übergehen (z.B. Sammeldateien, die kein einzelnes Lied sind)."""
     state = load_state(args)
@@ -1337,7 +1436,7 @@ def cmd_ignorieren(args, data):
 # ---------------------------------------------------------------- Aus der App übernehmen
 
 APP_FIELDS = (('title', 'Titel'), ('performer', 'Interpret'), ('writers', 'Songwriter'), ('year', 'Jahr'), ('lyrics', 'Text'))
-APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'))   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
+APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 'Fassungen'))   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
 
 
 def cmd_uebernehmen(args, data):
@@ -1408,7 +1507,7 @@ def cmd_uebernehmen(args, data):
         if args.alle or s['id'] in wanted:
             song = {k: (s.get(k) or '') for k in ('id', 'title', 'writers', 'performer', 'year', 'lyrics')}
             song['updated'] = s.get('updated') or now_stamp()
-            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml'):
+            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName'):
                 if s.get(extra):
                     song[extra] = s[extra]
             if s.get('tags'):
@@ -1433,6 +1532,11 @@ def cmd_uebernehmen(args, data):
                 old[key] = s.get(key) or ''
             if s.get('musicxml'):
                 old['musicxml'] = s['musicxml']
+            if s.get('arrangements'):
+                old['arrangements'] = s['arrangements']
+                old.pop('arrangementName', None)
+                if s.get('arrangementName'):
+                    old['arrangementName'] = s['arrangementName']
             if s.get('chords'):
                 old['chords'] = s['chords']
                 old.pop('capo', None)
@@ -1528,6 +1632,16 @@ def main(argv=None):
     x.add_argument('xml_datei', nargs='?', metavar='DATEI')
     x.add_argument('--entfernen', action='store_true')
 
+    fa = sub.add_parser('fassung', help='weitere Fassung (z.B. 2-stimmig) mit eigenen Noten/Stimmen setzen oder entfernen')
+    fa.add_argument('id')
+    fa.add_argument('name', nargs='?', help='Name der Fassung, z.B. "2-stimmig"')
+    fa.add_argument('--musicxml', metavar='DATEI')
+    fa.add_argument('--midi', nargs='+', metavar='DATEI', help='eine mehrstimmige Datei (eine Spur je Stimme) oder einzelne Dateien')
+    fa.add_argument('--aufteilen', action='store_true', help='mehrstimmige MIDI-Datei muss aufgeteilt werden')
+    fa.add_argument('--bilder', nargs='+', metavar='DATEI', help='Notenbilder/PDF dieser Fassung')
+    fa.add_argument('--hauptname', metavar='NAME', help='Name der Hauptfassung, z.B. SATB ("" entfernt ihn)')
+    fa.add_argument('--entfernen', action='store_true')
+
     i = sub.add_parser('ignorieren', help='Dateigruppe beim Scan übergehen')
     i.add_argument('gruppe')
 
@@ -1547,7 +1661,7 @@ def main(argv=None):
         args.gruppe = unicodedata.normalize('NFC', args.gruppe)
     commands = {'hinzufuegen': cmd_hinzufuegen, 'bearbeiten': cmd_bearbeiten, 'entfernen': cmd_entfernen,
                 'liste': cmd_liste, 'noten': cmd_noten, 'stimmen': cmd_stimmen, 'scan': cmd_scan,
-                'aus-ordner': cmd_aus_ordner, 'verknuepfen': cmd_verknuepfen, 'ignorieren': cmd_ignorieren, 'akkorde': cmd_akkorde, 'musicxml': cmd_musicxml, 'uebernehmen': cmd_uebernehmen, 'uebersicht': cmd_uebersicht, 'vorschau': cmd_vorschau, 'export': cmd_export}
+                'aus-ordner': cmd_aus_ordner, 'verknuepfen': cmd_verknuepfen, 'ignorieren': cmd_ignorieren, 'akkorde': cmd_akkorde, 'musicxml': cmd_musicxml, 'fassung': cmd_fassung, 'uebernehmen': cmd_uebernehmen, 'uebersicht': cmd_uebersicht, 'vorschau': cmd_vorschau, 'export': cmd_export}
     try:
         data = load(args.datei)
         if commands[args.befehl](args, data):

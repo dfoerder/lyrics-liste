@@ -342,6 +342,7 @@ const LS_SHOW_SCORES = 'lyrics-noten-zeigen';
 // Gitarrenakkorde über dem Text zeigen (true/false) und Transponierung je Lied ({id: Halbtöne})
 const LS_SHOW_CHORDS = 'lyrics-akkorde-zeigen';
 const LS_KEY = 'lyrics-tonart';   // gewählte Zieltonart je Lied: {id: Tonhöhenklasse 0–11}
+const LS_FASSUNG = 'lyrics-fassung';   // gewählte Fassung je Lied: {id: Name}, fehlt = Hauptfassung
 const LS_SCORE_HIDDEN = 'lyrics-noten-stimmen';   // in den Noten ausgeblendete Stimmen je Lied: {id: [Namen]}
 // Darstellung: 'auto' (wie iPhone), 'hell', 'dunkel' – wird auch im <head> vor dem Zeichnen gelesen
 const LS_THEME = 'lyrics-darstellung';
@@ -357,7 +358,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-10-4';
+const APP_VERSION = '2026-12-13';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -525,7 +526,10 @@ function songSubline(s){
 }
 
 function listSubline(s){
-  return [songSubline(s), s.scores && s.scores.length ? '♪ Noten' : '', s.voices && s.voices.length ? '♫ Stimmen' : ''].filter(Boolean).join(' · ');
+  const all = [s, ...(s.arrangements || [])];
+  return [songSubline(s), all.some(x=>x.scores && x.scores.length) ? '♪ Noten' : '',
+    all.some(x=>x.voices && x.voices.length) ? '♫ Stimmen' : '',
+    s.arrangements && s.arrangements.length ? (s.arrangements.length + 1) + ' Fassungen' : ''].filter(Boolean).join(' · ');
 }
 
 function formatVersion(v){
@@ -548,6 +552,39 @@ function readFileAsText(file){
   });
 }
 
+// Noten und Übungsstimmen eines Liedes oder einer Fassung prüfen und übernehmen
+function parseMedia(s){
+  const out = {};
+  const scores = (Array.isArray(s.scores) ? s.scores : [])
+    .filter(x=>typeof x==='string' && /^data:image\/(gif|png|jpeg|webp);base64,/.test(x));
+  if(scores.length) out.scores = scores;
+  const voices = (Array.isArray(s.voices) ? s.voices : [])
+    .filter(v=>v && str(v.name) && typeof v.midi==='string' && /^data:audio\/(midi|mid|x-midi);base64,/.test(v.midi))
+    .map(v=>({name: str(v.name), midi: v.midi}));
+  if(voices.length) out.voices = voices;
+  if(typeof s.musicxml==='string' && /<score-partwise/.test(s.musicxml.slice(0,3000))) out.musicxml = s.musicxml;
+  return out;
+}
+// Fassungen: die Hauptfassung sind Noten/Stimmen des Liedes selbst (Name in arrangementName),
+// weitere stehen in song.arrangements = [{name, musicxml?, voices?, scores?}]. Text und Akkorde gelten für alle.
+function parseArrangements(list){
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).map(a=>a && str(a.name) ? {name: str(a.name), ...parseMedia(a)} : null)
+    .filter(a=>a && (a.musicxml || a.voices || a.scores) && !seen.has(a.name.toLowerCase()) && seen.add(a.name.toLowerCase()));
+}
+const MAIN_ARRANGEMENT = 'Standard';
+function songArrangementNames(song){
+  const extra = (song && song.arrangements) || [];
+  return extra.length ? [song.arrangementName || MAIN_ARRANGEMENT, ...extra.map(a=>a.name)] : [];
+}
+function withArrangement(song, name){
+  const a = ((song && song.arrangements) || []).find(x=>x.name===name);
+  if(!a) return song;
+  const {scores, voices, musicxml, ...rest} = song;
+  const {name: _n, ...media} = a;
+  return {...rest, ...media};
+}
+
 function parseCollection(text){
   let data;
   try{ data = JSON.parse(text); }
@@ -567,16 +604,14 @@ function parseCollection(text){
       year: str(s.year),
       lyrics: cleanLyrics(str(s.lyrics))
     };
-    const scores = (Array.isArray(s.scores) ? s.scores : [])
-      .filter(x=>typeof x==='string' && /^data:image\/(gif|png|jpeg|webp);base64,/.test(x));
-    if(scores.length) songs[id].scores = scores;
-    const voices = (Array.isArray(s.voices) ? s.voices : [])
-      .filter(v=>v && str(v.name) && typeof v.midi==='string' && /^data:audio\/(midi|mid|x-midi);base64,/.test(v.midi))
-      .map(v=>({name: str(v.name), midi: v.midi}));
-    if(voices.length) songs[id].voices = voices;
+    Object.assign(songs[id], parseMedia(s));
+    const arrs = parseArrangements(s.arrangements);
+    if(arrs.length){
+      songs[id].arrangements = arrs;
+      if(str(s.arrangementName)) songs[id].arrangementName = str(s.arrangementName);
+    }
     if(/^https:\/\/\S+$/.test(str(s.link))) songs[id].link = str(s.link);
     if(str(s.updated) && !isNaN(Date.parse(str(s.updated)))) songs[id].updated = str(s.updated);
-    if(typeof s.musicxml==='string' && /<score-partwise/.test(s.musicxml.slice(0,3000))) songs[id].musicxml = s.musicxml;
     const tags = (Array.isArray(s.tags) ? s.tags : []).map(str).filter(Boolean);
     if(tags.length) songs[id].tags = [...new Set(tags)];
     if(str(s.chords) && cleanLyrics(stripChords(str(s.chords))) === songs[id].lyrics){
@@ -2805,6 +2840,21 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   const [scores,setScores] = useState(initial.scores);
   const [voices,setVoices] = useState(initial.voices);
   const [musicxml,setMusicxml] = useState(song.musicxml || '');
+  const initialArrs = useRef(song.arrangements || []).current;
+  const [arrs,setArrs] = useState(initialArrs);
+  const [mainName,setMainName] = useState(song.arrangementName || '');
+  const [newArr,setNewArr] = useState({name: '', musicxml: '', voices: []});
+  const newArrName = newArr.name.trim();
+  const newArrOk = newArrName && (newArr.musicxml || newArr.voices.length)
+    && ![mainName.trim() || MAIN_ARRANGEMENT, ...arrs.map(a=>a.name)].some(n=>n.toLowerCase()===newArrName.toLowerCase());
+  function addArrangement(){
+    if(!newArrOk) return;
+    const a = {name: newArrName};
+    if(newArr.musicxml) a.musicxml = newArr.musicxml;
+    if(newArr.voices.length) a.voices = newArr.voices;
+    setArrs([...arrs, a]);
+    setNewArr({name: '', musicxml: '', voices: []});
+  }
   const [chords,setChords] = useState(song.chords || '');
   const [capo,setCapo] = useState(song.capo || 0);
   const [chordEdit,setChordEdit] = useState(false);
@@ -2815,7 +2865,8 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   const [saving,setSaving] = useState(false);
   const isNew = !song.id;
   const changed = Object.keys(f).some(k=>f[k]!==(song[k] || '')) || scores!==initial.scores || voices!==initial.voices
-    || musicxml!==(song.musicxml || '') || chords!==(song.chords || '') || capo!==(song.capo || 0);
+    || musicxml!==(song.musicxml || '') || chords!==(song.chords || '') || capo!==(song.capo || 0)
+    || arrs!==initialArrs || mainName!==(song.arrangementName || '');
   const cleaned = cleanLyrics(f.lyrics);
   const keptChords = chords ? chordCount(reconcileChords(chords, cleaned)) : 0;
   const bracketsInText = /[\[\]]/.test(cleaned);
@@ -2838,10 +2889,12 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   async function pick(kind, e){
     const files = [...e.target.files]; e.target.value = '';
     if(!files.length) return;
-    setFileError(''); setBusy(kind==='scores' ? 'Noten werden umgewandelt …' : kind==='musicxml' ? 'MusicXML wird gelesen …' : 'MIDI wird gelesen …');
+    setFileError(''); setBusy(kind==='scores' ? 'Noten werden umgewandelt …' : /musicxml/.test(kind) ? 'MusicXML wird gelesen …' : 'MIDI wird gelesen …');
     try{
       if(kind==='scores') setScores(await filesToScores(files));
       else if(kind==='musicxml') setMusicxml(await fileToMusicXml(files[0]));
+      else if(kind==='arr-musicxml'){ const x = await fileToMusicXml(files[0]); setNewArr(a=>({...a, musicxml: x})); }
+      else if(kind==='arr-voices'){ const v = await filesToVoices(files); setNewArr(a=>({...a, voices: v})); }
       else setVoices(await filesToVoices(files));
     }catch(err){ setFileError(err.message || String(err)); }
     setBusy('');
@@ -2851,13 +2904,17 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   async function save(){
     if(!f.title.trim() || saving || !linkOk || busy) return;
     setSaving(true);
-    const {scores: _s, voices: _v, link: _l, musicxml: _m, chords: _c, capo: _k, ...rest} = song;
+    const {scores: _s, voices: _v, link: _l, musicxml: _m, chords: _c, capo: _k, arrangements: _a, arrangementName: _an, ...rest} = song;
     const next = {...rest, id: song.id || newSongId(f.title), title: f.title.trim(), performer: f.performer.trim(),
       writers: f.writers.trim(), year: f.year.trim(), lyrics: cleaned, edited: true, updated: nowStamp()};
     if(f.link.trim()) next.link = f.link.trim();
     if(scores.length) next.scores = scores;
     if(voices.length) next.voices = voices;
     if(musicxml) next.musicxml = musicxml;
+    if(arrs.length){
+      next.arrangements = arrs;
+      if(mainName.trim()) next.arrangementName = mainName.trim();
+    }
     const finalChords = chords ? reconcileChords(chords, cleaned) : '';
     if(chordCount(finalChords) && stripChords(finalChords)===cleaned){
       next.chords = finalChords;
@@ -2926,6 +2983,28 @@ function SongEditor({song, onSave, onCancel, onDelete}){
             {voices.length>0 && <button className="btn btn-secondary" onClick={()=>setVoices([])}>Entfernen</button>}
           </div>
           <div className="hint">Eine Datei mit allen Stimmen (eine Spur je Stimme) oder einzelne Dateien name-s/-a/-t/-b.mid.</div></div>
+        <div className="field"><label>Fassungen</label>
+          <div className="hint" style={{marginTop:0}}>Noten und Übungsstimmen oben sind die Hauptfassung. Weitere Fassungen (z.B. „2-stimmig“)
+            haben eigene Noten und Stimmen, Text und Akkorde gelten für alle. Im Lied wählst du die Fassung aus.</div>
+          {arrs.length>0 && <React.Fragment>
+            <div className="hint">Name der Hauptfassung</div>
+            <input value={mainName} onChange={e=>setMainName(e.target.value)} placeholder={'z.B. SATB, sonst „' + MAIN_ARRANGEMENT + '“'} />
+            <div className="hint">Weitere Fassungen</div>
+            {arrs.map(a=><div className="file-row" key={a.name}>
+              <span><b>{a.name}</b> · {[a.musicxml && 'Noten', a.scores && a.scores.length && 'Notenbild', a.voices && a.voices.length && 'Stimmen: ' + a.voices.map(v=>v.name).join(', ')].filter(Boolean).join(' · ')}</span>
+              <button className="btn btn-secondary" onClick={()=>setArrs(arrs.filter(x=>x!==a))}>Entfernen</button>
+            </div>)}
+          </React.Fragment>}
+          <div style={{marginTop:'.5rem'}}>
+            <input value={newArr.name} onChange={e=>setNewArr({...newArr, name: e.target.value})} placeholder="Neue Fassung, z.B. 2-stimmig" />
+            <div className="file-row">
+              <span>{newArr.musicxml ? 'Noten ✓' : 'Noten –'} · {newArr.voices.length ? 'Stimmen: ' + newArr.voices.map(v=>v.name).join(', ') : 'Stimmen –'}</span>
+              <span className="btn btn-secondary file-pick">MusicXML<input type="file" onChange={e=>pick('arr-musicxml', e)} /></span>
+              <span className="btn btn-secondary file-pick">MIDI<input type="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple onChange={e=>pick('arr-voices', e)} /></span>
+              <button className="btn btn-secondary" disabled={!newArrOk} onClick={addArrangement}>Hinzufügen</button>
+            </div>
+            {newArrName && !newArrOk && (newArr.musicxml || newArr.voices.length>0) && <div className="hint" style={{color:'var(--danger)'}}>Diesen Namen gibt es schon.</div>}
+          </div></div>
         {busy && <div className="hint">{busy}</div>}
         {fileError && <div className="hint" style={{color:'var(--danger)'}}>{fileError}</div>}
         <div className="hint">Die Änderung gilt nur auf diesem Gerät und bekommt einen Zeitstempel. Bringt eine
@@ -3005,7 +3084,22 @@ function ScoreVoiceBar({names, hidden, onChange}){
   );
 }
 
-function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+  // Fassung (z.B. „SATB“ / „2-stimmig“): bestimmt Noten und Übungsstimmen, Text und Akkorde bleiben
+  const arrNames = songArrangementNames(baseSong);
+  const [arrName,setArrName] = useState(()=>{ const m = loadJSON(LS_FASSUNG, {}); return m && typeof m[baseSong.id]==='string' ? m[baseSong.id] : null; });
+  const activeArr = arrNames.includes(arrName) ? arrName : (arrNames[0] || null);
+  const song = useMemo(()=>activeArr && activeArr!==arrNames[0] ? withArrangement(baseSong, activeArr) : baseSong, [baseSong, activeArr]);
+  // Einstellungen, die von den Stimmen abhängen, je Fassung getrennt merken
+  const mediaKey = activeArr && activeArr!==arrNames[0] ? baseSong.id + '#' + activeArr : baseSong.id;
+  function chooseArrangement(name){
+    setArrName(name);
+    try{ const m = loadJSON(LS_FASSUNG, {}) || {}; if(name===arrNames[0]) delete m[baseSong.id]; else m[baseSong.id] = name; localStorage.setItem(LS_FASSUNG, JSON.stringify(m)); }catch(e){}
+    const h = loadJSON(LS_SCORE_HIDDEN, {}) || {};
+    const k = name===arrNames[0] ? baseSong.id : baseSong.id + '#' + name;
+    setScoreHidden(Array.isArray(h[k]) ? h[k] : []);
+    setUseImage(false); setMxlError('');
+  }
   const [showChooser,setShowChooser] = useState(false);
   const [showTags,setShowTags] = useState(false);
   const [showScores,setShowScores] = useState(false);
@@ -3036,11 +3130,11 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
     setScoresVisible(v);
     try{ localStorage.setItem(LS_SHOW_SCORES, JSON.stringify(v)); }catch(e){}
   }
-  const [scoreHidden,setScoreHidden] = useState(()=>{ const m = loadJSON(LS_SCORE_HIDDEN, {}); return (m && Array.isArray(m[song.id])) ? m[song.id] : []; });
+  const [scoreHidden,setScoreHidden] = useState(()=>{ const m = loadJSON(LS_SCORE_HIDDEN, {}); return (m && Array.isArray(m[mediaKey])) ? m[mediaKey] : []; });
   const scoreVoices = useMemo(()=>song.musicxml ? xmlVoiceNames(song.musicxml) : [], [song.musicxml]);
   function saveScoreHidden(names){
     setScoreHidden(names);
-    try{ const m = loadJSON(LS_SCORE_HIDDEN, {}) || {}; if(names.length) m[song.id] = names; else delete m[song.id]; localStorage.setItem(LS_SCORE_HIDDEN, JSON.stringify(m)); }catch(e){}
+    try{ const m = loadJSON(LS_SCORE_HIDDEN, {}) || {}; if(names.length) m[mediaKey] = names; else delete m[mediaKey]; localStorage.setItem(LS_SCORE_HIDDEN, JSON.stringify(m)); }catch(e){}
   }
   const hasVoices = !!(song.voices && song.voices.length);
   const hasMxl = !!song.musicxml;
@@ -3073,13 +3167,13 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
       }
       const sheet = withChordSheet ? {text: song.chords, shift: shiftChords, german, flat: chordFlat, key: chordsKeyLabel,
         sub: ['Akkorde' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : ''), song.capo ? 'Kapo ' + song.capo : ''].filter(Boolean).join(' · ')} : null;
-      const r = await saveSongFiles(song, mxl, sheet);
+      const r = await saveSongFiles(activeArr && activeArr!==arrNames[0] ? {...song, title: song.title + ' (' + activeArr + ')'} : song, mxl, sheet);
       if(r && r.retry) setShareRetry(r.retry);
     }catch(e){ onError('Sichern hat nicht geklappt: ' + (e.message || e)); }
     finally{ setSaving(false); }
   }
   if(editing){
-    return <SongEditor song={song} onCancel={()=>setEditing(false)} onDelete={onDeleteSong}
+    return <SongEditor song={baseSong} onCancel={()=>setEditing(false)} onDelete={onDeleteSong}
       onSave={async s=>{ const ok = await onSaveSong(s); if(ok) setEditing(false); return ok; }} />;
   }
   return (
@@ -3095,7 +3189,7 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
             hasChords && {label: chordsVisible ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: toggleChords},
             hasVoices && {label: practice ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: ()=>setPractice(!practice)},
             {label: '✎ Bearbeiten', onClick: ()=>setEditing(true)},
-            {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [song], lists: []})},
+            {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [baseSong], lists: []})},
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
                 + (hasMxl ? ', Noten-PDF' + (notesKeyLabel ? ' in ' + notesKeyLabel : '') : '')
                 + (withChordSheet ? ', Akkordblatt' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : '') : '')
@@ -3112,6 +3206,13 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
           {[isFavorite && '★ Favorit', inLists.length>0 && 'In: ' + inLists.join(', '),
             tagNames.length>0 && '🏷 ' + tagNames.join(', '),
             song.edited && 'auf diesem Gerät bearbeitet'].filter(Boolean).join(' · ')}</div>}
+        {arrNames.length>1 && <div className="score-voices arrangement-bar no-print" role="group" aria-label="Fassung">
+          <span className="vp-label">Fassung</span>
+          <div className="vp-chips">
+            {arrNames.map(n=><button key={n} className={'vp-chip small'+(n===activeArr?' on':'')} aria-pressed={n===activeArr}
+              onClick={()=>chooseArrangement(n)}>{n}</button>)}
+          </div>
+        </div>}
         {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
           {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
           {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
@@ -3121,13 +3222,13 @@ function SongView({song, collection, tagActions, myLists, onSaveSong, onDeleteSo
           <KeyBar target={target} refKey={refKey} keys={keys} capo={hasChords && chordsVisible ? song.capo : 0}
             onStep={stepKey} onSet={saveTarget} bassLifted={bassLifted}
             imageShown={target!==null && scoresVisible && (!hasMxl || useImage) && song.scores && song.scores.length>0} />}
-        {practice && hasVoices && <VoicePlayer key={song.id} voices={song.voices} transpose={shiftVoices} scoreHidden={hasMxl ? scoreHidden : []} />}
+        {practice && hasVoices && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={hasMxl ? scoreHidden : []} />}
         {scoresVisible && hasMxl && !useImage && !mxlError && scoreVoices.length>1 &&
           <ScoreVoiceBar names={scoreVoices} hidden={scoreHidden} onChange={saveScoreHidden} />}
         {scoresVisible && hasScores && <div className="scores-wrap" style={{position:'relative'}}>
           <button className="scores-close no-print" title="Noten ausblenden" aria-label="Noten ausblenden" onClick={toggleScores}>✕</button>
           {hasMxl && !useImage && !mxlError
-            ? <MusicXmlScore xml={song.musicxml} shift={shiftNotes} hidden={scoreHidden} onFail={setMxlError} />
+            ? <MusicXmlScore key={mediaKey} xml={song.musicxml} shift={shiftNotes} hidden={scoreHidden} onFail={setMxlError} />
             : <Scores scores={song.scores} onOpen={()=>setShowScores(true)} />}
           {mxlError && <div className="hint" style={{color:'var(--danger)'}}>{mxlError} Es wird das Notenbild gezeigt.</div>}
           {hasMxl && song.scores && song.scores.length>0 && !mxlError &&

@@ -95,7 +95,7 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
 **Import-Datei** (`type: "lyrics-liste-sammlung"`, `version: 2`):
 `{type, version, created, lists:[{id, name, songIds, updated?}], tagCategories?:[{id, name}],
 tags?:[{id, name, categoryId}], songs:[{id, title, writers,
-performer, year, lyrics, updated?, scores?, voices?, link?, chords?, capo?, musicxml?, tags?}]}` — `lists` optional. `scores` = optionale Liste von
+performer, year, lyrics, updated?, scores?, voices?, link?, chords?, capo?, musicxml?, tags?, arrangementName?, arrangements?}]}` — `lists` optional. `scores` = optionale Liste von
 Notenbildern als data-URI (`data:image/gif|png|jpeg;base64,…`), unverändert eingebettet.
 `voices` = optionale Übungsstimmen `[{name, midi}]`, `midi` als data-URI
 (`data:audio/midi;base64,…`), Reihenfolge Sopran, Alt, Tenor, Bass. Ältere App-Stände
@@ -104,7 +104,11 @@ Anhören (Spotify, YouTube, …), in der Liedansicht als Knopf „▶ Song spiel
 optionale Gitarrenakkorde: derselbe Text wie `lyrics` mit ChordPro-Akkorden („Her[E]bei“),
 ohne die `[..]` genau gleich `lyrics` (sonst verworfen); deutsche (H, Fis, fis = Moll) oder
 englische Schreibweise; `capo` = Kapodaster-Bund; `musicxml` = optionale Partitur als
-MusicXML-Text (Probelauf: die App zeichnet sie statt des Notenbilds, `MusicXmlScore`). Den Link setzt
+MusicXML-Text (Probelauf: die App zeichnet sie statt des Notenbilds, `MusicXmlScore`). **Fassungen**
+(Entscheid 13.12.2026, z.B. „SATB“ und „2-stimmig“): `scores`/`voices`/`musicxml` des Liedes sind die
+Hauptfassung (Name `arrangementName`, fehlt = „Standard“), weitere in `arrangements = [{name, musicxml?, voices?,
+scores?}]` (Namen eindeutig, mind. Noten oder Stimmen). Text und Akkorde gelten für alle Fassungen. Ältere
+App-Stände ignorieren das Feld und zeigen die Hauptfassung. Den Link setzt
 `lieder.py bearbeiten <id> --link URL` (oder `hinzufuegen --link`), `--link ""` entfernt ihn. Format-Spezifikation für Claude
 steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
 
@@ -179,7 +183,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
 - `localStorage` `lyrics-akkorde-zeigen` (Akkord-Ansicht an/aus, für alle Lieder) und
   `lyrics-tonart` (`{id: Grundton 0–11}`, gewählte Zieltonart je Lied; fehlt = Original).
 - `localStorage` `lyrics-noten-stimmen` — in den gezeichneten Noten ausgeblendete Stimmen je Lied
-  (`{id: [Namen]}`), Leiste `ScoreVoiceBar` über den Noten.
+  (`{id: [Namen]}`, bei einer weiteren Fassung Schlüssel `id#Fassung`), Leiste `ScoreVoiceBar` über den Noten.
+- `localStorage` `lyrics-fassung` — gewählte Fassung je Lied (`{id: Name}`, fehlt = Hauptfassung).
 - `localStorage` `lyrics-stimmen-wie-noten` — Option im `VoicePlayer` „Nur Stimmen aus den Noten“ (Standard
   an, gilt für alle Lieder): Der Mixer zeigt dann nur die in den Noten eingeblendeten Stimmen, die anderen
   sind stumm. Der Knopf erscheint nur, wenn ausgeblendete Namen zu den Übungsstimmen passen und eine übrig bleibt.
@@ -284,6 +289,13 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   „▶ Song spielen“, eine Statuszeile (★ Favorit · In: … · bearbeitet) und die Noten-Knöpfe
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
+- **Fassungen in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`; Leiste „Fassung“
+  (nur bei `arrangements`) wählt sie, `withArrangement` ersetzt `scores`/`voices`/`musicxml` durch die der
+  Fassung (`song` = angezeigte Fassung; Bearbeiten und Weitergeben nutzen `baseSong`). `mediaKey` (`id` oder
+  `id#Fassung`) trennt Notenstimmen-Auswahl und Player. „Als Dateien sichern“ hängt „(Fassung)“ an den Titel.
+  `SongEditor`: Abschnitt „Fassungen“ (Name der Hauptfassung, weitere entfernen, neue mit MusicXML/MIDI).
+  `parseMedia`/`parseArrangements` prüfen beim Import. Auf dem Mac: `lieder.py fassung <id> "<Name>"
+  --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`; Neu-Einlesen behält Fassungen.
 - `SongView` / `SongMeta` — Liedtext mit Titel, Interpret · Jahr und „Songwriter: …“;
   ohne Interpret (Choräle) stattdessen „Songwriter · Jahr“ in einer Zeile ohne Beschriftung;
   „▶ Song spielen“ öffnet `song.link` (falls vorhanden); „Zu Liste hinzufügen" öffnet `ListChooser` (Lied in eigene Listen legen/
