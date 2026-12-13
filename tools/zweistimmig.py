@@ -1,0 +1,370 @@
+#!/usr/bin/env python3
+"""Aus einem Chorsatz (Übungsstimmen Sopran, Alt, Bass und meist Tenor) eine einfache 2-stimmige Fassung
+ableiten: Melodie (= Sopran) und eine 2. Stimme im Rhythmus des Alts.
+
+Aufruf: python3 tools/zweistimmig.py <sammlung.json> [--id ID …] [--ziel DATEI] [--name 2-stimmig] [--hauptname SATB]
+
+Die 2. Stimme nimmt an jeder Stelle einen Ton aus dem Akkord, den alle vier Stimmen dort bilden, und
+liegt möglichst eine Terz oder Sexte unter der Melodie. Gesucht wird die Tonfolge mit den kleinsten
+Sprüngen (Viterbi über alle Alt-Einsätze); der Originalton des Alts wird bevorzugt, wo er gut passt.
+Rhythmus und Silbenverteilung bleiben wie im Alt. Umfang G3–D5 (Männer singen eine Oktave tiefer).
+
+Ergebnis je Lied: eine Fassung in song.arrangements mit den Übungsstimmen „Melodie“ und „2. Stimme“
+(MIDI, Zeitwerte unverändert aus Sopran/Alt) und, wenn das Lied einen Chorsatz als MusicXML hat, einem
+System „Melodie/2. Stimme“ (Sopran/Alt-System des Chorsatzes mit den neuen Tönen). Hat die Hauptfassung
+noch keinen Namen, heißt sie „SATB“ (bzw. „SAB“). Gibt keine Liedtexte aus. Ohne --ziel wird die
+Sammlung überschrieben.
+"""
+import argparse
+import base64
+import json
+import re
+import struct
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+LO, HI = 55, 74             # G3 … D5
+NAMES = {'s': 'Sopran', 'a': 'Alt', 't': 'Tenor', 'b': 'Bass'}
+# Kosten des Abstands Melodie → 2. Stimme (Halbtöne)
+INTERVAL_COST = {3: 0, 4: 0, 8: .7, 9: .7, 15: 1.8, 16: 1.8, 7: 2.2, 5: 2.6, 12: 3, 0: 5, 10: 4, 6: 4,
+                 2: 5, 1: 6, 11: 6, 13: 6, 14: 6}
+SHARPS = [('C', 0), ('C', 1), ('D', 0), ('D', 1), ('E', 0), ('F', 0), ('F', 1), ('G', 0), ('G', 1), ('A', 0), ('A', 1), ('B', 0)]
+FLATS = [('C', 0), ('D', -1), ('D', 0), ('E', -1), ('E', 0), ('F', 0), ('G', -1), ('G', 0), ('A', -1), ('A', 0), ('B', -1), ('B', 0)]
+
+
+# ---------- MIDI lesen und schreiben (Ereignisse bleiben, nur Tonhöhen ändern sich)
+
+def vlq_read(b, p):
+    v = 0
+    while True:
+        c = b[p]; p += 1
+        v = (v << 7) | (c & 0x7F)
+        if not c & 0x80:
+            return v, p
+
+
+def vlq(n):
+    out = [n & 0x7F]; n >>= 7
+    while n:
+        out.insert(0, (n & 0x7F) | 0x80); n >>= 7
+    return bytes(out)
+
+
+def parse_midi(raw):
+    """→ (Kopf-Bytes, [Spur: [(Zeit, Bytes des Ereignisses ohne Running Status)]])"""
+    hlen = struct.unpack('>I', raw[4:8])[0]
+    head, pos, tracks = raw[:8 + hlen], 8 + hlen, []
+    while pos + 8 <= len(raw):
+        ln = struct.unpack('>I', raw[pos + 4:pos + 8])[0]
+        data, pos = raw[pos + 8:pos + 8 + ln], pos + 8 + ln
+        q = t = status = 0
+        events = []
+        while q < len(data):
+            d, q = vlq_read(data, q)
+            t += d
+            c = data[q]
+            if c == 0xFF:
+                l, q2 = vlq_read(data, q + 2)
+                events.append((t, data[q:q2 + l])); q = q2 + l
+                continue
+            if c in (0xF0, 0xF7):
+                l, q2 = vlq_read(data, q + 1)
+                events.append((t, data[q:q2 + l])); q = q2 + l
+                continue
+            if c & 0x80:
+                status = c; q += 1
+            n = 1 if status & 0xF0 in (0xC0, 0xD0) else 2
+            events.append((t, bytes([status]) + data[q:q + n])); q += n
+        tracks.append(events)
+    return head, tracks
+
+
+def write_midi(head, tracks):
+    out = head
+    for events in tracks:
+        body, last = b'', 0
+        for t, ev in sorted(events, key=lambda e: e[0]):   # stabil: Reihenfolge je Zeitpunkt bleibt
+            body += vlq(t - last) + ev; last = t
+        out += b'MTrk' + struct.pack('>I', len(body)) + body
+    return out
+
+
+def notes_of(tracks):
+    """Alle Töne (Beginn, Ende, Tonhöhe) der Datei."""
+    notes = []
+    for events in tracks:
+        open_ = {}
+        for t, ev in events:
+            hi = ev[0] & 0xF0
+            if hi == 0x90 and ev[2] > 0:
+                open_.setdefault(ev[1], []).append(t)
+            elif hi == 0x80 or (hi == 0x90 and ev[2] == 0):
+                if open_.get(ev[1]):
+                    notes.append((open_[ev[1]].pop(0), t, ev[1]))
+    return sorted(notes)
+
+
+def from_uri(uri):
+    return base64.b64decode(uri.split(',', 1)[1])
+
+
+def to_uri(raw):
+    return 'data:audio/midi;base64,' + base64.b64encode(raw).decode()
+
+
+def rename_track(tracks, name):
+    """Spurname (Meta 0x03) der Notenspur setzen."""
+    for events in tracks:
+        if any(ev[0] & 0xF0 == 0x90 for _, ev in events if ev[0] != 0xFF):
+            nb = name.encode('utf-8')
+            events[:] = [e for e in events if not (e[1][0] == 0xFF and e[1][1] == 0x03)]
+            events.insert(0, (0, b'\xff\x03' + vlq(len(nb)) + nb))
+
+
+# ---------- 2. Stimme wählen
+
+def sounding(notes, t):
+    return [p for s, e, p in notes if s <= t < e]
+
+
+def choose(alto_onsets, notes_by_voice, div, scale=None):
+    """alto_onsets: [(Zeit, Originalton)] → neue Töne (Viterbi: Akkordton, Terz/Sexte, kleine Sprünge)."""
+    sop = notes_by_voice['Sopran']
+    others = [n for v, ns in notes_by_voice.items() for n in ns]
+    layers = []
+    for t, orig in alto_onsets:
+        top = sounding(sop, t)
+        sp = max(top) if top else None
+        pcs = {p % 12 for p in sounding(others, t)} | {orig % 12}
+        if len(pcs) <= 2 and sp is not None and scale:
+            # Einklang/Oktaven im Satz: leitereigene Terz unter der Melodie erlauben
+            pcs |= {(sp - i) % 12 for i in (3, 4) if (sp - i) % 12 in scale}
+        if sp is None:                                   # Melodie pausiert: Alt-Ton behalten
+            layers.append([(orig, 0)])
+            continue
+        cands = []
+        for p in range(LO, min(HI, sp) + 1):
+            if p % 12 not in pcs and p != orig:
+                continue
+            cost = INTERVAL_COST.get(sp - p, 6 + (sp - p - 16))
+            if p == orig:
+                cost -= 1.2
+            cands.append((p, cost))
+        if not cands:
+            cands = [(orig, 0)]
+        layers.append(cands)
+    # Viterbi
+    best = [{p: (c, None) for p, c in layers[0]}]
+    for k in range(1, len(layers)):
+        row = {}
+        for p, c in layers[k]:
+            prev, val = min(((q, best[-1][q][0] + leap_cost(abs(p - q))) for q in best[-1]), key=lambda x: x[1])
+            row[p] = (val + c, prev)
+        best.append(row)
+    p = min(best[-1], key=lambda q: best[-1][q][0])
+    out = [p]
+    for k in range(len(best) - 1, 0, -1):
+        p = best[k][p][1]
+        out.append(p)
+    return out[::-1]
+
+
+def leap_cost(d):
+    return {0: 0, 1: .3, 2: .4, 3: 1.2, 4: 1.5, 5: 2.2, 7: 3}.get(d, 2 + d * .5)
+
+
+# ---------- MusicXML: Sopran/Alt-System behalten, Alt-Töne ersetzen
+
+def playback_order(measures):
+    """Takt-Reihenfolge beim Singen: einfache Wiederholungen mit 1./2. Schluss (je zweimal)."""
+    order, i, start, passed, n = [], 0, 0, set(), len(measures)
+    pass_no = 1
+    while i < n and len(order) < 4 * n:
+        m = measures[i]
+        rep_f = m.find("barline/repeat[@direction='forward']")
+        if rep_f is not None and i not in passed:
+            start, pass_no = i, 1
+        ending = m.find('barline/ending')
+        nums = {int(x) for x in re.findall(r'\d+', ending.get('number', ''))} if ending is not None else None
+        if nums and pass_no not in nums:
+            i += 1
+            continue
+        order.append(i)
+        rep_b = m.find("barline/repeat[@direction='backward']")
+        if rep_b is not None and (i, start) not in passed:
+            passed.add((i, start))
+            passed.add(start)
+            pass_no = 2
+            i = start
+            continue
+        i += 1
+    return order
+
+
+def rewrite_xml(xml, new_pitches, fifths_default=0):
+    head = xml[:xml.index('<score-partwise')]
+    root = ET.fromstring(xml[len(head):])
+    plist = root.find('part-list')
+    parts = {sp.get('id'): sp for sp in plist.findall('score-part')}
+    target = next((pid for pid, sp in parts.items() if re.match(r'Sopran\s*/\s*Alt', sp.findtext('part-name') or '')), None)
+    if not target:
+        raise ValueError('kein System „Sopran/Alt“')
+    for pid, sp in parts.items():
+        if pid != target:
+            plist.remove(sp)
+    parts[target].find('part-name').text = 'Melodie/2. Stimme'
+    for part in root.findall('part'):
+        if part.get('id') != target:
+            root.remove(part)
+    part = root.find(f"part[@id='{target}']")
+    fifths = int(part.findtext('.//key/fifths') or fifths_default)
+    spell = FLATS if fifths < 0 else SHARPS
+    k, current = -1, None
+    measures = part.findall('measure')
+    order = playback_order(measures)
+    seen = set()
+    for mi in order:
+        measure = measures[mi]
+        again = mi in seen
+        seen.add(mi)
+        for note in list(measure.findall('note')):
+            if note.findtext('voice') != '2' or note.find('rest') is not None:
+                continue
+            if note.find('chord') is not None:            # zweiter Ton eines Akkords: weglassen
+                measure.remove(note)
+                continue
+            tie_stop = any(t.get('type') == 'stop' for t in note.findall('tie'))
+            if not tie_stop:
+                k += 1
+                if k >= len(new_pitches):
+                    raise ValueError('mehr Alt-Töne in den Noten als in der MIDI-Datei')
+                current = new_pitches[k]
+            if again:
+                continue
+            step, alter = spell[current % 12]
+            pitch = note.find('pitch')
+            for child in list(pitch):
+                pitch.remove(child)
+            ET.SubElement(pitch, 'step').text = step
+            if alter:
+                ET.SubElement(pitch, 'alter').text = str(alter)
+            ET.SubElement(pitch, 'octave').text = str(current // 12 - 1)
+            acc = note.find('accidental')
+            if acc is not None:
+                note.remove(acc)
+    if k + 1 != len(new_pitches):
+        raise ValueError(f'{k + 1} Alt-Töne in den Noten, {len(new_pitches)} in der MIDI-Datei')
+    return head + ET.tostring(root, encoding='unicode') + '\n'
+
+
+# ---------- je Lied
+
+def make_two_voice(song, name):
+    voices = {v['name']: v for v in song.get('voices', [])}
+    if not {'Sopran', 'Alt', 'Bass'} <= set(voices):
+        return None, 'kein Chorsatz (Sopran, Alt, Bass fehlen)'
+    parsed = {n: parse_midi(from_uri(voices[n]['midi'])) for n in ('Sopran', 'Alt', 'Tenor', 'Bass') if n in voices}
+    div = struct.unpack('>H', parsed['Alt'][0][12:14])[0]
+    notes = {n: notes_of(tr) for n, (_, tr) in parsed.items()}
+    # Alt-Einsätze (bei Akkorden im Alt nur der oberste Ton)
+    onsets = {}
+    for s, e, p in notes['Alt']:
+        onsets[s] = max(onsets.get(s, 0), p)
+    alto = sorted(onsets.items())
+    fifths = key_fifths(parsed, song.get('musicxml'))
+    tonic = (fifths * 7) % 12
+    scale = {(tonic + i) % 12 for i in (0, 2, 4, 5, 7, 9, 11)}
+    new = choose(alto, notes, div, scale)
+    mapping = dict(zip([t for t, _ in alto], new))
+    # Alt-MIDI umschreiben: Note-on am Einsatz bekommt den neuen Ton, das passende Note-off ebenso
+    head, tracks = parsed['Alt']
+    tracks = [list(ev) for ev in tracks]
+    for events in tracks:
+        open_, out = {}, []
+        for t, ev in events:
+            hi = ev[0] & 0xF0
+            if hi == 0x90 and ev[2] > 0:
+                if ev[1] != onsets.get(t):                       # unterer Akkordton im Alt: weglassen
+                    open_.setdefault(ev[1], []).append(None)
+                    continue
+                np_ = mapping[t]
+                open_.setdefault(ev[1], []).append(np_)
+                out.append((t, bytes([ev[0], np_, ev[2]])))
+            elif hi == 0x80 or (hi == 0x90 and ev[2] == 0):
+                np_ = open_[ev[1]].pop(0) if open_.get(ev[1]) else ev[1]
+                if np_ is None:
+                    continue
+                out.append((t, bytes([ev[0], np_, ev[2]])))
+            else:
+                out.append((t, ev))
+        events[:] = out
+    rename_track(tracks, '2. Stimme')
+    second = write_midi(head, tracks)
+    sh, st = parsed['Sopran']
+    st = [list(ev) for ev in st]
+    rename_track(st, 'Melodie')
+    melody = write_midi(sh, st)
+    arr = {'name': name, 'voices': [{'name': 'Melodie', 'midi': to_uri(melody)}, {'name': '2. Stimme', 'midi': to_uri(second)}]}
+    note = ''
+    if song.get('musicxml'):
+        try:
+            arr['musicxml'] = rewrite_xml(song['musicxml'], new)
+        except ValueError as e:
+            note = f' – Noten nicht erzeugt ({e})'
+    else:
+        note = ' – ohne Noten (Lied hat keinen Chorsatz als MusicXML)'
+    changed = sum(1 for (_, o), n in zip(alto, new) if o != n)
+    sp = notes['Sopran']
+    ints = [max(sounding(sp, t)) - n for (t, _), n in zip(alto, new) if sounding(sp, t)]
+    thirds = sum(1 for i in ints if i % 12 in (3, 4, 8, 9))
+    lo, hi = min(new), max(new)
+    info = (f'{len(new)} Töne, {changed} anders als im Alt, {thirds * 100 // max(1, len(ints))} % Terzen/Sexten, '
+            f'Umfang {pname(lo)}–{pname(hi)}' + note)
+    return arr, info
+
+
+def key_fifths(parsed, xml):
+    for _, tracks in parsed.values():
+        for events in tracks:
+            for _, ev in events:
+                if ev[0] == 0xFF and ev[1] == 0x59:
+                    return struct.unpack('b', ev[3:4])[0]
+    m = re.search(r'<fifths>(-?\d+)</fifths>', xml or '')
+    return int(m.group(1)) if m else 0
+
+
+def pname(p):
+    return ['C', 'Cis', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'B', 'H'][p % 12] + str(p // 12 - 1)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('datei', type=Path)
+    ap.add_argument('--id', nargs='+')
+    ap.add_argument('--ziel', type=Path)
+    ap.add_argument('--name', default='2-stimmig')
+    ap.add_argument('--hauptname')
+    a = ap.parse_args()
+    data = json.loads(a.datei.read_text(encoding='utf-8'))
+    done = 0
+    for s in data['songs']:
+        if a.id and s['id'] not in a.id:
+            continue
+        arr, info = make_two_voice(s, a.name)
+        if not arr:
+            if a.id:
+                print(f'– {s["title"]}: {info}')
+            continue
+        names = {v['name'] for v in s['voices']}
+        if not s.get('arrangementName') or a.hauptname:
+            s['arrangementName'] = a.hauptname or ('SATB' if 'Tenor' in names else 'SAB')
+        s['arrangements'] = [x for x in s.get('arrangements', []) if x['name'].casefold() != a.name.casefold()] + [arr]
+        print(f'✓ {s["title"]}: {info}')
+        done += 1
+    target = a.ziel or a.datei
+    target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print(f'{done} Fassungen „{a.name}“ → {target}')
+
+
+if __name__ == '__main__':
+    main()
