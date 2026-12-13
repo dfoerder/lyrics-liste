@@ -28,7 +28,7 @@ from pathlib import Path
 LO, HI = 55, 74             # G3 … D5
 NAMES = {'s': 'Sopran', 'a': 'Alt', 't': 'Tenor', 'b': 'Bass'}
 # Kosten des Abstands Melodie → 2. Stimme (Halbtöne)
-INTERVAL_COST = {3: 0, 4: 0, 8: .7, 9: .7, 15: 1.8, 16: 1.8, 7: 2.2, 5: 2.6, 12: 3, 0: 5, 10: 4, 6: 4,
+INTERVAL_COST = {3: 0, 4: 0, 8: .7, 9: .7, 15: 1.8, 16: 1.8, 7: 2.2, 5: 2.6, 12: 5, 0: 5, 10: 4, 6: 4,
                  2: 5, 1: 6, 11: 6, 13: 6, 14: 6}
 SHARPS = [('C', 0), ('C', 1), ('D', 0), ('D', 1), ('E', 0), ('F', 0), ('F', 1), ('G', 0), ('G', 1), ('A', 0), ('A', 1), ('B', 0)]
 FLATS = [('C', 0), ('D', -1), ('D', 0), ('E', -1), ('E', 0), ('F', 0), ('G', -1), ('G', 0), ('A', -1), ('A', 0), ('B', -1), ('B', 0)]
@@ -140,12 +140,21 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
         pcs = {p % 12 for p in sounding(others, t)} | {orig % 12}
         low = sounding(others, t)
         bass = min(low) % 12 if low else None
-        if sp is not None and scale and (len(pcs) == 1 or (len(pcs) == 2 and orig == sp)):
-            # Einklang im Satz: leitereigene Terz unter der Melodie erlauben – bei zwei Tönen nur,
-            # wenn sie mit ihnen einen Dreiklang über dem Basston bildet (kein a über C–E)
+        if sp is not None and scale and len(pcs) == 1:
+            # Alle Stimmen im Einklang: Töne des ersten Hauptdreiklangs (I, V, IV), der den Melodieton enthält
+            # (unter F in F-Dur also A oder C, nicht das D)
+            tonic = scale_tonic(scale)
+            for root in (tonic, (tonic + 7) % 12, (tonic + 5) % 12):
+                triad = {root, (root + 4) % 12, (root + 7) % 12}
+                if sp % 12 in triad:
+                    pcs |= triad
+                    break
+        elif sp is not None and scale and len(pcs) == 2 and orig == sp:
+            # Sopran und Alt im Einklang: leitereigene Terz unter der Melodie nur, wenn sie mit den
+            # klingenden Tönen einen Dreiklang über dem Basston bildet (kein a über C–E)
             for i in (3, 4):
                 c = (sp - i) % 12
-                if c in scale and (len(pcs) == 1 or is_triad_on(pcs | {c}, bass)):
+                if c in scale and is_triad_on(pcs | {c}, bass):
                     pcs.add(c)
         if k == len(alto_onsets) - 1 and sp is not None:
             # Schlusston: Einklang, wenn die Melodie auf dem Grundton (Basston) endet, sonst der Grundton darunter
@@ -183,6 +192,11 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
         p = best[k][p][1]
         out.append(p)
     return out[::-1]
+
+
+def scale_tonic(scale):
+    """Grundton der Dur-Tonleiter (die Tonklasse, deren große Terz und Quinte auch in der Leiter liegen, mit Leitton)."""
+    return next(t for t in range(12) if {t, (t + 4) % 12, (t + 7) % 12, (t + 11) % 12} <= scale and (t + 5) % 12 in scale)
 
 
 def is_triad_on(pcs, root):
