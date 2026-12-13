@@ -7,7 +7,8 @@ Aufruf: python3 tools/zweistimmig.py <sammlung.json> [--id ID …] [--ziel DATEI
 Die 2. Stimme nimmt an jeder Stelle einen Ton aus dem Akkord, den alle vier Stimmen dort bilden, und
 liegt möglichst eine Terz oder Sexte unter der Melodie. Gesucht wird die Tonfolge mit den kleinsten
 Sprüngen (Viterbi über alle Alt-Einsätze); der Originalton des Alts wird bevorzugt, wo er gut passt.
-Rhythmus und Silbenverteilung bleiben wie im Alt. Umfang G3–D5 (Männer singen eine Oktave tiefer).
+Rhythmus und Silbenverteilung bleiben wie im Alt (mit --rhythmus-melodie ID wie in der Melodie).
+Der Schlusston ist der Einklang mit der Melodie. Umfang G3–D5 (Männer singen eine Oktave tiefer).
 
 Ergebnis je Lied: eine Fassung in song.arrangements mit den Übungsstimmen „Melodie“ und „2. Stimme“
 (MIDI, Zeitwerte unverändert aus Sopran/Alt) und, wenn das Lied einen Chorsatz als MusicXML hat, einem
@@ -16,6 +17,7 @@ noch keinen Namen, heißt sie „SATB“ (bzw. „SAB“). Gibt keine Liedtexte 
 Sammlung überschrieben.
 """
 import argparse
+import copy
 import base64
 import json
 import re
@@ -145,8 +147,8 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
                 c = (sp - i) % 12
                 if c in scale and (len(pcs) == 1 or is_triad_on(pcs | {c}, bass)):
                     pcs.add(c)
-        if k == len(alto_onsets) - 1 and sp is not None:   # Schlusston: wie im Satz (oft Einklang mit der Melodie)
-            layers.append([(orig, 0)])
+        if k == len(alto_onsets) - 1 and sp is not None:   # Schlusston: Einklang mit der Melodie
+            layers.append([(sp if LO <= sp <= HI else orig, 0)])
             continue
         if sp is None:                                   # Melodie pausiert: Alt-Ton behalten
             layers.append([(orig, 0)])
@@ -215,7 +217,40 @@ def playback_order(measures):
     return order
 
 
-def rewrite_xml(xml, new_pitches, fifths_default=0):
+def melody_rhythm_voice(measure):
+    """Stimme 2 eines Takts durch eine Kopie der Melodie (Stimme 1) ersetzen – gleicher Rhythmus, Hals nach unten."""
+    kids = list(measure)
+    for el in kids:
+        if el.tag == 'backup' or (el.tag == 'note' and el.findtext('voice') == '2'):
+            measure.remove(el)
+    v1 = [el for el in measure.findall('note') if el.findtext('voice') == '1']
+    if not v1:
+        return
+    length = sum(int(n.findtext('duration') or 0) for n in v1 if n.find('chord') is None)
+    backup = ET.SubElement(measure, 'backup')
+    ET.SubElement(backup, 'duration').text = str(length)
+    for n in v1:
+        if n.find('chord') is not None:
+            continue
+        c = copy.deepcopy(n)
+        c.find('voice').text = '2'
+        for tag in ('lyric', 'beam'):
+            for el in c.findall(tag):
+                c.remove(el)
+        st = c.find('stem')
+        if st is not None:
+            st.text = 'down'
+        # vor dem Taktstrich einordnen
+        bar = measure.find('barline[@location="right"]')
+        if bar is not None:
+            measure.remove(bar)
+            measure.append(c)
+            measure.append(bar)
+        else:
+            measure.append(c)
+
+
+def rewrite_xml(xml, new_pitches, fifths_default=0, melody_rhythm=False):
     head = xml[:xml.index('<score-partwise')]
     root = ET.fromstring(xml[len(head):])
     plist = root.find('part-list')
@@ -231,6 +266,9 @@ def rewrite_xml(xml, new_pitches, fifths_default=0):
         if part.get('id') != target:
             root.remove(part)
     part = root.find(f"part[@id='{target}']")
+    if melody_rhythm:
+        for m in part.findall('measure'):
+            melody_rhythm_voice(m)
     fifths = int(part.findtext('.//key/fifths') or fifths_default)
     spell = FLATS if fifths < 0 else SHARPS
     k, current = -1, None
@@ -273,25 +311,30 @@ def rewrite_xml(xml, new_pitches, fifths_default=0):
 
 # ---------- je Lied
 
-def make_two_voice(song, name):
+def make_two_voice(song, name, melody_rhythm=False):
     voices = {v['name']: v for v in song.get('voices', [])}
     if not {'Sopran', 'Alt', 'Bass'} <= set(voices):
         return None, 'kein Chorsatz (Sopran, Alt, Bass fehlen)'
     parsed = {n: parse_midi(from_uri(voices[n]['midi'])) for n in ('Sopran', 'Alt', 'Tenor', 'Bass') if n in voices}
     div = struct.unpack('>H', parsed['Alt'][0][12:14])[0]
     notes = {n: notes_of(tr) for n, (_, tr) in parsed.items()}
-    # Alt-Einsätze (bei Akkorden im Alt nur der oberste Ton)
+    # Einsätze der 2. Stimme: im Rhythmus des Alts – oder der Melodie (dann gilt der dort klingende Alt-Ton
+    # als Originalton). Bei Akkorden nur der oberste Ton.
+    src = 'Sopran' if melody_rhythm else 'Alt'
     onsets = {}
-    for s, e, p in notes['Alt']:
+    for s, e, p in notes[src]:
         onsets[s] = max(onsets.get(s, 0), p)
-    alto = sorted(onsets.items())
+    if melody_rhythm:
+        alto = [(t, max(sounding(notes['Alt'], t) or [p])) for t, p in sorted(onsets.items())]
+    else:
+        alto = sorted(onsets.items())
     fifths = key_fifths(parsed, song.get('musicxml'))
     tonic = (fifths * 7) % 12
     scale = {(tonic + i) % 12 for i in (0, 2, 4, 5, 7, 9, 11)}
     new = choose(alto, notes, div, scale)
     mapping = dict(zip([t for t, _ in alto], new))
     # Alt-MIDI umschreiben: Note-on am Einsatz bekommt den neuen Ton, das passende Note-off ebenso
-    head, tracks = parsed['Alt']
+    head, tracks = parsed[src]
     tracks = [list(ev) for ev in tracks]
     for events in tracks:
         open_, out = {}, []
@@ -322,7 +365,7 @@ def make_two_voice(song, name):
     note = ''
     if song.get('musicxml'):
         try:
-            arr['musicxml'] = rewrite_xml(song['musicxml'], new)
+            arr['musicxml'] = rewrite_xml(song['musicxml'], new, melody_rhythm=melody_rhythm)
         except ValueError as e:
             note = f' – Noten nicht erzeugt ({e})'
     else:
@@ -358,13 +401,15 @@ def main():
     ap.add_argument('--ziel', type=Path)
     ap.add_argument('--name', default='2-stimmig')
     ap.add_argument('--hauptname')
+    ap.add_argument('--rhythmus-melodie', nargs='+', default=[], metavar='ID',
+                    help='bei diesen Liedern singt die 2. Stimme im Rhythmus der Melodie statt des Alts')
     a = ap.parse_args()
     data = json.loads(a.datei.read_text(encoding='utf-8'))
     done = 0
     for s in data['songs']:
         if a.id and s['id'] not in a.id:
             continue
-        arr, info = make_two_voice(s, a.name)
+        arr, info = make_two_voice(s, a.name, s['id'] in a.rhythmus_melodie)
         if not arr:
             if a.id:
                 print(f'– {s["title"]}: {info}')
