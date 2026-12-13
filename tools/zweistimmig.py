@@ -316,7 +316,7 @@ def rewrite_xml(xml, new_pitches, fifths_default=0, melody_rhythm=False):
 
 # ---------- je Lied
 
-def make_two_voice(song, name, melody_rhythm=False):
+def make_two_voice(song, name, melody_rhythm=False, unison=()):
     voices = {v['name']: v for v in song.get('voices', [])}
     if not {'Sopran', 'Alt', 'Bass'} <= set(voices):
         return None, 'kein Chorsatz (Sopran, Alt, Bass fehlen)'
@@ -337,6 +337,14 @@ def make_two_voice(song, name, melody_rhythm=False):
     tonic = (fifths * 7) % 12
     scale = {(tonic + i) % 12 for i in (0, 2, 4, 5, 7, 9, 11)}
     new = choose(alto, notes, div, scale)
+    # Einklang von Hand: an diesen Stellen (Takt, Schlag in Vierteln) singt die 2. Stimme den Melodieton
+    if unison:
+        bar_q = bar_quarters(parsed)
+        for bar, beat in unison:
+            tick = round(((bar - 1) * bar_q + (beat - 1)) * div)
+            for k, (t, _) in enumerate(alto):
+                if t == tick and sounding(notes['Sopran'], t):
+                    new[k] = max(sounding(notes['Sopran'], t))
     mapping = dict(zip([t for t, _ in alto], new))
     # Alt-MIDI umschreiben: Note-on am Einsatz bekommt den neuen Ton, das passende Note-off ebenso
     head, tracks = parsed[src]
@@ -385,6 +393,15 @@ def make_two_voice(song, name, melody_rhythm=False):
     return arr, info
 
 
+def bar_quarters(parsed):
+    for _, tracks in parsed.values():
+        for events in tracks:
+            for _, ev in events:
+                if ev[0] == 0xFF and ev[1] == 0x58:
+                    return ev[3] * 4 / (2 ** ev[4])
+    return 4
+
+
 def key_fifths(parsed, xml):
     for _, tracks in parsed.values():
         for events in tracks:
@@ -406,6 +423,8 @@ def main():
     ap.add_argument('--ziel', type=Path)
     ap.add_argument('--name', default='2-stimmig')
     ap.add_argument('--hauptname')
+    ap.add_argument('--einklang', nargs='+', default=[], metavar='ID:TAKT.SCHLAG',
+                    help='2. Stimme singt hier den Melodieton, z.B. tochter-zion:2.3 (Takt 2, 3. Viertel)')
     ap.add_argument('--rhythmus-melodie', nargs='+', default=[], metavar='ID',
                     help='bei diesen Liedern singt die 2. Stimme im Rhythmus der Melodie statt des Alts')
     a = ap.parse_args()
@@ -414,7 +433,9 @@ def main():
     for s in data['songs']:
         if a.id and s['id'] not in a.id:
             continue
-        arr, info = make_two_voice(s, a.name, s['id'] in a.rhythmus_melodie)
+        uni = [tuple(float(x) for x in spec.split(':', 1)[1].split('.', 1)) for spec in a.einklang
+               if spec.split(':', 1)[0] == s['id']]
+        arr, info = make_two_voice(s, a.name, s['id'] in a.rhythmus_melodie, uni)
         if not arr:
             if a.id:
                 print(f'– {s["title"]}: {info}')
