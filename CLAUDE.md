@@ -299,7 +299,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `tools/zweistimmig.py <sammlung.json> [--id …] [--ziel D]` leitet aus jedem Chorsatz (Stimmen Sopran, Alt,
   Bass, meist Tenor) die Fassung „2-stimmig“ ab: Melodie = Sopran, 2. Stimme im Rhythmus des Alts mit Akkordtönen
   möglichst als Terz/Sexte unter der Melodie, kleinste Sprünge (Viterbi), Altton bevorzugt; bei Einklang im Satz
-  leitereigene Terz (nur wenn sie mit dem Basston einen Dreiklang bildet); Schlusston im Einklang mit der Melodie;
+  leitereigene Terz (nur wenn sie mit dem Basston einen Dreiklang bildet); Schlusston im Einklang mit der Melodie, wenn sie auf dem Grundton (Basston) endet, sonst der Grundton darunter;
   `--rhythmus-melodie ID…` (z.B. o-du-froehliche): 2. Stimme im Rhythmus der Melodie statt des Alts. MIDI: Sopran/Alt-Spuren mit neuen Tönen; MusicXML: Sopran/Alt-System des Chorsatzes
   („Melodie/2. Stimme“), Wiederholungen über `playback_order`. Hauptfassung heißt dann „SATB“/„SAB“.
 - `SongView` / `SongMeta` — Liedtext mit Titel, Interpret · Jahr und „Songwriter: …“;

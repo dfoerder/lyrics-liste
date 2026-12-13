@@ -8,7 +8,7 @@ Die 2. Stimme nimmt an jeder Stelle einen Ton aus dem Akkord, den alle vier Stim
 liegt möglichst eine Terz oder Sexte unter der Melodie. Gesucht wird die Tonfolge mit den kleinsten
 Sprüngen (Viterbi über alle Alt-Einsätze); der Originalton des Alts wird bevorzugt, wo er gut passt.
 Rhythmus und Silbenverteilung bleiben wie im Alt (mit --rhythmus-melodie ID wie in der Melodie).
-Der Schlusston ist der Einklang mit der Melodie. Umfang G3–D5 (Männer singen eine Oktave tiefer).
+Schlusston: Einklang mit der Melodie, wenn sie auf dem Grundton endet, sonst der Grundton darunter. Umfang G3–D5 (Männer singen eine Oktave tiefer).
 
 Ergebnis je Lied: eine Fassung in song.arrangements mit den Übungsstimmen „Melodie“ und „2. Stimme“
 (MIDI, Zeitwerte unverändert aus Sopran/Alt) und, wenn das Lied einen Chorsatz als MusicXML hat, einem
@@ -147,8 +147,13 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
                 c = (sp - i) % 12
                 if c in scale and (len(pcs) == 1 or is_triad_on(pcs | {c}, bass)):
                     pcs.add(c)
-        if k == len(alto_onsets) - 1 and sp is not None:   # Schlusston: Einklang mit der Melodie
-            layers.append([(sp if LO <= sp <= HI else orig, 0)])
+        if k == len(alto_onsets) - 1 and sp is not None:
+            # Schlusston: Einklang, wenn die Melodie auf dem Grundton (Basston) endet, sonst der Grundton darunter
+            if bass is None or sp % 12 == bass:
+                end = sp
+            else:
+                end = next((q for q in range(sp - 1, LO - 1, -1) if q % 12 == bass), orig)
+            layers.append([(end if LO <= end <= HI else orig, 0)])
             continue
         if sp is None:                                   # Melodie pausiert: Alt-Ton behalten
             layers.append([(orig, 0)])
