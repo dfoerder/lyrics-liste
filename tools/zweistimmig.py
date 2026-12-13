@@ -132,13 +132,22 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
     sop = notes_by_voice['Sopran']
     others = [n for v, ns in notes_by_voice.items() for n in ns]
     layers = []
-    for t, orig in alto_onsets:
+    for k, (t, orig) in enumerate(alto_onsets):
         top = sounding(sop, t)
         sp = max(top) if top else None
         pcs = {p % 12 for p in sounding(others, t)} | {orig % 12}
-        if len(pcs) <= 2 and sp is not None and scale:
-            # Einklang/Oktaven im Satz: leitereigene Terz unter der Melodie erlauben
-            pcs |= {(sp - i) % 12 for i in (3, 4) if (sp - i) % 12 in scale}
+        low = sounding(others, t)
+        bass = min(low) % 12 if low else None
+        if sp is not None and scale and (len(pcs) == 1 or (len(pcs) == 2 and orig == sp)):
+            # Einklang im Satz: leitereigene Terz unter der Melodie erlauben – bei zwei Tönen nur,
+            # wenn sie mit ihnen einen Dreiklang über dem Basston bildet (kein a über C–E)
+            for i in (3, 4):
+                c = (sp - i) % 12
+                if c in scale and (len(pcs) == 1 or is_triad_on(pcs | {c}, bass)):
+                    pcs.add(c)
+        if k == len(alto_onsets) - 1 and sp is not None:   # Schlusston: wie im Satz (oft Einklang mit der Melodie)
+            layers.append([(orig, 0)])
+            continue
         if sp is None:                                   # Melodie pausiert: Alt-Ton behalten
             layers.append([(orig, 0)])
             continue
@@ -167,6 +176,11 @@ def choose(alto_onsets, notes_by_voice, div, scale=None):
         p = best[k][p][1]
         out.append(p)
     return out[::-1]
+
+
+def is_triad_on(pcs, root):
+    """Bilden die Tonklassen einen Dur- oder Moll-Dreiklang (oder Teil davon) mit root als Grundton?"""
+    return root is not None and any(pcs <= {root, (root + third) % 12, (root + 7) % 12} for third in (3, 4))
 
 
 def leap_cost(d):
