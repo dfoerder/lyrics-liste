@@ -164,6 +164,9 @@ a.btn{display:inline-block;text-decoration:none}
 .song-item .snippet{display:block;font-size:.8rem;color:var(--text2);margin-top:.15rem;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .editor .field textarea{width:100%;min-height:55vh;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;line-height:1.5;color:var(--text);resize:vertical}
 .editor-row{display:flex;gap:.6rem}
+.lyrics-clip{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+/* Markieren, Kopieren und Einsetzen in Eingabefeldern immer erlauben (iPhone-Menü beim langen Drücken) */
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .editor-row .field{flex:1;min-width:0}
 .editor-row .field.year{flex:0 0 6rem}
 .danger-text{color:var(--danger);margin-top:.5rem}
@@ -358,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-13';
+const APP_VERSION = '2026-12-14';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2886,6 +2889,32 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     if(f.lyrics.trim()){ setPasteReplace(text); return; }
     setF(x=>({...x, lyrics: cleanLyrics(text)}));
   }
+  // Kopieren / Einsetzen im Liedtext ohne das Menü des iPhones (Auswahl oder ganzer Text; Einsetzen an der Cursorstelle)
+  const lyricsRef = useRef(null);
+  async function copyLyrics(){
+    setPasteMsg('');
+    const ta = lyricsRef.current; if(!ta) return;
+    const part = ta.selectionEnd > ta.selectionStart ? ta.value.slice(ta.selectionStart, ta.selectionEnd) : ta.value;
+    if(!part){ setPasteMsg('Kein Text zum Kopieren.'); return; }
+    try{ await navigator.clipboard.writeText(part); }
+    catch(e){
+      try{ ta.focus(); if(ta.selectionEnd <= ta.selectionStart) ta.select(); document.execCommand('copy'); }
+      catch(e2){ setPasteMsg('Kopieren ging nicht.'); return; }
+    }
+    setPasteMsg(part===ta.value ? 'Ganzer Liedtext kopiert.' : 'Markierter Text kopiert.');
+  }
+  async function insertClipboard(){
+    setPasteMsg('');
+    const ta = lyricsRef.current;
+    let text = '';
+    try{ text = await navigator.clipboard.readText(); }
+    catch(e){ setPasteMsg('Kein Zugriff auf die Zwischenablage.'); return; }
+    text = (text || '').replace(/\r\n?/g, '\n');
+    if(!text){ setPasteMsg('Die Zwischenablage ist leer.'); return; }
+    const v = f.lyrics, a = ta ? ta.selectionStart : v.length, b = ta ? ta.selectionEnd : v.length;
+    setF(x=>({...x, lyrics: v.slice(0, a) + text + v.slice(b)}));
+    requestAnimationFrame(()=>{ if(ta){ ta.focus(); ta.selectionStart = ta.selectionEnd = a + text.length; } });
+  }
   async function pick(kind, e){
     const files = [...e.target.files]; e.target.value = '';
     if(!files.length) return;
@@ -2939,14 +2968,18 @@ function SongEditor({song, onSave, onCancel, onDelete}){
         </div>
         <div className="field"><label>Songwriter</label><input value={f.writers} onChange={set('writers')} /></div>
         <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
-          <button className="btn btn-secondary" style={{marginBottom:'.4rem'}} onClick={pasteClipboard}>📋 Aus Zwischenablage einfügen</button>
+          <div className="lyrics-clip">
+            <button className="btn btn-secondary" onClick={pasteClipboard}>📋 Aus Zwischenablage einfügen</button>
+            <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
+            <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={insertClipboard}>Einsetzen</button>
+          </div>
           {pasteMsg && <div className="hint">{pasteMsg}</div>}
           {pasteReplace!==null && <Confirm title="Liedtext ersetzen?"
             message="Im Feld steht schon ein Text. Soll er durch den Text aus der Zwischenablage ersetzt werden?"
             confirmLabel="Ersetzen" danger
             onConfirm={()=>{ setF(x=>({...x, lyrics: cleanLyrics(pasteReplace)})); setPasteReplace(null); }}
             onCancel={()=>setPasteReplace(null)} />}
-          <textarea value={f.lyrics} onChange={set('lyrics')} />
+          <textarea ref={lyricsRef} value={f.lyrics} onChange={set('lyrics')} />
           {keptChords < chordCount(chords) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chords)-keptChords} von {chordCount(chords)} fallen beim Speichern weg.</div>}</div>
         <div className="field"><label>Gitarrenakkorde</label>
           <div className="file-row">
