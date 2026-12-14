@@ -255,7 +255,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (bzw. Doppelklick) auf eine Markierung erweitert sie auf die ganze Zeile, nochmal auf den Abschnitt zwischen
   Leerzeilen (`expandSelection`, `lyricsTouchStart`/`lyricsTouchEnd`: eigene Doppeltipp-Erkennung; jeder Tipp merkt die Auswahl
   beim Aufsetzen, beim Doppeltippen zählt die vor dem ersten Tipp – was iOS dazwischen ändert, stört nicht; Mausereignisse nach
-  Touch werden 1,5 s ignoriert (`lyricsMouseDown`/`lyricsDoubleClick` nur für Mac/PC);
+  Touch werden 1,5 s ignoriert (`lyricsMouseDown`/`lyricsDoubleClick` nur für Mac/PC); landet der zweite Tipp wieder auf der
+  Markierung, bricht iOS die Berührung oft ab (touchcancel/kein touchend) – darum merkt `lyricsTouchStart` das Erweitern vor
+  (`pending`, nach 280 ms oder bei touchcancel ausgeführt, durch touchend/Wischen aufgehoben);
   `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus (absolut positioniert, nicht
   fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; `textMirror`); Doppeltippen zählt auf der Markierung samt Rand
   (`onSelection`: Rechtecke der Markierung in der Kopie, ±24 px seitlich, ±0,6 Zeilenhöhe oben/unten; unbekannt = darauf), einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` setzt die Auswahl und hält eine erweiterte

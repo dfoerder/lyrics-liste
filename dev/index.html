@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14-7';
+const APP_VERSION = '2026-12-14-8';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2963,7 +2963,7 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   // Tippen im Liedtext (iPhone): Doppeltippen auf eine Markierung → ganze Zeile, nochmal → ganzer Abschnitt
   // (bis zu den Leerzeilen); einmal neben die Markierung tippen → Markierung weg, Cursor an die Stelle.
   // Wo getippt wurde, rechnet textOffsetAt aus (unsichtbare Kopie des Felds), weil das iPhone das nicht verrät.
-  const tapRef = useRef({end: 0, inside: false, tapSel: null, startSel: null, pt: null, timers: [], touch: 0, mouseSel: null, lock: null});
+  const tapRef = useRef({end: 0, inside: false, tapSel: null, startSel: null, pt: null, timers: [], touch: 0, mouseSel: null, lock: null, pending: null});
   // Gesetzte Auswahl kurz festhalten: iOS verarbeitet das Doppeltippen erst danach fertig und würde sie sonst
   // wieder durch eine eigene (Wort oder Cursor) ersetzen. Jede neue Berührung löst die Sperre.
   function setSelLater(ta, a, b){
@@ -2990,16 +2990,38 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   }
   // Jeder Tipp merkt sich die Auswahl, die beim Aufsetzen des Fingers galt. Beim Doppeltippen zählt die Auswahl
   // vor dem ersten Tipp – was das iPhone zwischen den beiden Tipps daraus macht, spielt keine Rolle.
+  // Tippt der zweite Finger-Tipp wieder auf die Markierung, bricht iOS die Berührung oft ab (touchcancel oder gar
+  // kein touchend), weil es selbst auf die Markierung reagiert. Darum wird das Erweitern schon beim Aufsetzen des
+  // zweiten Tipps vorgemerkt und nach kurzer Zeit ausgeführt, falls kein normales touchend kommt.
+  function clearPending(st){ if(st.pending){ clearTimeout(st.pending); st.pending = null; } }
+  function doublePending(ta, st){
+    clearPending(st);
+    const sel = st.tapSel;
+    st.end = 0; st.inside = false; st.tapSel = null;
+    if(ta && sel) expandFrom(ta, sel);
+  }
   function lyricsTouchStart(e){
-    const ta = lyricsRef.current, st = tapRef.current;
+    const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
     st.timers.forEach(clearTimeout); st.timers = []; st.lock = null;
-    st.touch = Date.now();
+    clearPending(st);
+    st.touch = now;
     st.pt = e.touches && e.touches.length===1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
     st.startSel = ta ? [ta.selectionStart, ta.selectionEnd] : null;
+    if(st.pt && now - st.end < 450 && st.inside && st.tapSel) st.pending = setTimeout(()=>doublePending(ta, st), 280);
+  }
+  function lyricsTouchMove(e){
+    const st = tapRef.current;
+    if(!st.pt || !e.touches || !e.touches[0]) return;
+    if(Math.abs(e.touches[0].clientX - st.pt[0]) > 20 || Math.abs(e.touches[0].clientY - st.pt[1]) > 20){ clearPending(st); st.end = 0; }
+  }
+  function lyricsTouchCancel(){
+    const ta = lyricsRef.current, st = tapRef.current;
+    if(st.pending) doublePending(ta, st);
   }
   function lyricsTouchEnd(e){
     const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
     st.touch = now;
+    clearPending(st);
     if(!ta || !e.changedTouches || e.changedTouches.length!==1 || !st.pt){ st.end = 0; return; }
     const t = e.changedTouches[0];
     if(Math.abs(t.clientX - st.pt[0]) > 20 || Math.abs(t.clientY - st.pt[1]) > 20){ st.end = 0; return; }   // gewischt
@@ -3109,7 +3131,7 @@ function SongEditor({song, onSave, onCancel, onDelete}){
             onConfirm={()=>{ setF(x=>({...x, lyrics: cleanLyrics(pasteReplace)})); setPasteReplace(null); }}
             onCancel={()=>setPasteReplace(null)} />}
           <textarea ref={lyricsRef} value={f.lyrics} onChange={set('lyrics')}
-            onTouchStart={lyricsTouchStart} onTouchEnd={lyricsTouchEnd}
+            onTouchStart={lyricsTouchStart} onTouchMove={lyricsTouchMove} onTouchEnd={lyricsTouchEnd} onTouchCancel={lyricsTouchCancel}
             onMouseDown={lyricsMouseDown} onDoubleClick={lyricsDoubleClick} />
           {keptChords < chordCount(chords) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chords)-keptChords} von {chordCount(chords)} fallen beim Speichern weg.</div>}</div>
         <div className="field"><label>Gitarrenakkorde</label>
