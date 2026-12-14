@@ -259,7 +259,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Markierung, bricht iOS die Berührung oft ab (touchcancel/kein touchend) – darum merkt `lyricsTouchStart` das Erweitern vor
   (`pending`, nach 280 ms oder bei touchcancel ausgeführt, durch touchend/Wischen aufgehoben); auch der erste Tipp kann
   verschluckt werden (lange Markierung): `st.open` merkt jede Berührung, `finishTap` wertet sie bei touchcancel oder beim
-  nächsten touchstart (< 600 ms) als Tipp;
+  nächsten touchstart (< 600 ms) als Tipp; verschluckt iOS den zweiten Tipp ganz (kein touchstart) und markiert selbst ein
+  Wort innerhalb der alten Markierung, wertet der `selectionchange`-Wächter das als zweiten Tipp (< 700 ms nach dem ersten);
   `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus (absolut positioniert, nicht
   fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; `textMirror`); Doppeltippen zählt auf der Markierung samt Rand
   (`onSelection`: Rechtecke der Markierung in der Kopie, ±24 px seitlich, ±0,6 Zeilenhöhe oben/unten; unbekannt = darauf), einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` setzt die Auswahl und hält eine erweiterte

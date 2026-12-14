@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14-9';
+const APP_VERSION = '2026-12-14-10';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2977,9 +2977,20 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   }
   useEffect(()=>{
     function guard(){
-      const ta = lyricsRef.current, st = tapRef.current, lk = st.lock;
-      if(!ta || !lk || Date.now() > lk.until || document.activeElement !== ta) return;
-      if(ta.selectionStart !== lk.a || ta.selectionEnd !== lk.b) ta.setSelectionRange(lk.a, lk.b);
+      const ta = lyricsRef.current, st = tapRef.current, lk = st.lock, now = Date.now();
+      if(!ta || document.activeElement !== ta) return;
+      if(lk && now <= lk.until){
+        if(ta.selectionStart !== lk.a || ta.selectionEnd !== lk.b) ta.setSelectionRange(lk.a, lk.b);
+        return;
+      }
+      // Doppeltippen auf eine Markierung, dessen zweiten Tipp iOS ganz verschluckt (kein touchstart): iOS markiert
+      // dann selbst ein Wort innerhalb der alten Markierung – das gilt hier als zweiter Tipp.
+      const sel = st.tapSel, a = ta.selectionStart, b = ta.selectionEnd;
+      if(st.inside && sel && now - st.end < 700 && b > a && a >= sel[0] && b <= sel[1] && (a !== sel[0] || b !== sel[1])){
+        clearPending(st);
+        st.end = 0; st.inside = false; st.tapSel = null; st.open = null;
+        expandFrom(ta, sel);
+      }
     }
     document.addEventListener('selectionchange', guard);
     return ()=>document.removeEventListener('selectionchange', guard);
@@ -3013,7 +3024,7 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     // Hat iOS den vorigen Tipp verschluckt (kein touchend/touchcancel, z.B. beim Tippen auf eine lange Markierung),
     // gilt er jetzt als beendet.
     const prev = st.open;
-    if(ta && prev && now - prev.t < 600) finishTap(ta, st, prev.pt, prev.sel, now);
+    if(ta && prev && now - prev.t < 600) finishTap(ta, st, prev.pt, prev.sel, prev.t + 100);
     st.touch = now;
     st.pt = e.touches && e.touches.length===1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
     st.startSel = ta ? [ta.selectionStart, ta.selectionEnd] : null;
