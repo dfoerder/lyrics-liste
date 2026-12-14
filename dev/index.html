@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14-4';
+const APP_VERSION = '2026-12-14-5';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -556,7 +556,7 @@ function readFileAsText(file){
 }
 
 // Zeichenstelle im Textfeld unter einem Bildschirmpunkt: unsichtbare Kopie mit gleicher Schrift und Breite darüberlegen
-function textOffsetAt(ta, x, y){
+function textMirror(ta){
   const cs = getComputedStyle(ta), r = ta.getBoundingClientRect();
   const m = document.createElement('div');
   ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','letterSpacing','wordSpacing','textTransform','textIndent',
@@ -568,6 +568,10 @@ function textOffsetAt(ta, x, y){
     wordWrap:'break-word', opacity:'0', zIndex:'2147483647', pointerEvents:'auto', margin:'0'});
   m.textContent = ta.value + '\u200b';
   document.body.appendChild(m);
+  return m;
+}
+function textOffsetAt(ta, x, y){
+  const m = textMirror(ta);
   let off = null;
   try{
     if(document.caretRangeFromPoint){
@@ -579,6 +583,20 @@ function textOffsetAt(ta, x, y){
     }
   }finally{ m.remove(); }
   return off === null ? null : Math.min(off, ta.value.length);
+}
+// Liegt der Bildschirmpunkt auf der Markierung (mit großzügigem Rand für den Finger)? null = unbekannt
+function onSelection(ta, a, b, x, y){
+  const m = textMirror(ta);
+  try{
+    const node = m.firstChild; if(!node) return null;
+    const rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, Math.min(b, ta.value.length));
+    const rects = [...rg.getClientRects()].filter(r=>r.width > 0 || r.height > 0);
+    if(!rects.length) return null;
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 24;
+    const padX = 24, padY = Math.max(10, lh * 0.6);     // Rand links/rechts und oben/unten
+    return rects.some(r=>x >= r.left - padX && x <= r.right + padX && y >= r.top - padY && y <= r.bottom + padY);
+  }catch(e){ return null; }
+  finally{ m.remove(); }
 }
 
 // Markierung im Textfeld erweitern: Teil einer Zeile → ganze Zeile(n); ganze Zeilen → Abschnitt bis zu den Leerzeilen
@@ -2975,8 +2993,9 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     if(Math.abs(t.clientX - st.pt[0]) > 10 || Math.abs(t.clientY - st.pt[1]) > 10){ st.t = 0; return; }   // gewischt, nicht getippt
     const sel = st.sel, off = textOffsetAt(ta, t.clientX, t.clientY);
     const marked = sel && sel[1] > sel[0];
-    // Stelle unbekannt: als „auf der Markierung“ zählen (lieber erweitern als die Markierung verlieren)
-    const inside = marked && (off === null || (off >= sel[0] - 2 && off <= sel[1] + 2));
+    // auf der Markierung = in ihrem Bereich mit Rand; unbekannt: als „darauf“ zählen (lieber erweitern als verlieren)
+    const hit = marked ? onSelection(ta, sel[0], sel[1], t.clientX, t.clientY) : false;
+    const inside = marked && hit !== false;
     if(inside && st.inside && now - st.t < 450){ expandAt(e); return; }
     if(marked && !inside && off !== null){
       e.preventDefault();                       // neben die Markierung getippt: aufheben, Cursor dorthin

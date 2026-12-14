@@ -255,8 +255,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (bzw. Doppelklick) auf eine Markierung erweitert sie auf die ganze Zeile, nochmal auf den Abschnitt zwischen
   Leerzeilen (`expandSelection`, `rememberSel`/`lyricsTouchEnd`: eigene Doppeltipp-Erkennung, Auswahl vor dem Tippen gemerkt;
   `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus (absolut positioniert, nicht
-  fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; unbekannte Stelle zählt als „auf der Markierung“): Doppeltippen zählt nur auf der
-  Markierung, einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` wiederholt die Auswahl gegen iOS); CSS erlaubt
+  fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; `textMirror`); Doppeltippen zählt auf der Markierung samt Rand
+  (`onSelection`: Rechtecke der Markierung in der Kopie, ±24 px seitlich, ±0,6 Zeilenhöhe oben/unten; unbekannt = darauf), einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` wiederholt die Auswahl gegen iOS); CSS erlaubt
   in `input`/`textarea` ausdrücklich `user-select:text`, Gitarrenakkorde (`ChordEditor`),
   Übungsstimmen hochladen (MIDI, `filesToVoices`: mehrstimmige Datei wird je Spur aufgeteilt,
   sonst Name aus `-s/-a/-t/-b`); speichert über `saveSong` in IndexedDB, Verwerfen mit
