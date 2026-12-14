@@ -254,7 +254,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`insertClipboard`: an der Cursorstelle) – weil das iPhone-Menü beim langen Drücken im Feld fehlte; Doppeltippen
   (bzw. Doppelklick) auf eine Markierung erweitert sie auf die ganze Zeile, nochmal auf den Abschnitt zwischen
   Leerzeilen (`expandSelection`, `rememberSel`/`lyricsTouchEnd`: eigene Doppeltipp-Erkennung, Auswahl vor dem Tippen gemerkt;
-  `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus: Doppeltippen zählt nur auf der
+  `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus (absolut positioniert, nicht
+  fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; unbekannte Stelle zählt als „auf der Markierung“): Doppeltippen zählt nur auf der
   Markierung, einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` wiederholt die Auswahl gegen iOS); CSS erlaubt
   in `input`/`textarea` ausdrücklich `user-select:text`, Gitarrenakkorde (`ChordEditor`),
   Übungsstimmen hochladen (MIDI, `filesToVoices`: mehrstimmige Datei wird je Spur aufgeteilt,
