@@ -253,7 +253,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   https-Link geht ins Feld Link), daneben „Kopieren“ (`copyLyrics`: Markierung oder ganzer Text) und „Einsetzen“
   (`insertClipboard`: an der Cursorstelle) – weil das iPhone-Menü beim langen Drücken im Feld fehlte; Doppeltippen
   (bzw. Doppelklick) auf eine Markierung erweitert sie auf die ganze Zeile, nochmal auf den Abschnitt zwischen
-  Leerzeilen (`expandSelection`, `rememberSel`/`lyricsTouchEnd`: eigene Doppeltipp-Erkennung, Auswahl vor dem Tippen gemerkt;
+  Leerzeilen (`expandSelection`, `lyricsTouchStart`/`lyricsTouchEnd`: eigene Doppeltipp-Erkennung; jeder Tipp merkt die Auswahl
+  beim Aufsetzen, beim Doppeltippen zählt die vor dem ersten Tipp – was iOS dazwischen ändert, stört nicht; Mausereignisse nach
+  Touch werden 1,5 s ignoriert (`lyricsMouseDown`/`lyricsDoubleClick` nur für Mac/PC);
   `textOffsetAt` rechnet die getippte Zeichenstelle über eine unsichtbare Kopie des Felds aus (absolut positioniert, nicht
   fixed – bei offener Tastatur verschiebt iOS fixierte Elemente; `textMirror`); Doppeltippen zählt auf der Markierung samt Rand
   (`onSelection`: Rechtecke der Markierung in der Kopie, ±24 px seitlich, ±0,6 Zeilenhöhe oben/unten; unbekannt = darauf), einmal daneben tippen hebt sie auf und setzt den Cursor dorthin; `setSelLater` wiederholt die Auswahl gegen iOS); CSS erlaubt

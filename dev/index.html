@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14-5';
+const APP_VERSION = '2026-12-14-6';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2963,7 +2963,7 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   // Tippen im Liedtext (iPhone): Doppeltippen auf eine Markierung → ganze Zeile, nochmal → ganzer Abschnitt
   // (bis zu den Leerzeilen); einmal neben die Markierung tippen → Markierung weg, Cursor an die Stelle.
   // Wo getippt wurde, rechnet textOffsetAt aus (unsichtbare Kopie des Felds), weil das iPhone das nicht verrät.
-  const tapRef = useRef({t: 0, sel: null, inside: false, pt: null, timers: []});
+  const tapRef = useRef({end: 0, inside: false, tapSel: null, startSel: null, pt: null, timers: [], touch: 0, mouseSel: null});
   function setSelLater(ta, a, b){
     const st = tapRef.current;
     st.timers.forEach(clearTimeout);
@@ -2971,38 +2971,53 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     apply();
     st.timers = [setTimeout(apply, 30), setTimeout(apply, 120)];   // iOS setzt nach dem Tippen sonst seine eigene Auswahl
   }
-  function rememberSel(e){
-    const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
-    st.timers.forEach(clearTimeout); st.timers = [];
-    if(e && e.touches && e.touches.length===1) st.pt = [e.touches[0].clientX, e.touches[0].clientY];
-    if(ta && now - st.t > 450) st.sel = [ta.selectionStart, ta.selectionEnd];
-  }
-  function expandAt(e){
-    const ta = lyricsRef.current, st = tapRef.current, sel = st.sel;
-    if(!ta || !sel || sel[1] <= sel[0]) return false;
-    if(e && e.preventDefault) e.preventDefault();
+  function expandFrom(ta, sel){
     const [a, b] = expandSelection(ta.value, sel[0], sel[1]);
-    st.t = 0; st.sel = [a, b]; st.inside = false;
     setSelLater(ta, a, b);
-    return true;
+  }
+  // Jeder Tipp merkt sich die Auswahl, die beim Aufsetzen des Fingers galt. Beim Doppeltippen zählt die Auswahl
+  // vor dem ersten Tipp – was das iPhone zwischen den beiden Tipps daraus macht, spielt keine Rolle.
+  function lyricsTouchStart(e){
+    const ta = lyricsRef.current, st = tapRef.current;
+    st.timers.forEach(clearTimeout); st.timers = [];
+    st.touch = Date.now();
+    st.pt = e.touches && e.touches.length===1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+    st.startSel = ta ? [ta.selectionStart, ta.selectionEnd] : null;
   }
   function lyricsTouchEnd(e){
     const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
-    if(!ta || !e.changedTouches || e.changedTouches.length!==1 || !st.pt) return;
+    st.touch = now;
+    if(!ta || !e.changedTouches || e.changedTouches.length!==1 || !st.pt){ st.end = 0; return; }
     const t = e.changedTouches[0];
-    if(Math.abs(t.clientX - st.pt[0]) > 10 || Math.abs(t.clientY - st.pt[1]) > 10){ st.t = 0; return; }   // gewischt, nicht getippt
-    const sel = st.sel, off = textOffsetAt(ta, t.clientX, t.clientY);
-    const marked = sel && sel[1] > sel[0];
-    // auf der Markierung = in ihrem Bereich mit Rand; unbekannt: als „darauf“ zählen (lieber erweitern als verlieren)
-    const hit = marked ? onSelection(ta, sel[0], sel[1], t.clientX, t.clientY) : false;
-    const inside = marked && hit !== false;
-    if(inside && st.inside && now - st.t < 450){ expandAt(e); return; }
-    if(marked && !inside && off !== null){
-      e.preventDefault();                       // neben die Markierung getippt: aufheben, Cursor dorthin
-      st.sel = [off, off];
-      setSelLater(ta, off, off);
+    if(Math.abs(t.clientX - st.pt[0]) > 20 || Math.abs(t.clientY - st.pt[1]) > 20){ st.end = 0; return; }   // gewischt
+    if(now - st.end < 450 && st.inside && st.tapSel){          // zweiter Tipp auf die Markierung
+      e.preventDefault();
+      expandFrom(ta, st.tapSel);
+      st.end = 0; st.inside = false; st.tapSel = null;
+      return;
     }
-    st.t = now; st.inside = inside;
+    const sel = st.startSel, marked = sel && sel[1] > sel[0];
+    const hit = marked ? onSelection(ta, sel[0], sel[1], t.clientX, t.clientY) : false;
+    const inside = marked && hit !== false;                  // unbekannt zählt als „darauf“
+    if(marked && !inside){                                   // daneben getippt: Markierung aufheben, Cursor dorthin
+      const off = textOffsetAt(ta, t.clientX, t.clientY);
+      if(off !== null){ e.preventDefault(); setSelLater(ta, off, off); }
+    }
+    st.end = now; st.inside = inside; st.tapSel = inside ? sel : null;
+  }
+  // Maus (Mac/PC): Doppelklick auf eine Markierung erweitert sie; nach Touch-Bedienung ignoriert (iPhone schickt Mausereignisse nach)
+  function lyricsMouseDown(e){
+    const ta = lyricsRef.current, st = tapRef.current;
+    if(Date.now() - st.touch < 1500 || !ta) return;
+    if(e.detail===1) st.mouseSel = [ta.selectionStart, ta.selectionEnd];
+  }
+  function lyricsDoubleClick(e){
+    const ta = lyricsRef.current, st = tapRef.current, sel = st.mouseSel;
+    if(Date.now() - st.touch < 1500 || !ta || !sel || sel[1] <= sel[0]) return;
+    e.preventDefault();
+    expandFrom(ta, sel);
+    const [a, b] = expandSelection(ta.value, sel[0], sel[1]);
+    st.mouseSel = [a, b];
   }
   async function insertClipboard(){
     setPasteMsg('');
@@ -3081,8 +3096,8 @@ function SongEditor({song, onSave, onCancel, onDelete}){
             onConfirm={()=>{ setF(x=>({...x, lyrics: cleanLyrics(pasteReplace)})); setPasteReplace(null); }}
             onCancel={()=>setPasteReplace(null)} />}
           <textarea ref={lyricsRef} value={f.lyrics} onChange={set('lyrics')}
-            onTouchStart={rememberSel} onTouchEnd={lyricsTouchEnd}
-            onMouseDown={e=>{ if(e.detail===1) rememberSel(); }} onDoubleClick={expandAt} />
+            onTouchStart={lyricsTouchStart} onTouchEnd={lyricsTouchEnd}
+            onMouseDown={lyricsMouseDown} onDoubleClick={lyricsDoubleClick} />
           {keptChords < chordCount(chords) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chords)-keptChords} von {chordCount(chords)} fallen beim Speichern weg.</div>}</div>
         <div className="field"><label>Gitarrenakkorde</label>
           <div className="file-row">
