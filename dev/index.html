@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14-8';
+const APP_VERSION = '2026-12-14-9';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2963,7 +2963,7 @@ function SongEditor({song, onSave, onCancel, onDelete}){
   // Tippen im Liedtext (iPhone): Doppeltippen auf eine Markierung → ganze Zeile, nochmal → ganzer Abschnitt
   // (bis zu den Leerzeilen); einmal neben die Markierung tippen → Markierung weg, Cursor an die Stelle.
   // Wo getippt wurde, rechnet textOffsetAt aus (unsichtbare Kopie des Felds), weil das iPhone das nicht verrät.
-  const tapRef = useRef({end: 0, inside: false, tapSel: null, startSel: null, pt: null, timers: [], touch: 0, mouseSel: null, lock: null, pending: null});
+  const tapRef = useRef({end: 0, inside: false, tapSel: null, startSel: null, pt: null, timers: [], touch: 0, mouseSel: null, lock: null, pending: null, open: null});
   // Gesetzte Auswahl kurz festhalten: iOS verarbeitet das Doppeltippen erst danach fertig und würde sie sonst
   // wieder durch eine eigene (Wort oder Cursor) ersetzen. Jede neue Berührung löst die Sperre.
   function setSelLater(ta, a, b){
@@ -3000,28 +3000,42 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     st.end = 0; st.inside = false; st.tapSel = null;
     if(ta && sel) expandFrom(ta, sel);
   }
+  // Ein Tipp, der auf der Markierung endet: merken, ob er darauf lag (für das folgende Doppeltippen)
+  function finishTap(ta, st, pt, sel, when){
+    const marked = sel && sel[1] > sel[0];
+    const hit = marked && pt ? onSelection(ta, sel[0], sel[1], pt[0], pt[1]) : false;
+    st.end = when; st.inside = marked && hit !== false; st.tapSel = st.inside ? sel : null;
+  }
   function lyricsTouchStart(e){
     const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
     st.timers.forEach(clearTimeout); st.timers = []; st.lock = null;
     clearPending(st);
+    // Hat iOS den vorigen Tipp verschluckt (kein touchend/touchcancel, z.B. beim Tippen auf eine lange Markierung),
+    // gilt er jetzt als beendet.
+    const prev = st.open;
+    if(ta && prev && now - prev.t < 600) finishTap(ta, st, prev.pt, prev.sel, now);
     st.touch = now;
     st.pt = e.touches && e.touches.length===1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
     st.startSel = ta ? [ta.selectionStart, ta.selectionEnd] : null;
+    st.open = st.pt ? {t: now, pt: st.pt, sel: st.startSel} : null;
     if(st.pt && now - st.end < 450 && st.inside && st.tapSel) st.pending = setTimeout(()=>doublePending(ta, st), 280);
   }
   function lyricsTouchMove(e){
     const st = tapRef.current;
     if(!st.pt || !e.touches || !e.touches[0]) return;
-    if(Math.abs(e.touches[0].clientX - st.pt[0]) > 20 || Math.abs(e.touches[0].clientY - st.pt[1]) > 20){ clearPending(st); st.end = 0; }
+    if(Math.abs(e.touches[0].clientX - st.pt[0]) > 20 || Math.abs(e.touches[0].clientY - st.pt[1]) > 20){ clearPending(st); st.end = 0; st.open = null; }
   }
   function lyricsTouchCancel(){
-    const ta = lyricsRef.current, st = tapRef.current;
-    if(st.pending) doublePending(ta, st);
+    const ta = lyricsRef.current, st = tapRef.current, prev = st.open;
+    st.open = null;
+    if(st.pending){ doublePending(ta, st); return; }
+    if(ta && prev) finishTap(ta, st, prev.pt, prev.sel, Date.now());   // von iOS abgebrochener Tipp zählt als Tipp
   }
   function lyricsTouchEnd(e){
     const ta = lyricsRef.current, st = tapRef.current, now = Date.now();
     st.touch = now;
     clearPending(st);
+    st.open = null;
     if(!ta || !e.changedTouches || e.changedTouches.length!==1 || !st.pt){ st.end = 0; return; }
     const t = e.changedTouches[0];
     if(Math.abs(t.clientX - st.pt[0]) > 20 || Math.abs(t.clientY - st.pt[1]) > 20){ st.end = 0; return; }   // gewischt
