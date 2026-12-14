@@ -361,7 +361,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-14';
+const APP_VERSION = '2026-12-14-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -553,6 +553,19 @@ function readFileAsText(file){
     reader.onerror = ()=>reject(reader.error);
     reader.readAsText(file);
   });
+}
+
+// Markierung im Textfeld erweitern: Teil einer Zeile → ganze Zeile(n); ganze Zeilen → Abschnitt bis zu den Leerzeilen
+function expandSelection(text, s, e){
+  if(e > s && text[e-1]==='\n') e--;                     // Zeilenende nicht mitzählen
+  const ls = text.lastIndexOf('\n', s-1) + 1;
+  let le = text.indexOf('\n', e); if(le < 0) le = text.length;
+  if(s > ls || e < le) return [ls, le];
+  let ps = ls;
+  while(ps > 0){ const prev = text.lastIndexOf('\n', ps-2) + 1; if(!text.slice(prev, ps-1).trim()) break; ps = prev; }
+  let pe = le;
+  while(pe < text.length){ let next = text.indexOf('\n', pe+1); if(next < 0) next = text.length; if(!text.slice(pe+1, next).trim()) break; pe = next; }
+  return [ps, pe];
 }
 
 // Noten und Übungsstimmen eines Liedes oder einer Fassung prüfen und übernehmen
@@ -2903,6 +2916,29 @@ function SongEditor({song, onSave, onCancel, onDelete}){
     }
     setPasteMsg(part===ta.value ? 'Ganzer Liedtext kopiert.' : 'Markierter Text kopiert.');
   }
+  // Doppeltippen auf eine Markierung: ganze Zeile markieren, nochmal: ganzer Abschnitt (bis zu den Leerzeilen)
+  const tapRef = useRef({t: 0, sel: null});
+  function rememberSel(){
+    const ta = lyricsRef.current, now = Date.now();
+    if(ta && now - tapRef.current.t > 400) tapRef.current.sel = [ta.selectionStart, ta.selectionEnd];
+  }
+  function expandAt(e){
+    const ta = lyricsRef.current, sel = tapRef.current.sel;
+    if(!ta || !sel || sel[1] <= sel[0]) return false;
+    if(e && e.preventDefault) e.preventDefault();
+    const [a, b] = expandSelection(ta.value, sel[0], sel[1]);
+    tapRef.current = {t: 0, sel: [a, b]};
+    const apply = ()=>{ ta.focus(); ta.setSelectionRange(a, b); };
+    apply(); setTimeout(apply, 30); setTimeout(apply, 120);   // iOS setzt nach dem Doppeltippen sonst eine Wortmarkierung
+    return true;
+  }
+  function lyricsTouchEnd(e){
+    const now = Date.now();
+    if(e.changedTouches && e.changedTouches.length===1 && now - tapRef.current.t < 350){
+      if(expandAt(e)) return;
+    }
+    tapRef.current.t = now;
+  }
   async function insertClipboard(){
     setPasteMsg('');
     const ta = lyricsRef.current;
@@ -2979,7 +3015,9 @@ function SongEditor({song, onSave, onCancel, onDelete}){
             confirmLabel="Ersetzen" danger
             onConfirm={()=>{ setF(x=>({...x, lyrics: cleanLyrics(pasteReplace)})); setPasteReplace(null); }}
             onCancel={()=>setPasteReplace(null)} />}
-          <textarea ref={lyricsRef} value={f.lyrics} onChange={set('lyrics')} />
+          <textarea ref={lyricsRef} value={f.lyrics} onChange={set('lyrics')}
+            onTouchStart={rememberSel} onTouchEnd={lyricsTouchEnd}
+            onMouseDown={e=>{ if(e.detail===1) rememberSel(); }} onDoubleClick={expandAt} />
           {keptChords < chordCount(chords) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chords)-keptChords} von {chordCount(chords)} fallen beim Speichern weg.</div>}</div>
         <div className="field"><label>Gitarrenakkorde</label>
           <div className="file-row">
