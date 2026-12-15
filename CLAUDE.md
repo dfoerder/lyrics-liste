@@ -247,6 +247,12 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Stopp pausiert es bewusst nicht – sonst unterbrach iOS manchmal den Ton). `getAudio` legt bei
   `state` `interrupted`/`closed` im Tipp einen neuen AudioContext an, ruft sonst `resume()` und spielt
   einen stummen 1-Sample-Puffer zum Freischalten; `ctx.onstatechange` stoppt bei Unterbrechung.
+  **Reine Stimmung** (Entscheid 15.12.2026, Häkchen im Player, `localStorage` `lyrics-reine-stimmung`, Standard an, nur bei
+  mehreren Stimmen): gleichstufige Terzen/Sexten schweben bei gehaltenen Tönen („klingt minim falsch“). `noteTuning` stimmt
+  jeden Ton bei seinem Beginn und bei jedem Einsatz einer anderen hörbaren Stimme rein zum Grundton des Zusammenklangs
+  (`chordRootPc`: Dreiklang/Septakkord mit Terz, sonst tiefster Ton; `JUST_CENTS` 5-Limit, kleine Septime 16/9); der
+  Grundton bleibt wie am Klavier. `playTone(…, tune)` gleitet in 15 ms auf die neue Höhe. „🎶 Zusammen“ ebenso,
+  Einzeltöne bleiben gleichstufig.
   Lautstärke: Player und Töne-Knöpfe gehen über `voiceOut(ctx)` (Begrenzer −12 dB, Ratio 12, danach
   ×0,85) mit `VOICE_VOLUME` 0,55 (früher 0,2 direkt): eine Stimme ~9 dB lauter, vier Stimmen
   zusammen ohne Übersteuern.
