@@ -365,7 +365,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-15';
+const APP_VERSION = '2026-12-15-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2478,11 +2478,41 @@ function voiceOut(ctx){
 }
 
 // Ein Ton: Dreieck + leise Oktave, weich gefiltert, mit sanftem Ein- und Ausklang
-function playTone(ctx, dest, midi, t0, dur, nodes){
-  const f=midiFreq(midi);
+// Reine Stimmung (Entscheid 15.12.2026): gleichstufig gestimmte Terzen/Sexten schweben bei gehaltenen Tönen
+// hörbar („klingt minim falsch“). Mit der Einstellung stimmt der Player jeden Zusammenklang rein: der Grundton
+// des Akkords bleibt wie am Klavier, die anderen Töne weichen um diese Cent ab (5-Limit, kleine Septime 16/9).
+const JUST_CENTS = [0, 11.73, 3.91, 15.64, -13.69, -1.96, -9.78, 1.96, 13.69, -15.64, -3.91, -11.73];
+// Grundton (Tonklasse) eines Zusammenklangs: Dreiklang/Septakkord mit Terz bevorzugt, sonst der tiefste Ton
+function chordRootPc(midis){
+  const pcs = [...new Set(midis.map(m=>((m%12)+12)%12))];
+  if(pcs.length<2) return null;
+  const low = ((Math.min(...midis)%12)+12)%12;
+  let best = null, bestScore = -1e9;
+  pcs.forEach(r=>{
+    const iv = pcs.map(p=>(p-r+12)%12);
+    const third = iv.includes(4) || iv.includes(3);
+    if(!third) return;
+    let score = 3 + (iv.includes(7) ? 2 : 0) + (r===low ? 0.5 : 0);
+    iv.forEach(i=>{ if(![0,3,4,7,10].includes(i)) score -= i===6 ? 1 : 3; });
+    if(score>bestScore){ bestScore = score; best = r; }
+  });
+  return best!==null ? best : low;
+}
+function justCents(midis, m){
+  const r = chordRootPc(midis);
+  return r===null ? 0 : JUST_CENTS[((m-r)%12+12)%12];
+}
+const LS_JUST = 'lyrics-reine-stimmung';
+
+function playTone(ctx, dest, midi, t0, dur, nodes, tune){
+  // tune: [[Zeit, Cent], …] – Abweichung ab Tonbeginn und bei jedem neuen Zusammenklang während des Tons
+  const f=midiFreq(midi), fr=c=>f*Math.pow(2,c/1200), c0=tune && tune.length ? tune[0][1] : 0;
   const o1=ctx.createOscillator(), o2=ctx.createOscillator(), g2=ctx.createGain(), env=ctx.createGain(), lp=ctx.createBiquadFilter();
-  o1.type='triangle'; o1.frequency.value=f;
-  o2.type='sine'; o2.frequency.value=f*2; g2.gain.value=0.2;
+  o1.type='triangle'; o1.frequency.value=fr(c0);
+  o2.type='sine'; o2.frequency.value=fr(c0)*2; g2.gain.value=0.2;
+  if(tune) tune.slice(1).forEach(([t,c])=>{
+    if(t>t0 && t<t0+dur){ o1.frequency.setTargetAtTime(fr(c), t, 0.015); o2.frequency.setTargetAtTime(fr(c)*2, t, 0.015); }
+  });
   lp.type='lowpass'; lp.frequency.value=Math.min(5000, f*6);
   o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(lp); lp.connect(dest);
   const a=0.04, r=Math.min(0.12, dur*0.3);
@@ -2515,7 +2545,32 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   const notInScore = tracks.filter(t=>scoreHidden.includes(t.name));
   const canFollow = notInScore.length>0 && notInScore.length<tracks.length;
   const shown = follow && canFollow ? tracks.filter(t=>!notInScore.includes(t)) : tracks;
-  settings.current = {mix, shown, tempo, loop, transpose, bassLift, single};
+  const [just,setJust] = useState(()=>loadJSON(LS_JUST, true)!==false);   // reine Stimmung beim Üben
+  settings.current = {mix, shown, tempo, loop, transpose, bassLift, single, just};
+  function absMidi(ti, k){
+    const bl=settings.current.bassLift;
+    return tracks[ti].notes[k].midi + settings.current.transpose + (bl && bl.line===ti && bl.lift[k] ? 12 : 0);
+  }
+  // Klingende Töne der hörbaren Stimmen an einer Stelle (Schläge)
+  function soundingAt(beat, lv){
+    const out=[];
+    tracks.forEach((t,ti)=>{
+      if(!lv[ti]) return;
+      const k=t.notes.findIndex(n=>n.beat<=beat+1e-6 && beat<n.beat+n.dur-1e-6);
+      if(k>=0) out.push(absMidi(ti,k));
+    });
+    return out;
+  }
+  // Stimmung eines Tons: bei seinem Beginn und bei jedem Einsatz einer anderen hörbaren Stimme, solange er klingt
+  function noteTuning(ti, k, lv){
+    const n=tracks[ti].notes[k], m=absMidi(ti,k), beats=new Set([n.beat]);
+    tracks.forEach((t,tj)=>{ if(lv[tj] && tj!==ti) t.notes.forEach(x=>{ if(x.beat>n.beat+1e-6 && x.beat<n.beat+n.dur-1e-6) beats.add(x.beat); }); });
+    return [...beats].sort((a,b)=>a-b).map(b=>[b, justCents(soundingAt(b, lv), m)]);
+  }
+  function changeJust(v){
+    setJust(v);
+    try{ localStorage.setItem(LS_JUST, JSON.stringify(v)); }catch(e){}
+  }
 
   const total = tracks.length ? Math.max(...tracks.map(t=>t.length)) : 0;
   const baseBpm = tracks.length ? tracks[0].bpm : 100;
@@ -2580,7 +2635,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     }
     if(order.length>1 && single){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.15; }
     const chordGain=ctx.createGain(); chordGain.gain.value=1/Math.sqrt(order.length); chordGain.connect(master);
-    order.forEach(m=>playTone(ctx, chordGain, m, t, 1.8, pe.nodes));
+    order.forEach(m=>playTone(ctx, chordGain, m, t, 1.8, pe.nodes, settings.current.just ? [[t, justCents(order, m)]] : null));
     pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+2.1)*1000);
     pitchEng.current=pe;
   }
@@ -2645,7 +2700,8 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         while(e.next[ti]<t.notes.length && t.notes[e.next[ti]].beat<horizon && !(e.pass && t.notes[e.next[ti]].beat>e.pass.last+1e-6)){
           const k=e.next[ti]++, n=t.notes[k], bl=settings.current.bassLift;
           const t0=e.startTime+(n.beat-e.startBeat)*e.spb;
-          playTone(ctx, gains[ti], n.midi + settings.current.transpose + (bl && bl.line===ti && bl.lift[k] ? 12 : 0), Math.max(t0, ctx.currentTime), Math.max(0.08, n.dur*e.spb-0.03), e.nodes);
+          const tune = settings.current.just ? noteTuning(ti, k, levels()).map(([b,c])=>[e.startTime+(b-e.startBeat)*e.spb, c]) : null;
+          playTone(ctx, gains[ti], n.midi + settings.current.transpose + (bl && bl.line===ti && bl.lift[k] ? 12 : 0), Math.max(t0, ctx.currentTime), Math.max(0.08, n.dur*e.spb-0.03), e.nodes, tune);
         }
       });
       // Passage: nach dem letzten Ton einen Schlag Pause, dann wieder von vorn – bis Stopp
@@ -2803,6 +2859,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         <span className="vp-value">{tempo}%</span>
       </div>
       <label className="vp-loop"><input type="checkbox" checked={loop} onChange={ev=>setLoop(ev.target.checked)} /> Wiederholen</label>
+      {tracks.length>1 && <label className="vp-loop"><input type="checkbox" checked={just} onChange={ev=>changeJust(ev.target.checked)} /> Reine Stimmung (Zusammenklänge rein statt wie am Klavier)</label>}
     </div>
   );
 }
