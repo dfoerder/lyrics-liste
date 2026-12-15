@@ -253,6 +253,10 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`chordRootPc`: Dreiklang/Septakkord mit Terz, sonst tiefster Ton; `JUST_CENTS` 5-Limit, kleine Septime 16/9); der
   Grundton bleibt wie am Klavier. `playTone(…, tune)` gleitet in 15 ms auf die neue Höhe. „🎶 Zusammen“ ebenso,
   Einzeltöne bleiben gleichstufig.
+  **Klang** (Entscheid 15.12.2026, Knöpfe „Klang: Stimme | Orgel“ im Player, `localStorage` `lyrics-klang`, Standard
+  `stimme`, Modulvariable `toneStyle`): `playVoiceTone` – drei Sägezähne ±6 Cent (mehrere Sänger), Vokal „Aah“ über drei
+  Bandpässe (Formanten je nach Tonlage), Tiefpass-Anteil für den Grundton, Vibrato 5–5,7 Hz bis 13 Cent ab 0,22 s, weicher
+  Einsatz; `VOICE_TONE_GAIN` gleicht die Lautstärke an. „Orgel“ = der frühere Klang (Dreieck + Oktave).
   Lautstärke: Player und Töne-Knöpfe gehen über `voiceOut(ctx)` (Begrenzer −12 dB, Ratio 12, danach
   ×0,85) mit `VOICE_VOLUME` 0,55 (früher 0,2 direkt): eine Stimme ~9 dB lauter, vier Stimmen
   zusammen ohne Übersteuern.
