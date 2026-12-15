@@ -92,7 +92,21 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
   anpassen und die Versionsnummer in `CACHE` hochzählen (zurzeit `…-v2`).
 - `manifest.webmanifest` + `icons/` — Installierbarkeit (Homescreen)
 
-**Import-Datei** (`type: "lyrics-liste-sammlung"`, `version: 2`):
+**Aufbau eines Liedes** (Entscheid 15.12.2026, hierarchisch):
+Lied `{id, title, writers, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
+→ Arrangement `{name, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen) → Akkord-Variante
+`{name, chords, capo?}` (verschiedene Griffschemas; ChordPro, ohne `[..]` genau gleich `lyrics` der Version). Namen je
+Ebene eindeutig, fehlt einer = „Standard“ (`DEFAULT_NAME`). So speichert die App (IndexedDB) und so schreibt sie Dateien:
+`type: "lyrics-liste-sammlung-v3"`, `version: 3`, `songs:[{id, title, writers, updated?, tags?, versions}]`. Der neue
+`type` ist Absicht: ältere App-Stände lehnen solche Dateien ab, statt Lieder ohne Text zu übernehmen. Alte flache Dateien
+(`type: "lyrics-liste-sammlung"`, unten) liest die App weiter: `normalizeSong`/`songFromFlat` macht daraus eine Version
+„Standard“, Hauptfassung + `arrangements` → Arrangements, die Akkorde kommen zu jedem Arrangement (galten früher für alle).
+Gespeicherte alte Stände rechnet `migrateCollection` beim Laden um. Listen, Suche (über alle Versionen: `searchLyrics`,
+`searchPeople`), Druck und Startseite sehen je Lied `flatSong(song)` (erste Version/erstes Arrangement/erste Akkorde, flach
+wie früher); `App` hält dazu `songs`/`viewColl`, gespeichert und weitergegeben wird `collection.songs` (`exportSong`).
+Der Import-Vergleich (`sameContent`) vergleicht Titel, Songwriter und alle Versionen.
+
+**Alte Import-Datei** (`type: "lyrics-liste-sammlung"`, `version: 2`, wird weiter gelesen, z.B. aus `lieder-prompt.md`):
 `{type, version, created, lists:[{id, name, songIds, updated?}], tagCategories?:[{id, name}],
 tags?:[{id, name, categoryId}], songs:[{id, title, writers,
 performer, year, lyrics, updated?, scores?, voices?, link?, chords?, capo?, musicxml?, tags?, arrangementName?, arrangements?}]}` — `lists` optional. `scores` = optionale Liste von
@@ -184,7 +198,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `lyrics-tonart` (`{id: Grundton 0–11}`, gewählte Zieltonart je Lied; fehlt = Original).
 - `localStorage` `lyrics-noten-stimmen` — in den gezeichneten Noten ausgeblendete Stimmen je Lied
   (`{id: [Namen]}`, bei einer weiteren Fassung Schlüssel `id#Fassung`), Leiste `ScoreVoiceBar` über den Noten.
-- `localStorage` `lyrics-fassung` — gewählte Fassung je Lied (`{id: Name}`, fehlt = Hauptfassung).
+- `localStorage` `lyrics-auswahl` — gewählte Version/Arrangement/Akkorde je Lied (`{id: {v, a, c}}`, Namen; fehlt = die
+  erste). Der alte Schlüssel `lyrics-fassung` (`{id: Name}`) wird als Arrangement gelesen.
 - `localStorage` `lyrics-stimmen-wie-noten` — Option im `VoicePlayer` „Nur Stimmen aus den Noten“ (Standard
   an, gilt für alle Lieder): Der Mixer zeigt dann nur die in den Noten eingeblendeten Stimmen, die anderen
   sind stumm. Der Knopf erscheint nur, wenn ausgeblendete Namen zu den Übungsstimmen passen und eine übrig bleibt.
@@ -294,13 +309,29 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   „▶ Song spielen“, eine Statuszeile (★ Favorit · In: … · bearbeitet) und die Noten-Knöpfe
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
-- **Fassungen in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`; Leiste „Fassung“
-  (nur bei `arrangements`) wählt sie, `withArrangement` ersetzt `scores`/`voices`/`musicxml` durch die der
-  Fassung (`song` = angezeigte Fassung; Bearbeiten und Weitergeben nutzen `baseSong`). `mediaKey` (`id` oder
-  `id#Fassung`) trennt Notenstimmen-Auswahl und Player. „Als Dateien sichern“ hängt „(Fassung)“ an den Titel.
-  `SongEditor`: Abschnitt „Fassungen“ (Name der Hauptfassung, weitere entfernen, neue mit MusicXML/MIDI).
-  `parseMedia`/`parseArrangements` prüfen beim Import. Auf dem Mac: `lieder.py fassung <id> "<Name>"
-  --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`; Neu-Einlesen behält Fassungen.
+- **Versionen/Arrangements/Akkorde in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`;
+  Leisten `ChoiceBar` „Version“, „Arrangement“ und (bei sichtbaren Akkorden) „Akkorde“ – je nur bei mehr als einer
+  Möglichkeit. Auswahl nach Namen `{v, a, c}` in `localStorage` `lyrics-auswahl` (`loadSelection`/`saveSelection`; der
+  alte Schlüssel `lyrics-fassung` wird als Arrangement gelesen); `song = flatSong(baseSong, sel)` ist das Angezeigte,
+  Bearbeiten und Weitergeben nutzen `baseSong`. `selectionMediaKey`: `id` (erste Version, erstes Arrangement),
+  `id#Arrangement` (erste Version, wie früher die Fassung), sonst `id#Version#Arrangement` – trennt Notenstimmen-Auswahl
+  und Player. „Als Dateien sichern“ hängt „(Version, Arrangement, Akkorde)“ an den Titel, soweit es mehrere gibt.
+  `SongEditor` (beginnt bei der angezeigten Auswahl, `start`): Titel, Songwriter; Abschnitt „Version“ (Chips + „+ Version“,
+  neue übernimmt den Text als Ausgangspunkt; Name, Interpret, Jahr, Liedtext, Link; entfernen), darin „Arrangement“
+  (Chips + „+ Arrangement“; Bezeichnung, Notenbild, MusicXML, MIDI) und darin „Gitarrenakkorde“ (Chips + „+ Variante“,
+  neue = Kopie der gewählten; Bezeichnung, `ChordEditor`). Leere Arrangements (ohne Noten, Stimmen, Akkorde) fallen
+  beim Speichern weg, Akkorde, die nicht mehr zum Text passen, ebenso (`reconcileChords`). Auf dem Mac:
+  `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`
+  (weiteres Arrangement der ersten Version; übernimmt die Akkorde); Neu-Einlesen behält Arrangements, weitere Versionen
+  und Akkord-Varianten.
+- **lieder.py und das neue Modell:** `privat/familien-lieder.json` ist im neuen Aufbau (`type` v3). Die Befehle arbeiten
+  wie bisher auf einem flachen Lied: `load` → `flatten_song` (erste Version, erstes Arrangement mit `arrangementName`,
+  dessen erste Akkorde als `chords`/`capo`, weitere Arrangements der ersten Version in `arrangements` mit eigenen `chords`);
+  weitere Versionen, Akkord-Varianten und Namen liegen in `_rest`. `save`/`export` → `fold_song`/`stored`/`export_song`
+  bauen den Aufbau zurück (unpassende Akkorde fallen mit Hinweis weg; aus einer alten flachen Sammlung bekommen die
+  weiteren Arrangements die Akkorde mit). `uebernehmen` liest v3- und alte Dateien, zeigt Änderungen an weiteren
+  Versionen/Akkord-Varianten (`REST_NAME`) und übernimmt `_rest`. `uebersicht` zeigt Arrangements, Versionen und
+  Akkord-Varianten (`rest_info`). `zweistimmig.py` nutzt `flatten_song`/`stored` und schreibt v3, wenn die Datei v3 ist.
   `tools/zweistimmig.py <sammlung.json> [--id …] [--ziel D]` leitet aus jedem Chorsatz (Stimmen Sopran, Alt,
   Bass, meist Tenor) die Fassung „2-stimmig“ ab: Melodie = Sopran, 2. Stimme im Rhythmus des Alts mit Akkordtönen
   möglichst als Terz/Sexte unter der Melodie, kleinste Sprünge (Viterbi), Altton bevorzugt; singen alle Stimmen im Einklang,

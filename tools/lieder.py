@@ -31,7 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_FILE = ROOT / 'privat' / 'familien-lieder.json'
-FILE_TYPE = 'lyrics-liste-sammlung'
+FILE_TYPE = 'lyrics-liste-sammlung-v3'   # wie in der App: Lieder mit Versionen (ältere App-Stände lehnen sie ab)
+FILE_TYPES = (FILE_TYPE, 'lyrics-liste-sammlung')   # alte flache Dateien werden weiter gelesen
 UTF8_ENV = dict(os.environ, LANG='en_US.UTF-8', LC_ALL='en_US.UTF-8')
 
 
@@ -42,7 +43,97 @@ class Fehler(Exception):
 # ---------------------------------------------------------------- Sammlung
 
 def empty_collection():
-    return {'type': FILE_TYPE, 'version': 2, 'created': today(), 'lists': [], 'songs': []}
+    return {'type': FILE_TYPE, 'version': 3, 'created': today(), 'lists': [], 'songs': []}
+
+
+# ---------------------------------------------------------------- Aufbau eines Liedes (seit 15.12.2026)
+# In der Datei: Lied {id, title, writers, tags, updated, versions}
+#   Version {name, performer, year, lyrics, link?, arrangements?}
+#     Arrangement {name, musicxml?, voices?, scores?, chords?}
+#       Akkorde {name, chords, capo?}
+# Die Befehle hier arbeiten wie bisher mit einem flachen Lied: erste Version (performer, year, lyrics, link),
+# erstes Arrangement (scores, voices, musicxml, Name in arrangementName), dessen erste Akkorde (chords, capo)
+# und die weiteren Arrangements der ersten Version in arrangements (je mit eigenen chords).
+# Weitere Versionen und Akkord-Varianten liegen unverändert in _rest. load() macht flach, save() baut zurück.
+
+DEFAULT_NAME = 'Standard'
+MEDIA_KEYS = ('scores', 'voices', 'musicxml')
+
+
+def flatten_song(s):
+    if not isinstance(s.get('versions'), list) or not s['versions']:
+        return s                                    # alte flache Datei
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'tags', 'updated', 'edited') if k in s}
+    v = s['versions'][0]
+    out.update(performer=v.get('performer', ''), year=v.get('year', ''), lyrics=v.get('lyrics', ''))
+    if v.get('link'):
+        out['link'] = v['link']
+    arrs = v.get('arrangements') or []
+    rest = {'version': v.get('name') or DEFAULT_NAME, 'versions': s['versions'][1:], 'chords_name': DEFAULT_NAME, 'chords_more': []}
+    if arrs:
+        a = arrs[0]
+        out.update({k: a[k] for k in MEDIA_KEYS if a.get(k)})
+        if a.get('name') and a['name'] != DEFAULT_NAME:
+            out['arrangementName'] = a['name']
+        ch = a.get('chords') or []
+        if ch:
+            out['chords'] = ch[0]['chords']
+            if ch[0].get('capo'):
+                out['capo'] = ch[0]['capo']
+            rest['chords_name'] = ch[0].get('name') or DEFAULT_NAME
+            rest['chords_more'] = ch[1:]
+        if arrs[1:]:
+            out['arrangements'] = [dict(x) for x in arrs[1:]]
+    out['_rest'] = rest
+    return out
+
+
+def fold_song(s):
+    """Flaches Arbeitsobjekt → Lied im neuen Aufbau. Akkorde, die nicht (mehr) zum Text passen, fallen weg."""
+    rest = s.get('_rest') or {}
+    lyrics = s.get('lyrics', '')
+
+    def fitting(chords, where):
+        ok = [c for c in chords if c.get('chords') and strip_chords(c['chords']) == lyrics]
+        if len(ok) < len(chords):
+            print(f'HINWEIS: {s.get("id")}: {len(chords) - len(ok)} Akkord-Variante(n) bei {where} passen nicht zum Text und fallen weg.')
+        return ok
+    main = {'name': s.get('arrangementName') or DEFAULT_NAME}
+    main.update({k: s[k] for k in MEDIA_KEYS if s.get(k)})
+    chords = ([{'name': rest.get('chords_name') or DEFAULT_NAME, 'chords': s['chords'], **({'capo': s['capo']} if s.get('capo') else {})}]
+              if s.get('chords') else []) + list(rest.get('chords_more') or [])
+    chords = fitting(chords, main['name'])
+    if chords:
+        main['chords'] = chords
+    arrs = [main] if (chords or any(s.get(k) for k in MEDIA_KEYS)) else []
+    for a in s.get('arrangements') or []:
+        a = dict(a)
+        if '_rest' not in s and chords and 'chords' not in a:
+            a['chords'] = chords                    # alte flache Sammlung: Akkorde galten für alle Fassungen (wie in der App)
+        if a.get('chords'):
+            a['chords'] = fitting(a['chords'], a.get('name'))
+            if not a['chords']:
+                a.pop('chords')
+        arrs.append(a)
+    v = {'name': rest.get('version') or DEFAULT_NAME, 'performer': s.get('performer', ''), 'year': s.get('year', ''), 'lyrics': lyrics}
+    if s.get('link'):
+        v['link'] = s['link']
+    if arrs:
+        v['arrangements'] = arrs
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'tags', 'updated') if k in s}
+    out.setdefault('writers', '')
+    out['versions'] = [v] + list(rest.get('versions') or [])
+    return out
+
+
+def export_song(s):
+    """Für die Versanddatei: Lied im neuen Aufbau (ohne edited)."""
+    return {k: v for k, v in fold_song(s).items() if k != 'edited'}
+
+
+def stored(data):
+    """Sammlung so, wie sie in die Datei kommt (Lieder im neuen Aufbau)."""
+    return dict(data, type=FILE_TYPE, version=3, songs=[fold_song(s) for s in data['songs']])
 
 
 def today():
@@ -80,17 +171,18 @@ def load(path):
     if not path.exists():
         return empty_collection()
     data = json.loads(path.read_text(encoding='utf-8'))
-    if data.get('type') != FILE_TYPE:
+    if data.get('type') not in FILE_TYPES:
         raise Fehler(f'{path} ist keine Lieder-Sammlung.')
     data.setdefault('lists', [])
     data.setdefault('songs', [])
+    data['songs'] = [flatten_song(s) for s in data['songs']]
     return data
 
 
 def save(path, data):
     data['created'] = today()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(stored(data), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def find_song(data, song_id):
@@ -768,7 +860,8 @@ def cmd_uebersicht(args, data):
               + (f' | Stimmen: {voices_info(s)}' if s.get('voices') else '')
               + (f' | Akkorde: {chords_info(s)}' if s.get('chords') else '')
               + (f' | MusicXML: {len(s["musicxml"].encode()) // 1024} KB' if s.get('musicxml') else '')
-              + (f' | Fassungen: {arrangements_info(s)}' if s.get('arrangements') else '')
+              + (f' | Arrangements: {arrangements_info(s)}' if s.get('arrangements') else '')
+              + (f' | {rest_info(s)}' if rest_info(s) else '')
               + (' | Link' if s.get('link') else '')
               + (f' | Listen: {", ".join(lists)}' if lists else '')
               + (f' | Tags: {", ".join(tag_names(data, s))}' if s.get('tags') else ''))
@@ -891,7 +984,7 @@ def cmd_export(args, data):
     # Uhrzeit im Namen, damit mehrere Versände am selben Tag eigene Dateien bekommen
     target = send_dir / f'familien-lieder-{datetime.datetime.now():%Y-%m-%d-%H-%M}.json'
     previous = sorted((p for p in send_dir.glob('familien-lieder-*.json') if p != target), key=export_order)
-    out = dict(data, created=today())
+    out = dict(data, type=FILE_TYPE, version=3, created=today(), songs=[export_song(s) for s in data['songs']])
     target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
     print(f'Export: {target} ({target.stat().st_size // 1024} KB)')
@@ -1351,12 +1444,25 @@ def arrangements_info(s):
     return ', '.join(parts)
 
 
+def rest_info(s):
+    """Weitere Versionen und Akkord-Varianten (nur Namen)."""
+    r = s.get('_rest') or {}
+    parts = []
+    if r.get('version') and r['version'] != DEFAULT_NAME or r.get('versions'):
+        parts.append('Versionen: ' + ', '.join([r.get('version') or DEFAULT_NAME] + [v.get('name') or DEFAULT_NAME for v in r.get('versions') or []]))
+    if r.get('chords_more'):
+        parts.append('Akkord-Varianten: ' + ', '.join([r.get('chords_name') or DEFAULT_NAME] + [c.get('name') or DEFAULT_NAME for c in r['chords_more']]))
+    return ' | '.join(parts)
+
+
 def keep_arrangements(song, old):
-    """Fassungen bleiben beim Neu-Einlesen eines Liedes erhalten."""
+    """Arrangements, weitere Versionen und Akkord-Varianten bleiben beim Neu-Einlesen eines Liedes erhalten."""
     if old and old.get('arrangements'):
         song['arrangements'] = old['arrangements']
-        if old.get('arrangementName'):
-            song['arrangementName'] = old['arrangementName']
+    if old and old.get('arrangementName'):
+        song['arrangementName'] = old['arrangementName']
+    if old and old.get('_rest'):                     # weitere Versionen, Akkord-Varianten, Namen
+        song['_rest'] = old['_rest']
 
 
 def read_arrangement_voices(files, split):
@@ -1401,6 +1507,9 @@ def cmd_fassung(args, data):
                 raise Fehler('Bitte --musicxml, --midi und/oder --bilder angeben (oder --entfernen).')
             if not a:
                 a = {'name': name}
+                if s.get('chords'):   # Akkorde des Haupt-Arrangements als Ausgangspunkt (zum gleichen Text)
+                    a['chords'] = [{'name': (s.get('_rest') or {}).get('chords_name') or DEFAULT_NAME, 'chords': s['chords'],
+                                    **({'capo': s['capo']} if s.get('capo') else {})}]
                 arrs.append(a)
             if args.musicxml:
                 path = Path(args.musicxml).expanduser()
@@ -1436,7 +1545,8 @@ def cmd_ignorieren(args, data):
 # ---------------------------------------------------------------- Aus der App übernehmen
 
 APP_FIELDS = (('title', 'Titel'), ('performer', 'Interpret'), ('writers', 'Songwriter'), ('year', 'Jahr'), ('lyrics', 'Text'))
-APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 'Fassungen'))   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
+APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 'Arrangements'))
+REST_NAME = 'weitere Versionen/Akkord-Varianten/Namen'   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
 
 
 def cmd_uebernehmen(args, data):
@@ -1447,8 +1557,9 @@ def cmd_uebernehmen(args, data):
         incoming = json.loads(path.read_text(encoding='utf-8'))
     except (OSError, ValueError) as err:
         raise Fehler(f'{path}: nicht lesbar ({err})')
-    if incoming.get('type') != 'lyrics-liste-sammlung' or not isinstance(incoming.get('songs'), list):
+    if incoming.get('type') not in FILE_TYPES or not isinstance(incoming.get('songs'), list):
         raise Fehler(f'{path.name} ist keine Lieder-Datei der Lyrics-Liste.')
+    incoming['songs'] = [flatten_song(s) for s in incoming['songs'] if isinstance(s, dict)]
     wanted = set(args.id or [])
     new, changed, same = [], [], 0
     for s in incoming['songs']:
@@ -1460,6 +1571,8 @@ def cmd_uebernehmen(args, data):
             continue
         diffs = [name for key, name in APP_FIELDS if (s.get(key) or '') != (old.get(key) or '')]
         diffs += [name for key, name in APP_EXTRAS if s.get(key) and s[key] != old.get(key)]
+        if s.get('_rest') and s['_rest'] != old.get('_rest'):
+            diffs.append(REST_NAME)
         new_tags = [t for t in s.get('tags') or [] if t not in old.get('tags', [])]
         # Nur neue Tags sind keine neuere Fassung – sie kommen auch dazu, wenn der Mac neuer ist
         if diffs and stamp_time(old.get('updated')) > stamp_time(s.get('updated')):
@@ -1488,7 +1601,7 @@ def cmd_uebernehmen(args, data):
                 info.append(f'Text ({a} → {b} Zeilen)')
             else:
                 info.append(f'{name}: „{old.get(key) or "–"}“ → „{s.get(key) or "–"}“')
-        info += [name for _, name in APP_EXTRAS if name in diffs]
+        info += [name for _, name in APP_EXTRAS if name in diffs] + [REST_NAME] * (REST_NAME in diffs)
         if 'Tags' in diffs:
             tag_def = {t.get('id'): t for t in incoming.get('tags') or []}
             names = [tag_def.get(t, {}).get('name', t) for t in s.get('tags') or [] if t not in old.get('tags', [])]
@@ -1507,7 +1620,7 @@ def cmd_uebernehmen(args, data):
         if args.alle or s['id'] in wanted:
             song = {k: (s.get(k) or '') for k in ('id', 'title', 'writers', 'performer', 'year', 'lyrics')}
             song['updated'] = s.get('updated') or now_stamp()
-            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName'):
+            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName', '_rest'):
                 if s.get(extra):
                     song[extra] = s[extra]
             if s.get('tags'):
@@ -1542,6 +1655,8 @@ def cmd_uebernehmen(args, data):
                 old.pop('capo', None)
                 if s.get('capo'):
                     old['capo'] = s['capo']
+            if s.get('_rest'):
+                old['_rest'] = s['_rest']
             if old.get('chords') and strip_chords(old['chords']) != old['lyrics']:
                 old.pop('chords')
                 old.pop('capo', None)

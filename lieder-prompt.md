@@ -37,7 +37,8 @@ Familienandachten nutzen. Jede Antwort, die die Sammlung verändert, endet mit
 der KOMPLETTEN Datei als JSON (als herunterladbare Datei, Name:
 familien-lieder-JJJJ-MM-TT.json mit dem heutigen Datum).
 
-FORMAT (genau so, UTF-8):
+FORMAT (genau so, UTF-8; das ist das alte flache Format mit einer Version je Lied – die App liest es
+weiter und macht daraus eine Version „Standard“):
 {
   "type": "lyrics-liste-sammlung",
   "version": 2,

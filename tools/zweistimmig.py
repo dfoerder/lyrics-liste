@@ -10,7 +10,7 @@ Sprüngen (Viterbi über alle Alt-Einsätze); der Originalton des Alts wird bevo
 Rhythmus und Silbenverteilung bleiben wie im Alt (mit --rhythmus-melodie ID wie in der Melodie).
 Schlusston: Einklang mit der Melodie, wenn sie auf dem Grundton endet, sonst der Grundton darunter. Umfang G3–D5 (Männer singen eine Oktave tiefer).
 
-Ergebnis je Lied: eine Fassung in song.arrangements mit den Übungsstimmen „Melodie“ und „2. Stimme“
+Ergebnis je Lied: ein weiteres Arrangement der ersten Version (Datei mit Versionen) bzw. eine Fassung in song.arrangements (alte flache Datei) mit den Übungsstimmen „Melodie“ und „2. Stimme“
 (MIDI, Zeitwerte unverändert aus Sopran/Alt) und, wenn das Lied einen Chorsatz als MusicXML hat, einem
 System „Melodie/2. Stimme“ (Sopran/Alt-System des Chorsatzes mit den neuen Tönen). Hat die Hauptfassung
 noch keinen Namen, heißt sie „SATB“ (bzw. „SAB“). Gibt keine Liedtexte aus. Ohne --ziel wird die
@@ -24,6 +24,10 @@ import re
 import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent))
+from lieder import flatten_song, stored, FILE_TYPE  # noqa: E402  (Lieder mit Versionen ↔ flaches Arbeitsobjekt)
 
 LO, HI = 55, 74             # G3 … D5
 NAMES = {'s': 'Sopran', 'a': 'Alt', 't': 'Tenor', 'b': 'Bass'}
@@ -443,6 +447,8 @@ def main():
                     help='bei diesen Liedern singt die 2. Stimme im Rhythmus der Melodie statt des Alts')
     a = ap.parse_args()
     data = json.loads(a.datei.read_text(encoding='utf-8'))
+    structured = data.get('type') == FILE_TYPE or any(s.get('versions') for s in data['songs'])
+    data['songs'] = [flatten_song(s) for s in data['songs']]   # erste Version / erstes Arrangement flach
     done = 0
     for s in data['songs']:
         if a.id and s['id'] not in a.id:
@@ -457,11 +463,15 @@ def main():
         names = {v['name'] for v in s['voices']}
         if not s.get('arrangementName') or a.hauptname:
             s['arrangementName'] = a.hauptname or ('SATB' if 'Tenor' in names else 'SAB')
+        if s.get('chords'):   # Akkorde des Haupt-Arrangements gelten auch hier (gleicher Text)
+            arr['chords'] = [{'name': (s.get('_rest') or {}).get('chords_name') or 'Standard', 'chords': s['chords'],
+                              **({'capo': s['capo']} if s.get('capo') else {})}]
         s['arrangements'] = [x for x in s.get('arrangements', []) if x['name'].casefold() != a.name.casefold()] + [arr]
         print(f'✓ {s["title"]}: {info}')
         done += 1
     target = a.ziel or a.datei
-    target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    out = stored(data) if structured else data
+    target.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{done} Fassungen „{a.name}“ → {target}')
 
 
