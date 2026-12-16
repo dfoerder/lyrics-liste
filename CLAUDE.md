@@ -321,8 +321,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
 - **Versionen/Arrangements/Akkorde in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`;
-  Leisten `ChoiceBar` „Version“, „Arrangement“ und (bei sichtbaren Akkorden) „Akkorde“ – je nur bei mehr als einer
-  Möglichkeit. Auswahl nach Namen `{v, a, c}` in `localStorage` `lyrics-auswahl` (`loadSelection`/`saveSelection`; der
+  Aufklappmenüs `ChoiceSelect` „Version“ und „Arrangement“ (Entscheid 16.12.2026, native `<select>` in `.choice-row`)
+  und Leiste `ChoiceBar` „Akkorde“ (bei sichtbaren Akkorden) – je nur bei mehr als einer Möglichkeit. Auswahl nach Namen `{v, a, c}` in `localStorage` `lyrics-auswahl` (`loadSelection`/`saveSelection`; der
   alte Schlüssel `lyrics-fassung` wird als Arrangement gelesen); `song = flatSong(baseSong, sel)` ist das Angezeigte,
   Bearbeiten und Weitergeben nutzen `baseSong`. `selectionMediaKey`: `id` (erste Version, erstes Arrangement),
   `id#Arrangement` (erste Version, wie früher die Fassung), sonst `id#Version#Arrangement` – trennt Notenstimmen-Auswahl

@@ -303,6 +303,11 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-chip{padding:.4rem .65rem;border-radius:999px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-size:.85rem;font-weight:600}
 .vp-chip.small{padding:.25rem .7rem;font-size:.8rem}
 .vp-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.choice-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:.6rem}
+.choice-select{display:flex;align-items:center;gap:.4rem;min-width:0}
+.choice-select select{font:inherit;font-size:.9rem;color:var(--text);background-color:var(--bg-card);border:1px solid var(--border2);border-radius:.5rem;padding:.3rem 1.8rem .3rem .6rem;max-width:12rem;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - .9rem) 55%,calc(100% - .6rem) 55%;background-size:.3rem .3rem;background-repeat:no-repeat}
 .score-voices{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
 .score-voices .vp-label{min-width:0}
 .vp-mix{margin-top:.2rem}
@@ -366,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-16';
+const APP_VERSION = '2026-12-16-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3386,6 +3391,18 @@ function ScoreVoiceBar({names, hidden, onChange}){
 }
 
 // Leiste zum Wählen (Version, Arrangement, Akkorde); nur bei mehr als einer Möglichkeit
+// Aufklappmenü für Version und Arrangement (Entscheid 16.12.2026), nur bei mehr als einer Möglichkeit
+function ChoiceSelect({label, names, active, onChoose}){
+  if(names.length<2) return null;
+  return (
+    <label className="choice-select">
+      <span className="vp-label">{label}</span>
+      <select value={active || names[0]} onChange={e=>onChoose(e.target.value)}>
+        {names.map(n=><option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>
+  );
+}
 function ChoiceBar({label, names, active, onChoose}){
   if(names.length<2) return null;
   return (
@@ -3544,8 +3561,10 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
         </div>}
         {(isFavorite || song.edited) && <div className="song-status no-print">
           {[isFavorite && '★ Favorit', song.edited && 'auf diesem Gerät bearbeitet'].filter(Boolean).join(' · ')}</div>}
-        <ChoiceBar label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
-        <ChoiceBar label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
+        {(versions.length>1 || arrList.length>1) && <div className="choice-row no-print">
+          <ChoiceSelect label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
+          <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
+        </div>}
         {chordsVisible && <ChoiceBar label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
           {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
