@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-16-3';
+const APP_VERSION = '2026-12-16-4';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3352,9 +3352,7 @@ function ActionMenu({items}){
 // Tonart-Leiste: Zieltonart wählen; Noten, Übungsstimmen und Akkorde folgen gemeinsam
 function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLifted}){
   const shown = target===null ? refKey : {pc: target, minor: refKey.minor};
-  const differ = keys.chords && (keys.notes || keys.voices) && keys.chords.pc !== (keys.notes || keys.voices).pc;
-  const chip = (label, key)=> key && target!==key.pc &&
-    <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(key.pc)}>{label} ({keyLabel(key)})</button>;
+  // Entscheid 16.12.2026: nur „Original“, keine Angaben/Knöpfe „wie Akkorde“/„wie Noten“ mehr
   return (
     <div className="chord-bar no-print">
       <span>Tonart</span>
@@ -3363,10 +3361,8 @@ function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLift
       <button className="size-btn" title="Einen Halbton höher" onClick={()=>onStep(1)}>+</button>
       {capo ? <span>· Kapo {capo}</span> : null}
       {target===null
-        ? <span>· Original{differ ? ` (Noten ${keyLabel(keys.notes || keys.voices)}, Akkorde ${keyLabel(keys.chords)})` : ''}</span>
+        ? <span>· Original</span>
         : <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(null)}>Original</button>}
-      {differ && chip('wie Akkorde', keys.chords)}
-      {differ && chip('wie Noten', keys.notes || keys.voices)}
       {imageShown && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Das Notenbild bleibt in der Originaltonart.</span>}
       {bassLifted && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Bass stellenweise eine Oktave höher, damit er nicht unter F2 fällt.</span>}
     </div>

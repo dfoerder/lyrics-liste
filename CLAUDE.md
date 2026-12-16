@@ -358,8 +358,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Akkorde über der Silbe, Wörter brechen nie mittendrin. `transposeChord` kennt deutsche und
   englische Namen und wählt ♭/♯ nach der Ziel-Tonart.
 - `KeyBar` — gemeinsame Tonart-Leiste (sichtbar, sobald Akkorde, Übungsstimmen oder gezeichnete
-  Noten offen sind): −/+ Halbton, „Original“, „wie Akkorde“/„wie Noten“, wenn sich deren Tonarten
-  unterscheiden. Eine Zieltonart je Lied; jede Quelle rechnet ihre Verschiebung aus der eigenen
+  Noten offen sind): −/+ Halbton, „Original“ (Entscheid 16.12.2026: keine Angaben/Knöpfe „wie Akkorde“/„wie Noten“
+  mehr). Eine Zieltonart je Lied; jede Quelle rechnet ihre Verschiebung aus der eigenen
   Tonart (`shiftTo`, −6…+5): Noten aus `<fifths>` (`xmlKey`, `transposeXml` setzt Vorzeichen und
   Schreibweise neu), Stimmen aus dem MIDI-Tonart-Ereignis (`voicesKey`, `VoicePlayer transpose`),
   Akkorde aus dem ersten Akkord (`chordsKey`). Das gescannte Notenbild bleibt im Original.
