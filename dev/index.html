@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-16-2';
+const APP_VERSION = '2026-12-16-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3390,7 +3390,6 @@ function ScoreVoiceBar({names, hidden, onChange}){
   );
 }
 
-// Leiste zum Wählen (Version, Arrangement, Akkorde); nur bei mehr als einer Möglichkeit
 // Aufklappmenü für Version und Arrangement (Entscheid 16.12.2026), nur bei mehr als einer Möglichkeit
 function ChoiceSelect({label, names, active, onChoose}){
   if(names.length<2) return null;
@@ -3401,18 +3400,6 @@ function ChoiceSelect({label, names, active, onChoose}){
         {names.map(n=><option key={n} value={n}>{n}</option>)}
       </select>
     </label>
-  );
-}
-function ChoiceBar({label, names, active, onChoose}){
-  if(names.length<2) return null;
-  return (
-    <div className="score-voices arrangement-bar no-print" role="group" aria-label={label}>
-      <span className="vp-label">{label}</span>
-      <div className="vp-chips">
-        {names.map(n=><button key={n} className={'vp-chip small'+(n===active?' on':'')} aria-pressed={n===active}
-          onClick={()=>onChoose(n)}>{n}</button>)}
-      </div>
-    </div>
   );
 }
 const LS_AUSWAHL = 'lyrics-auswahl';   // gewählte Version/Arrangement/Akkorde je Lied: {id: {v, a, c}}
@@ -3561,11 +3548,11 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
         </div>}
         {(isFavorite || song.edited) && <div className="song-status no-print">
           {[isFavorite && '★ Favorit', song.edited && 'auf diesem Gerät bearbeitet'].filter(Boolean).join(' · ')}</div>}
-        {(versions.length>1 || arrList.length>1) && <div className="choice-row no-print">
+        {(versions.length>1 || arrList.length>1 || (chordsVisible && chordList.length>1)) && <div className="choice-row no-print">
           <ChoiceSelect label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
           <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
+          {chordsVisible && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         </div>}
-        {chordsVisible && <ChoiceBar label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
           {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
           {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
