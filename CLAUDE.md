@@ -48,7 +48,7 @@ Kategorie umbenennen/löschen) → Tag öffnet eine Ansicht wie eine Liste (`act
 `tagView`, nur lesen) mit ⋯ „Als Liste speichern“ (eigene Liste gleichen Namens mit den Liedern,
 alphabetisch; gibt es die Liste schon, werden fehlende Lieder angefügt), Tag umbenennen/löschen.
 Im Lied ⋯ → „🏷 Tags“ (`TagChooser`: Kategorie wählen oder anlegen, Tags ankreuzen oder anlegen);
-Tags stehen in der Statuszeile. Taggen ändert weder `edited` noch `updated`. Tags reisen mit der
+Tags stehen im Menü ⋯ unter „🏷 Tags“ (kleine Zeile darunter, `sub`). Taggen ändert weder `edited` noch `updated`. Tags reisen mit der
 Lieder-Datei (`shareSongs` gibt nur die benutzten Tags samt Kategorien mit); beim Import werden
 Tags je Lied vereinigt (auch wenn die Gerätefassung bleibt), Definitionen nach id ergänzt,
 vorhandene (evtl. umbenannte) bleiben. Tag-Funktionen bauen auf `collRef.current` auf.
@@ -316,7 +316,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Einträge wird kein Menü gezeigt. Liedansicht: Favoriten, Zu Liste hinzufügen, Noten ein-/ausblenden,
   Stimmen üben
   (blendet `VoicePlayer` ein, nur bei `voices`), Bearbeiten, Weitergeben. Darunter nur noch
-  „▶ Song spielen“, eine Statuszeile (★ Favorit · In: … · bearbeitet) und die Noten-Knöpfe
+  „▶ Song spielen“, eine Statuszeile (★ Favorit · bearbeitet; Entscheid 16.12.2026: Listen und Tags nicht mehr oben, sondern im
+  Menü als kleine Zeile unter „📋 Listen“ bzw. „🏷 Tags“ – `ActionMenu`-Eintrag mit `sub`) und die Noten-Knöpfe
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
 - **Versionen/Arrangements/Akkorde in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`;
