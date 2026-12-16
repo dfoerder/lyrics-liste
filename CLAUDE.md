@@ -316,7 +316,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Einträge wird kein Menü gezeigt. Liedansicht: Favoriten, Zu Liste hinzufügen, Noten ein-/ausblenden,
   Stimmen üben
   (blendet `VoicePlayer` ein, nur bei `voices`), Bearbeiten, Weitergeben. Darunter nur noch
-  „▶ Song spielen“, eine Statuszeile (nur „auf diesem Gerät bearbeitet“; Entscheid 16.12.2026: Favorit, Listen und Tags nicht mehr oben – Favorit steht im Menü als „★ Aus Favoriten entfernen“ –, sondern im
+  „▶ Song spielen“, keine Statuszeile mehr (Entscheid 16.12.2026: Favorit, Listen, Tags und „bearbeitet“ nicht mehr oben – Favorit steht im Menü als „★ Aus Favoriten entfernen“, „auf diesem Gerät bearbeitet“ klein unter „✎ Bearbeiten“,, sondern im
   Menü als kleine Zeile unter „📋 Listen“ bzw. „🏷 Tags“ – `ActionMenu`-Eintrag mit `sub`) und die Noten-Knöpfe
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
