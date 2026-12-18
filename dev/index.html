@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-18-5';
+const APP_VERSION = '2026-12-18-6';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1210,25 +1210,27 @@ function songbookHtml(name, items){
     return '<div class="l ch">' + chordWords(l).map(w=>w===' ' ? ' '
       : '<span class="w">' + w.map(p=>`<span class="s"><b>${p.chord ? esc(p.chord) : '&nbsp;'}</b>${esc(p.text || '') || '&nbsp;'}</span>`).join('') + '</span>').join('') + '</div>';
   };
-  const toc = items.map((it,i)=>`<li><a href="#l${i+1}">${esc(it.title)}</a></li>`).join('');
-  const body = items.map((it,i)=>`<section id="l${i+1}"><h2>${i+1}. ${esc(it.title)}</h2>`
+  // Jedes Lied als aufklappbarer Abschnitt (<details>): Sprungmarken gehen in der WhatsApp-Vorschau nicht
+  const body = items.map((it,i)=>`<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
     + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '') + it.text.split('\n').map(line).join('')
-    + '<a class="top" href="#top">↑ Inhalt</a></section>').join('');
+    + '</div></details>').join('');
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><style>
 :root{color-scheme:light dark;--fg:#111;--bg:#fff;--muted:#666;--chord:#b5532a;--lab:#2a6a7a;--line:#ddd}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--bg:#161a1c;--muted:#9aa;--chord:#f0a070;--lab:#7cc4d4;--line:#333}}
 body{margin:0;padding:1rem 1.1rem 3rem;font:19px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg)}
-h1{font-size:1.6rem;margin:.2rem 0 1rem}h2{font-size:1.3rem;margin:0 0 .2rem}
-ol{padding-left:1.6rem}ol li{margin:.35rem 0}a{color:inherit}
-section{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.6rem}
+h1{font-size:1.6rem;margin:.2rem 0 .3rem}.hint{color:var(--muted);font-size:.85rem;margin-bottom:1rem}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:.75rem 0;font-weight:600;display:flex;gap:.6rem;align-items:baseline}
+summary::-webkit-details-marker{display:none}summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(90deg)}.n{color:var(--muted);font-weight:400;min-width:1.4rem}
+.song{padding:0 0 1.2rem}
 .sub{color:var(--muted);font-size:.85rem;margin-bottom:.8rem}.gap{height:.8rem}
 .lab{color:var(--lab);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
 .l.ch{line-height:1.25;margin:.15rem 0}.w{display:inline-block;white-space:pre}.s{display:inline-block;vertical-align:bottom}
 .s b{display:block;color:var(--chord);font-size:.8rem;padding-right:.35em}
-.top{display:inline-block;margin-top:1rem;color:var(--muted);font-size:.85rem;text-decoration:none}
-@media print{section{break-before:page;border:0}.top{display:none}}
-</style></head><body><h1 id="top">${esc(name)}</h1><ol>${toc}</ol>${body}</body></html>`;
+@media print{details{break-before:page;border:0}}
+</style></head><body><h1>${esc(name)}</h1><div class="hint">Lied antippen zum Öffnen, nochmals antippen zum Schliessen.</div>${body}</body></html>`;
 }
 function SongbookDialog({book, onClose}){
   const [retry,setRetry] = useState(false);
