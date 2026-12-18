@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-16-7';
+const APP_VERSION = '2026-12-18';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3087,20 +3087,6 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     : d.versions.some(v=>dupNames(v.arrangements)) ? 'Zwei Arrangements einer Version haben den gleichen Namen.'
     : d.versions.some(v=>v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
   const [pasteMsg,setPasteMsg] = useState('');
-  const [pasteReplace,setPasteReplace] = useState(null);   // Text, der den vorhandenen ersetzen soll
-  async function pasteClipboard(){
-    setPasteMsg('');
-    let text = '';
-    try{ text = await navigator.clipboard.readText(); }
-    catch(e){ setPasteMsg('Kein Zugriff auf die Zwischenablage. Bitte lange ins Textfeld drücken und „Einsetzen“ wählen.'); return; }
-    text = (text || '').trim();
-    if(!text){ setPasteMsg('Die Zwischenablage ist leer.'); return; }
-    if(/^https:\/\/\S+$/.test(text)){
-      updV(v=>({...v, link: text})); setPasteMsg('Link eingefügt.'); return;
-    }
-    if(V.lyrics.trim()){ setPasteReplace(text); return; }
-    setLyrics(cleanLyrics(text));
-  }
   // Kopieren / Einsetzen im Liedtext ohne das Menü des iPhones (Auswahl oder ganzer Text; Einsetzen an der Cursorstelle)
   const lyricsRef = useRef(null);
   async function copyLyrics(){
@@ -3237,18 +3223,12 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
           </div>
           <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
             <div className="lyrics-clip">
-              <button className="btn btn-secondary" onClick={pasteClipboard}>📋 Aus Zwischenablage einfügen</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={insertClipboard}>Einsetzen</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={()=>markLyrics('line')}>Zeile markieren</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={()=>markLyrics('stanza')}>Strophe markieren</button>
             </div>
             {pasteMsg && <div className="hint">{pasteMsg}</div>}
-            {pasteReplace!==null && <Confirm title="Liedtext ersetzen?"
-              message="Im Feld steht schon ein Text. Soll er durch den Text aus der Zwischenablage ersetzt werden?"
-              confirmLabel="Ersetzen" danger
-              onConfirm={()=>{ setLyrics(cleanLyrics(pasteReplace)); setPasteReplace(null); }}
-              onCancel={()=>setPasteReplace(null)} />}
             <textarea ref={lyricsRef} value={V.lyrics} onChange={e=>setLyrics(e.target.value)}
               onSelect={rememberSel} onKeyUp={rememberSel} onClick={rememberSel} onBlur={rememberSel} />
             {keptChords < chordCount(chordText) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chordText)-keptChords} von {chordCount(chordText)} fallen beim Speichern weg.</div>}</div>

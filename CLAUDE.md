@@ -273,9 +273,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   JPEG mit abgeschnittenem Rand, `pdfToScores`/`trimCanvas`; oder PNG/JPEG unverändert),
   Noten als MusicXML hochladen (`fileToMusicXml`: .musicxml, .xml oder .mxl, Letzteres entpackt
   `mxlToXml` ohne Bibliothek; das Dateifeld hat bewusst kein `accept`, weil iOS die Endung sonst
-  sperren kann), Knopf „📋 Aus Zwischenablage einfügen“ über dem Liedtext (`pasteClipboard`: liest
-  `navigator.clipboard.readText`, formatiert mit `cleanLyrics`, fragt vor dem Ersetzen; ein reiner
-  https-Link geht ins Feld Link), daneben „Kopieren“ (`copyLyrics`: Markierung oder ganzer Text) und „Einsetzen“
+  sperren kann), über dem Liedtext (Entscheid 18.12.2026: kein eigener Import-Knopf mehr, normales Kopieren/Einsetzen genügt) die Knöpfe „Kopieren“ (`copyLyrics`: Markierung oder ganzer Text) und „Einsetzen“
   (`insertClipboard`: an der Cursorstelle) – weil das iPhone-Menü beim langen Drücken im Feld fehlte – sowie „Zeile markieren“ und
   „Strophe markieren“ (`markLyrics` mit `lineRange`/`stanzaRange`; Cursor bzw. Auswahl, letzte Stelle in `lastSelRef`).
   Entscheid 14.12.2026: Markieren per Knopf statt Doppeltippen – im Textfeld steuert iOS Tipps selbst (verschluckt oder
