@@ -20,7 +20,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
 - **Gäste-Link** (Entscheid 18.12.2026): Startseite ⋯ → „🔗 Gäste-Link schicken“ → Liste wählen →
   `buildGuestLink` packt die Lieder (nur Text und Akkorde, `guestSong` lässt Noten/Stimmen/MusicXML weg,
   Daten wie die Datei über `shareData`) mit `CompressionStream('deflate-raw')` + base64url in den Teil nach
-  `#lieder=` der App-Adresse; `GuestLinkDialog` teilt den Text mit Link (Teilen-Fenster) oder kopiert ihn.
+  `#lieder=<Länge>-…-E` der App-Adresse (Zeichen A–Z a–z 0–9 - . – kein `_`, das WhatsApp als Kursiv-Zeichen schluckt; an der Länge erkennt `readGuestLink` einen gekürzten Link); `GuestLinkDialog` teilt den Text mit Link (Teilen-Fenster) oder kopiert ihn.
   Der Teil nach `#` geht nie an einen Server. Beim Öffnen liest `App` ihn (`readGuestLink`), entfernt ihn
   sofort aus der Adresse und zeigt `ImportDialog` wie bei einer Datei. Grenze `GUEST_MAX` 60000 Zeichen
   (WhatsApp-Nachricht), darüber Hinweis „kleinere Liste wählen“.
