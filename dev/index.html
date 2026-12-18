@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-18-4';
+const APP_VERSION = '2026-12-18-5';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1193,21 +1193,56 @@ async function songbookPdf({name, songs, withChords, ordered}){
     text: withChords && f.chords ? f.chords : f.lyrics, shift: 0}));
   const pages = sheetPages(items, name);
   const pdf = await scoresToPdf(pages.map(cv=>cv.toDataURL('image/jpeg', 0.8)));
-  const file = new File([pdf], `liederheft-${slugify(name) || 'lieder'}.pdf`, {type: 'application/pdf'});
-  return {name, count: items.length, file, anyChords: songs.some(s=>flatSong(s).chords)};
+  const base = `liederheft-${slugify(name) || 'lieder'}`;
+  const files = [new File([pdf], base + '.pdf', {type: 'application/pdf'}),
+    new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})];
+  return {name, count: items.length, files, size: files.reduce((a,f)=>a + f.size, 0)};
+}
+// Dasselbe Liederheft als HTML-Seite zum Lesen auf dem Handy: ohne JavaScript (läuft auch in der Vorschau von
+// WhatsApp), Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS über der Silbe, hell/dunkel nach dem Handy.
+function songbookHtml(name, items){
+  const esc = t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const line = l=>{
+    if(!l.trim()) return '<div class="gap"></div>';
+    const plain = stripChords(l);
+    if(SECTION_LABEL.test(plain.trim())) return `<div class="lab">${esc(plain.trim().replace(/:$/,''))}</div>`;
+    if(!/\[/.test(l)) return `<div class="l">${esc(plain)}</div>`;
+    return '<div class="l ch">' + chordWords(l).map(w=>w===' ' ? ' '
+      : '<span class="w">' + w.map(p=>`<span class="s"><b>${p.chord ? esc(p.chord) : '&nbsp;'}</b>${esc(p.text || '') || '&nbsp;'}</span>`).join('') + '</span>').join('') + '</div>';
+  };
+  const toc = items.map((it,i)=>`<li><a href="#l${i+1}">${esc(it.title)}</a></li>`).join('');
+  const body = items.map((it,i)=>`<section id="l${i+1}"><h2>${i+1}. ${esc(it.title)}</h2>`
+    + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '') + it.text.split('\n').map(line).join('')
+    + '<a class="top" href="#top">↑ Inhalt</a></section>').join('');
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(name)}</title><style>
+:root{color-scheme:light dark;--fg:#111;--bg:#fff;--muted:#666;--chord:#b5532a;--lab:#2a6a7a;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--fg:#eee;--bg:#161a1c;--muted:#9aa;--chord:#f0a070;--lab:#7cc4d4;--line:#333}}
+body{margin:0;padding:1rem 1.1rem 3rem;font:19px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg)}
+h1{font-size:1.6rem;margin:.2rem 0 1rem}h2{font-size:1.3rem;margin:0 0 .2rem}
+ol{padding-left:1.6rem}ol li{margin:.35rem 0}a{color:inherit}
+section{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:1.6rem}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:.8rem}.gap{height:.8rem}
+.lab{color:var(--lab);font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.l.ch{line-height:1.25;margin:.15rem 0}.w{display:inline-block;white-space:pre}.s{display:inline-block;vertical-align:bottom}
+.s b{display:block;color:var(--chord);font-size:.8rem;padding-right:.35em}
+.top{display:inline-block;margin-top:1rem;color:var(--muted);font-size:.85rem;text-decoration:none}
+@media print{section{break-before:page;border:0}.top{display:none}}
+</style></head><body><h1 id="top">${esc(name)}</h1><ol>${toc}</ol>${body}</body></html>`;
 }
 function SongbookDialog({book, onClose}){
   const [retry,setRetry] = useState(false);
   async function shareIt(){
-    const r = await shareFiles([book.file], `Liederheft: ${book.name}`);
+    const r = await shareFiles(book.files, `Liederheft: ${book.name}`);
     if(r && r.retry) setRetry(true); else onClose();
   }
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
         <h3>Liederheft ist bereit</h3>
-        <p>„{book.name}“ als PDF ({lieder(book.count)}, {Math.max(0.1, Math.round(book.file.size/1e5)/10).toLocaleString('de-CH')} MB).
-          Im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.</p>
+        <p>„{book.name}“ ({lieder(book.count)}, {Math.max(0.1, Math.round(book.size/1e5)/10).toLocaleString('de-CH')} MB) als zwei Dateien:
+          PDF zum Ausdrucken und HTML zum Lesen auf dem Handy. Im Teilen-Fenster WhatsApp und die Gäste wählen.
+          Schick es nur an Leute, mit denen ihr singt.</p>
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onClose}>Schließen</button>
           <button className="btn btn-primary" onClick={shareIt}>Teilen</button>
@@ -1315,7 +1350,7 @@ function ShareChooser({collection, myLists, favorites, mode, onShare, onClose}){
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
-        <h3>{book ? 'Liederheft (PDF)' : 'Lieder weitergeben'}</h3>
+        <h3>{book ? 'Liederheft' : 'Lieder weitergeben'}</h3>
         <p>{book ? 'Welche Lieder sollen ins Liederheft? Am besten eine Liste für den Abend. Gäste brauchen dafür keine App.'
           : 'Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.'}</p>
         {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
@@ -1692,7 +1727,7 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
           {label: '+ Neues Lied', onClick: onNewSong},
           {label: '📥 Lieder importieren', onClick: openFile},
           songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
-          songCount>0 && {label: '📖 Liederheft für Gäste (PDF)', onClick: ()=>setShowShare('book')},
+          songCount>0 && {label: '📖 Liederheft für Gäste', onClick: ()=>setShowShare('book')},
           songCount>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
           trashCount>0 && {label: `♻ Gelöschte wiederherstellen (${trashCount})`, onClick: ()=>setShowRestore(true)},
           trashCount>0 && {label: `✕ Gelöschte endgültig entfernen (${trashCount})`, onClick: ()=>setShowPurge(true)},

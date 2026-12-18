@@ -17,10 +17,12 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
 - **Weitergeben** aus der App ist erlaubt, aber nur als Datei über das Teilen-Fenster an
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
   kein Server, keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
-- **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste (PDF)“ →
+- **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ →
   `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
   eine neue Seite (erste Version, auf Wunsch erste Akkorde; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge,
-  sonst alphabetisch), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`) → `SongbookDialog` → Teilen-Fenster.
+  sonst alphabetisch), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
+  `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS,
+  hell/dunkel) → `SongbookDialog` teilt beide Dateien zusammen.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
 - Ein **Import führt zusammen**: neue Lieder kommen dazu, gleiche ids werden durch die
