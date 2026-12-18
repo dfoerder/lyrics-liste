@@ -17,13 +17,12 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
 - **Weitergeben** aus der App ist erlaubt, aber nur als Datei über das Teilen-Fenster an
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
   kein Server, keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
-- **Gäste-Link** (Entscheid 18.12.2026): Startseite ⋯ → „🔗 Gäste-Link schicken“ → Liste wählen →
-  `buildGuestLink` packt die Lieder (nur Text und Akkorde, `guestSong` lässt Noten/Stimmen/MusicXML weg,
-  Daten wie die Datei über `shareData`) mit `CompressionStream('deflate-raw')` + base64url in den Teil nach
-  `#lieder=<Länge>-…-E` der App-Adresse (Zeichen A–Z a–z 0–9 - . – kein `_`, das WhatsApp als Kursiv-Zeichen schluckt; an der Länge erkennt `readGuestLink` einen gekürzten Link); `GuestLinkDialog` teilt den Text mit Link (Teilen-Fenster) oder kopiert ihn.
-  Der Teil nach `#` geht nie an einen Server. Beim Öffnen liest `App` ihn (`readGuestLink`), entfernt ihn
-  sofort aus der Adresse und zeigt `ImportDialog` wie bei einer Datei. Grenze `GUEST_MAX` 60000 Zeichen
-  (WhatsApp-Nachricht), darüber Hinweis „kleinere Liste wählen“.
+- **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste (PDF)“ →
+  `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
+  eine neue Seite (erste Version, auf Wunsch erste Akkorde; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge,
+  sonst alphabetisch), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`) → `SongbookDialog` → Teilen-Fenster.
+  Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
+  WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
 - Ein **Import führt zusammen**: neue Lieder kommen dazu, gleiche ids werden durch die
   Fassung aus der Datei ersetzt, alles andere bleibt. Jede Textfassung hat einen Zeitstempel
   `updated` (UTC `JJJJ-MM-TTThh:mm:ssZ`, unter dem Text als „Textstand …“). Ist die Fassung

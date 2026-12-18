@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-18-3';
+const APP_VERSION = '2026-12-18-4';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1108,8 +1108,42 @@ async function musicXmlToPdf(xml, title){
 // Akkordblatt als PDF (A4 hoch), wie die Akkord-Ansicht: Akkorde in der gewählten Tonart über der
 // Silbe, Wörter brechen nie mittendrin. Gezeichnet auf Canvas (1190 px = 595 pt Breite), Seiten → scoresToPdf.
 function chordSheetToPdf({title, sub, text, shift, german, flat}){
-  const W = 1190, H = 1684, M = 100, maxW = W - 2*M;
-  const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  return scoresToPdf(sheetPages([{title, sub, text, shift, german, flat}]).map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+}
+// Liedblätter als Canvas-Seiten (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
+// beginnt auf einer neuen Seite; text = Liedtext, mit ChordPro-Akkorden („Her[E]bei“) über der Silbe.
+// toc = Titel eines Inhaltsverzeichnisses auf der ersten Seite (Liederheft).
+const SHEET = {W: 1190, H: 1684, M: 100, FONT: '-apple-system, "Helvetica Neue", Arial, sans-serif'};
+function sheetPages(items, toc){
+  const {W, H, M, FONT} = SHEET;
+  const pages = [];
+  let c = null, y = 0;
+  const newPage = ()=>{
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
+    pages.push(cv); y = M;
+  };
+  if(toc){
+    newPage();
+    c.fillStyle = '#111'; c.font = `bold 48px ${FONT}`; c.fillText(toc, M, y + 44); y += 90;
+    items.forEach((it, i)=>{
+      if(y + 46 > H - M){ newPage(); }
+      c.font = `30px ${FONT}`; c.fillStyle = '#666'; c.fillText(String(i+1), M, y + 32);
+      c.fillStyle = '#111'; c.fillText(it.title, M + 70, y + 32); y += 46;
+    });
+  }
+  items.forEach((it, i)=>{
+    newPage();
+    const title = toc ? `${i+1}. ${it.title}` : it.title;
+    c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
+    if(it.sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(it.sub, M, y + 24); y += 40; }
+    y += 24;
+    sheetRows(it).forEach(r=>{ if(y + r.h > H - M) newPage(); r.draw(c, y); y += r.h; });
+  });
+  return pages;
+}
+function sheetRows({text, shift, german, flat}){
+  const {W, M, FONT} = SHEET, maxW = W - 2*M;
   const TEXT = `30px ${FONT}`, CHORD = `bold 26px ${FONT}`, LABEL = `bold 22px ${FONT}`;
   const ctx = document.createElement('canvas').getContext('2d');
   const width = (str, font)=>{ ctx.font = font; return ctx.measureText(str).width; };
@@ -1146,22 +1180,41 @@ function chordSheetToPdf({title, sub, text, shift, german, flat}){
     });
     if(cur.length || !rows.length) flush();
   });
-  // Auf Seiten verteilen
-  const pages = [];
-  let c = null, y = 0;
-  const newPage = first=>{
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
-    pages.push(cv); y = M;
-    if(first){
-      c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
-      if(sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(sub, M, y + 24); y += 40; }
-      y += 24;
-    }
-  };
-  newPage(true);
-  rows.forEach(r=>{ if(y + r.h > H - M) newPage(false); r.draw(c, y); y += r.h; });
-  return scoresToPdf(pages.map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+  return rows;
+}
+// Liederheft für Gäste (Entscheid 18.12.2026): eine Liste als ein PDF mit Inhaltsverzeichnis, je Lied Text
+// (erste Version) und auf Wunsch die ersten Akkorde. Geht über das Teilen-Fenster in WhatsApp; jedes Handy
+// zeigt es ohne App an.
+async function songbookPdf({name, songs, withChords, ordered}){
+  const flat = songs.map(s=>flatSong(s));
+  const items = (ordered ? flat : sortSongs(flat)).map(f=>({
+    title: f.title,
+    sub: [f.performer || f.writers, f.year].filter(Boolean).join(' · ') + (withChords && f.chords && f.capo ? ` · Kapo ${f.capo}` : ''),
+    text: withChords && f.chords ? f.chords : f.lyrics, shift: 0}));
+  const pages = sheetPages(items, name);
+  const pdf = await scoresToPdf(pages.map(cv=>cv.toDataURL('image/jpeg', 0.8)));
+  const file = new File([pdf], `liederheft-${slugify(name) || 'lieder'}.pdf`, {type: 'application/pdf'});
+  return {name, count: items.length, file, anyChords: songs.some(s=>flatSong(s).chords)};
+}
+function SongbookDialog({book, onClose}){
+  const [retry,setRetry] = useState(false);
+  async function shareIt(){
+    const r = await shareFiles([book.file], `Liederheft: ${book.name}`);
+    if(r && r.retry) setRetry(true); else onClose();
+  }
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Liederheft ist bereit</h3>
+        <p>„{book.name}“ als PDF ({lieder(book.count)}, {Math.max(0.1, Math.round(book.file.size/1e5)/10).toLocaleString('de-CH')} MB).
+          Im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.</p>
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onClose}>Schließen</button>
+          <button className="btn btn-primary" onClick={shareIt}>Teilen</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // Lied als Dateien wie im Ordner privat/data auf dem Mac: name.txt (Kopf „Titel, Person, Jahr“,
@@ -1245,104 +1298,31 @@ async function shareSongs({name, songs, lists, collection}){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 
-// ---------- Gäste-Link (Entscheid 18.12.2026): Lieder (nur Text und Akkorde, ohne Noten und Stimmen)
-// gepackt im Teil nach „#lieder=“. Diesen Teil schickt der Browser nie an einen Server – die Texte gehen
-// nur über den Link im WhatsApp-Chat von Gerät zu Gerät. Beim Öffnen fragt die App wie bei einer Datei.
-const GUEST_PREFIX = '#lieder=';
-const GUEST_MAX = 60000;   // WhatsApp-Nachrichten fassen höchstens 65536 Zeichen
-function guestSong(song){
-  const versions = (song.versions || []).map(({arrangements, ...v})=>{
-    const arrs = (arrangements || []).filter(a=>a.chords && a.chords.length).map(a=>({name: a.name, chords: a.chords}));
-    return arrs.length ? {...v, arrangements: arrs} : v;
-  });
-  return {...song, versions};
-}
-function bytesToB64url(bytes){
-  let bin = '';
-  for(let i=0; i<bytes.length; i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
-  // Kein „_“ (WhatsApp macht daraus Kursivschrift) – Zeichen: A–Z a–z 0–9 - .
-  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'.').replace(/=+$/,'');
-}
-function b64urlToBytes(s){
-  const bin = atob(s.replace(/-/g,'+').replace(/[._]/g,'/') + '==='.slice((s.length+3)%4));
-  const out = new Uint8Array(bin.length);
-  for(let i=0; i<bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-async function streamBytes(bytes, stream){
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
-}
-async function buildGuestLink({name, songs, lists, collection}){
-  if(typeof CompressionStream==='undefined') throw new Error('Dieses Gerät kann keinen Gäste-Link erstellen (iOS zu alt).');
-  const data = shareData({songs: songs.map(guestSong), lists, collection});
-  const packed = await streamBytes(new TextEncoder().encode(JSON.stringify(data)), new CompressionStream('deflate-raw'));
-  // Länge vorne und „-E“ am Ende: so merkt die App, ob der Link unterwegs gekürzt wurde
-  const b64 = bytesToB64url(packed);
-  const url = location.origin + location.pathname + GUEST_PREFIX + b64.length + '-' + b64 + '-E';
-  const text = `Lieder zum Mitsingen: ${name} (${lieder(data.songs.length)}). Link antippen, dann „Importieren“:\n${url}`;
-  return {name, count: data.songs.length, url, text, tooLong: text.length > GUEST_MAX, chars: url.length};
-}
-async function readGuestLink(hash){
-  if(typeof DecompressionStream==='undefined') throw new Error('Dieses Gerät kann den Gäste-Link nicht öffnen (iOS zu alt). Bitte die Lieder als Datei schicken lassen.');
-  let raw = hash.slice(GUEST_PREFIX.length);
-  try{ raw = decodeURIComponent(raw); }catch(e){}
-  const m = /^(\d+)-([A-Za-z0-9\-._]*)/.exec(raw);
-  if(!m) throw new Error('Der Link ist beschädigt. Bitte den ganzen Link noch einmal schicken lassen.');
-  const want = +m[1], got = m[2].length;
-  if(got < want) throw new Error(`Der Link ist unterwegs gekürzt worden (${got} von ${want} Zeichen angekommen). Bitte eine kleinere Liste schicken lassen.`);
-  let text;
-  try{ text = new TextDecoder().decode(await streamBytes(b64urlToBytes(m[2].slice(0, want)), new DecompressionStream('deflate-raw'))); }
-  catch(e){ throw new Error('Der Link konnte nicht gelesen werden (' + (e.message || e.name || e) + ').'); }
-  return parseCollection(text);
-}
-function GuestLinkDialog({link, onClose}){
-  const [copied,setCopied] = useState(false);
-  const canShare = !!navigator.share;
-  async function shareIt(){
-    try{ await navigator.share({text: link.text}); onClose(); }
-    catch(e){ if(e.name!=='AbortError') copy(); }
-  }
-  async function copy(){
-    try{ await navigator.clipboard.writeText(link.text); setCopied(true); }catch(e){}
-  }
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog" onClick={e=>e.stopPropagation()}>
-        <h3>Gäste-Link</h3>
-        {link.tooLong ? <p>„{link.name}“ ist zu gross für einen Link ({lieder(link.count)}). Bitte eine kleinere Liste wählen oder die Lieder als Datei weitergeben.</p>
-          : <p>„{link.name}“ ({lieder(link.count)}, Text und Akkorde, ohne Noten und Übungsstimmen). Schick den Link nur an deine Gäste, z.B. in WhatsApp. Wer ihn antippt, kann die Lieder in die App übernehmen.</p>}
-        {!link.tooLong && <p className="artist">Link: {link.chars.toLocaleString('de-CH')} Zeichen</p>}
-        {copied && <p><strong>Kopiert.</strong> Jetzt in WhatsApp einsetzen.</p>}
-        <div className="dialog-actions">
-          <button className="btn btn-secondary" onClick={onClose}>{link.tooLong ? 'OK' : 'Schließen'}</button>
-          {!link.tooLong && <button className="btn btn-secondary" onClick={copy}>Kopieren</button>}
-          {!link.tooLong && canShare && <button className="btn btn-primary" onClick={shareIt}>Teilen</button>}
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function ShareChooser({collection, myLists, favorites, guest, onShare, onClose}){
+function ShareChooser({collection, myLists, favorites, mode, onShare, onClose}){
+  const book = mode==='book';
+  const [withChords,setWithChords] = useState(false);
   const songs = collection.songs;
   const options = [
     {label: 'Alle Lieder', songs: Object.values(songs), lists: collection.lists},
-    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: []},
-    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l]})),
+    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: [], ordered: true},
+    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l], ordered: !!l.edited})),
     ...myLists.map(l=>{
       const present = l.songIds.filter(id=>songs[id]);
-      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}]};
+      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}], ordered: true};
     })
   ].filter(o=>o.songs.length);
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
-        <h3>{guest ? 'Gäste-Link' : 'Lieder weitergeben'}</h3>
-        <p>{guest ? 'Welche Lieder sollen deine Gäste bekommen? Am besten eine Liste für den Abend.'
+        <h3>{book ? 'Liederheft (PDF)' : 'Lieder weitergeben'}</h3>
+        <p>{book ? 'Welche Lieder sollen ins Liederheft? Am besten eine Liste für den Abend. Gäste brauchen dafür keine App.'
           : 'Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.'}</p>
+        {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
+          <input type="checkbox" checked={withChords} onChange={e=>setWithChords(e.target.checked)} /> Mit Gitarrenakkorden (wo vorhanden)</label>}
         <div className="picker-list">
           {options.map((o,i)=>(
-            <div className="picker-item" key={i} onClick={()=>onShare({name: o.label.replace('★ ',''), songs: o.songs, lists: o.lists})}>
+            <div className="picker-item" key={i} onClick={()=>onShare({name: o.label.replace('★ ',''), songs: o.songs, lists: o.lists, ordered: o.ordered, withChords})}>
               {o.label}<div className="artist">{lieder(o.songs.length)}</div>
             </div>
           ))}
@@ -1712,7 +1692,7 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
           {label: '+ Neues Lied', onClick: onNewSong},
           {label: '📥 Lieder importieren', onClick: openFile},
           songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
-          songCount>0 && {label: '🔗 Gäste-Link schicken', onClick: ()=>setShowShare('guest')},
+          songCount>0 && {label: '📖 Liederheft für Gäste (PDF)', onClick: ()=>setShowShare('book')},
           songCount>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
           trashCount>0 && {label: `♻ Gelöschte wiederherstellen (${trashCount})`, onClick: ()=>setShowRestore(true)},
           trashCount>0 && {label: `✕ Gelöschte endgültig entfernen (${trashCount})`, onClick: ()=>setShowPurge(true)},
@@ -1787,8 +1767,8 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
         confirmLabel="Endgültig entfernen" danger
         onConfirm={()=>{ setShowPurge(false); onPurge(); }}
         onCancel={()=>setShowPurge(false)} />}
-      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites} guest={showShare==='guest'}
-        onShare={sel=>{ const guest = showShare==='guest'; setShowShare(false); onShare(sel, guest); }}
+      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites} mode={showShare}
+        onShare={sel=>{ const mode = showShare; setShowShare(false); onShare(sel, mode); }}
         onClose={()=>setShowShare(false)} />}
       {showNewCat && <PromptDialog title="Neue Tag-Kategorie" label="Name der Kategorie" placeholder="z.B. Thema, Anlass, Kirchenjahr"
         confirmLabel="Anlegen"
@@ -3873,7 +3853,7 @@ function App(){
     return ()=>{ mq.removeEventListener ? mq.removeEventListener('change', update) : mq.removeListener(update); };
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
-  const [guestLink,setGuestLink] = useState(null);
+  const [songbook,setSongbook] = useState(null);
   const [importError,setImportError] = useState('');
   const [saveError,setSaveError] = useState('');
 
@@ -3881,12 +3861,6 @@ function App(){
     loadCollection().then(c=>{
       setCollection(migrateCollection(c) || null);
       if(c) requestPersistentStorage();
-      // Gäste-Link: Lieder aus dem Teil nach „#lieder=“ wie eine Datei importieren
-      const hash = location.hash;
-      if(hash.startsWith(GUEST_PREFIX)){
-        history.replaceState(null, '', location.pathname + location.search);
-        readGuestLink(hash).then(setPendingImport, e=>setImportError(e.message || 'Der Link konnte nicht gelesen werden.'));
-      }
     });
   },[]);
   useEffect(()=>{ localStorage.setItem(LS_MY_LISTS, JSON.stringify(myLists)); },[myLists]);
@@ -4064,10 +4038,10 @@ function App(){
     setActiveSongId(null);
     setPhase(activeListId ? 'list' : 'home');
   }
-  async function share(sel, guest){
+  async function share(sel, mode){
     const full = sel.songs.map(s=>collection.songs[s.id]).filter(Boolean);
     try{
-      if(guest) setGuestLink(await buildGuestLink({...sel, songs: full, collection}));
+      if(mode==='book') setSongbook(await songbookPdf({...sel, songs: full}));
       else await shareSongs({...sel, songs: full, collection});
     }
     catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
@@ -4188,7 +4162,7 @@ function App(){
       {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
         onImport={confirmImport}
         onCancel={()=>setPendingImport(null)} />}
-      {guestLink && <GuestLinkDialog link={guestLink} onClose={()=>setGuestLink(null)} />}
+      {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
       {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
         confirmLabel="OK"
         onConfirm={()=>setSaveError('')}
