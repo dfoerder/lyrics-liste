@@ -18,9 +18,12 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
   kein Server, keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
 - **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ →
-  `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
-  eine neue Seite (erste Version, auf Wunsch erste Akkorde; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge,
-  sonst alphabetisch), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
+  `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
+  eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
+  Akkorde transponiert; Noten: MusicXML über `musicXmlPages` in der gewählten Tonart ohne ausgeblendete Stimmen, nur wenn kein
+  MusicXML da ist das Notenbild `scores` im Original – Entscheid 19.12.2026; Notenseiten folgen dem Liedtext, in der HTML als
+  `<img>`; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
+  „wird erstellt …“), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
   hell/dunkel) → `SongbookDialog` teilt beide Dateien zusammen.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
