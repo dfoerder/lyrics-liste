@@ -371,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-19-2';
+const APP_VERSION = '2026-12-19-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1078,15 +1078,14 @@ async function musicXmlPages(xml, title){
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const root = doc.documentElement;
   [...root.children].filter(e=>['work', 'movement-number', 'movement-title'].includes(e.tagName)).forEach(e=>e.remove());
-  const mt = doc.createElement('movement-title'); mt.textContent = title;
-  root.insertBefore(mt, root.firstElementChild);
+  if(title){ const mt = doc.createElement('movement-title'); mt.textContent = title; root.insertBefore(mt, root.firstElementChild); }
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-10000px;top:0;width:820px;background:#fff;color:#000';
   document.body.appendChild(host);
   try{
     const osmd = new lib.OpenSheetMusicDisplay(host, {
       backend: 'svg', autoResize: false, pageFormat: 'A4_P', pageBackgroundColor: '#FFFFFF',
-      drawTitle: true, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false,
+      drawTitle: !!title, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false,
       drawPartNames: false, drawMeasureNumbers: false
     });
     await osmd.load(new XMLSerializer().serializeToString(doc));
@@ -1142,8 +1141,14 @@ function sheetPages(items, toc){
     c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
     if(it.sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(it.sub, M, y + 24); y += 40; }
     y += 24;
+    // Noten zuerst (zugeschnittene Seiten, auf Satzbreite), danach der Text
+    (it.noteCanvases || []).forEach(nc=>{
+      let w = W - 2*M, h = nc.height * w / nc.width;
+      if(h > H - 2*M){ h = H - 2*M; w = nc.width * h / nc.height; }
+      if(y + h > H - M) newPage();
+      c.drawImage(nc, M, y, w, h); y += h + 30;
+    });
     sheetRows(it).forEach(r=>{ if(y + r.h > H - M) newPage(); r.draw(c, y); y += r.h; });
-    (it.notes || []).forEach(src=>pages.push(src));   // Notenseiten (Bilder) gleich nach dem Lied
   });
   return pages;
 }
@@ -1212,18 +1217,32 @@ async function songbookPdf({name, songs, withChords, withNotes, ordered}){
         let xml = f.musicxml;
         try{ xml = hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }catch(e){}
         const label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
-        try{ item.notes = await musicXmlPages(xml, label ? `${f.title} (${label})` : f.title); }
+        if(label) item.sub = [item.sub, 'Noten in ' + label].filter(Boolean).join(' · ');
+        try{ item.notes = await musicXmlPages(xml, ''); }
         catch(e){ if(f.scores) item.notes = f.scores; }
       }else if(f.scores && f.scores.length) item.notes = f.scores;
+      // Weissen Rand abschneiden, damit kurze Noten nicht eine ganze Seite brauchen
+      if(item.notes){
+        item.noteCanvases = [];
+        for(const src of item.notes){
+          try{
+            const img = await loadImage(src), cv = document.createElement('canvas');
+            cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+            const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0);
+            item.noteCanvases.push(trimCanvas(cv));
+          }catch(e){}
+        }
+        item.notes = item.noteCanvases.map(cv=>cv.toDataURL('image/jpeg', 0.85));
+      }
     }
     items.push(item);
   }
   const pages = sheetPages(items, name);
-  const pdf = await scoresToPdf(pages.map(p=>typeof p==='string' ? p : p.toDataURL('image/jpeg', 0.8)));
+  const pdf = await scoresToPdf(pages.map(p=>p.toDataURL('image/jpeg', 0.8)));
   const base = `liederheft-${slugify(name) || 'lieder'}`;
-  const files = [new File([pdf], base + '.pdf', {type: 'application/pdf'}),
-    new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})];
-  return {name, count: items.length, files, size: files.reduce((a,f)=>a + f.size, 0)};
+  return {name, count: items.length,
+    pdf: new File([pdf], base + '.pdf', {type: 'application/pdf'}),
+    html: new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})};
 }
 // Dasselbe Liederheft als HTML-Seite zum Lesen auf dem Handy: ohne JavaScript (läuft auch in der Vorschau von
 // WhatsApp), Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS über der Silbe, hell/dunkel nach dem Handy.
@@ -1242,9 +1261,9 @@ function songbookHtml(name, items){
   const body = items.map((it,i)=>{
     tr = c=>transposeChord(c, it.shift, it.german, it.flat);
     return `<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
-      + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '') + it.text.split('\n').map(line).join('')
+      + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '')
       + (it.notes || []).map(src=>`<img class="nt" src="${src}" alt="Noten">`).join('')
-      + '</div></details>';
+      + it.text.split('\n').map(line).join('') + '</div></details>';
   }).join('');
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><style>
@@ -1262,7 +1281,7 @@ details[open] summary::after{transform:rotate(90deg)}.n{color:var(--muted);font-
 .l.ch{line-height:1.25;margin:.15rem 0}.w{display:inline-block;white-space:pre}.s{display:inline-block;vertical-align:bottom}
 .s b{display:block;color:var(--chord);font-size:.8em;padding-right:.35em}
 .fs{position:absolute;opacity:0;pointer-events:none}
-.nt{display:block;width:100%;height:auto;background:#fff;margin-top:1em;border-radius:4px}
+.nt{display:block;width:100%;height:auto;background:#fff;margin:0 0 1em;border-radius:4px}
 .bar{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;gap:.4rem;align-items:center;padding:.5rem 0;font-size:16px;color:var(--muted)}
 .bar label{border:1px solid var(--line);border-radius:8px;padding:.25rem .7rem;cursor:pointer;color:var(--fg);font-weight:600}
 main{font-size:19px}#fs1:checked~main{font-size:16px}#fs3:checked~main{font-size:23px}#fs4:checked~main{font-size:28px}#fs5:checked~main{font-size:34px}
@@ -1274,8 +1293,9 @@ main{font-size:19px}#fs1:checked~main{font-size:16px}#fs3:checked~main{font-size
 }
 function SongbookDialog({book, onClose}){
   const [retry,setRetry] = useState(false);
-  async function shareIt(){
-    const r = await shareFiles(book.files, `Liederheft: ${book.name}`);
+  const mb = f=>Math.max(0.1, Math.round(f.size/1e5)/10).toLocaleString('de-CH') + ' MB';
+  async function shareIt(file){
+    const r = await shareFiles([file], `Liederheft: ${book.name}`);
     if(r && r.retry) setRetry(true); else onClose();
   }
   return (
@@ -1284,12 +1304,16 @@ function SongbookDialog({book, onClose}){
         {book.busy ? <React.Fragment><h3>Liederheft wird erstellt …</h3>
           <p>„{book.name}“ – mit Noten kann das einige Sekunden dauern.</p></React.Fragment> : <React.Fragment>
         <h3>Liederheft ist bereit</h3>
-        <p>„{book.name}“ ({lieder(book.count)}, {Math.max(0.1, Math.round(book.size/1e5)/10).toLocaleString('de-CH')} MB) als zwei Dateien:
-          PDF zum Ausdrucken und HTML zum Lesen auf dem Handy. Im Teilen-Fenster WhatsApp und die Gäste wählen.
-          Schick es nur an Leute, mit denen ihr singt.</p>
-        <div className="dialog-actions">
+        <p>„{book.name}“ ({lieder(book.count)}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster
+          WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.</p>
+        <div className="picker-list">
+          <div className="picker-item" onClick={()=>shareIt(book.html)}>📱 Zum Lesen auf dem Handy (HTML)
+            <div className="artist">öffnet sich direkt in WhatsApp, Schrift verstellbar · {mb(book.html)}</div></div>
+          <div className="picker-item" onClick={()=>shareIt(book.pdf)}>🖨 Zum Ausdrucken (PDF)
+            <div className="artist">A4-Seiten · {mb(book.pdf)}</div></div>
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
           <button className="btn btn-secondary" onClick={onClose}>Schließen</button>
-          <button className="btn btn-primary" onClick={shareIt}>Teilen</button>
         </div></React.Fragment>}
       </div>
     </div>

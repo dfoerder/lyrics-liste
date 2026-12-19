@@ -21,11 +21,12 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
   eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
   Akkorde transponiert; Noten: MusicXML über `musicXmlPages` in der gewählten Tonart ohne ausgeblendete Stimmen, nur wenn kein
-  MusicXML da ist das Notenbild `scores` im Original – Entscheid 19.12.2026; Notenseiten folgen dem Liedtext, in der HTML als
-  `<img>`; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
+  MusicXML da ist das Notenbild `scores` im Original – Entscheid 19.12.2026; Noten stehen vor dem Liedtext (zugeschnitten mit
+  `trimCanvas`, ohne OSMD-Titel, Tonart in der Unterzeile „Noten in D-Dur“), in der HTML als `<img>`; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
   „wird erstellt …“), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
-  hell/dunkel) → `SongbookDialog` teilt beide Dateien zusammen.
+  hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“ oder „Zum Ausdrucken (PDF)“, es wird nur die
+  gewählte Datei geteilt.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
 - Ein **Import führt zusammen**: neue Lieder kommen dazu, gleiche ids werden durch die
