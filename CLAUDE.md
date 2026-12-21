@@ -241,6 +241,10 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   keine Bibliothek, keine Klangdateien). Mixer: jede Stimme einzeln an/aus und mit eigener Lautstärke
   (`mixOf`, `mixGain`), auch während der Wiedergabe; „Alle an, gleich laut“ setzt zurück.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
+  **Anordnung** (Entscheid 21.12.2026): oben die Einstellungen (Mixer, Tempo, Wiederholen, Klang, Reine Stimmung), dann
+  Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`) – direkt über Noten bzw.
+  Text. Ist dieser Knopf beim Abspielen nicht im Bild (`IntersectionObserver`, `topVisible`), schwebt unten in der Mitte
+  „■ Stopp · Takt x / y“ (`vp-float`).
   Knopf „🎵 Anfangstöne abnehmen“ (nur wenn gestoppt; ab einem Takt > 1 „Töne ab Takt N abnehmen“,
   `startPitches`): erster Ton jeder eingeschalteten Stimme ab `pos`, mit Tonart und Bass-Lage wie beim
   Üben, einzeln von der tiefsten aufwärts, dann alle zusammen (`playPitches`); `stopPitches` beim Start.
