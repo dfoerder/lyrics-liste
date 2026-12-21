@@ -330,6 +330,14 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Menü als kleine Zeile unter „📋 Listen“ bzw. „🏷 Tags“ – `ActionMenu`-Eintrag mit `sub`) und die Noten-Knöpfe
   (`note-tools`): ♪ blendet ausgeblendete Noten ein, ♫ öffnet „Stimmen üben“; über sichtbaren
   Noten oben rechts ✕ zum Ausblenden
+- **Liedansicht nach Kontext** (Entscheid 21.12.2026): Ebene 1 immer – Liedtext, Schrift, „▶ Song spielen“, Zeile
+  `note-tools` mit den Ansichts-Knöpfen ♪ Noten, 🎸 Akkorde, ♫ Stimmen üben (je mit `on`, gezeigt, wenn *irgendein*
+  Arrangement der gewählten Version das hat, `versionHas`) und rechts daneben „Version“. Fehlt dem aktuellen Arrangement
+  die Ansicht, wechselt der Knopf zum ersten passenden (`modeScores`/`modeChords`/`modePractice`, `ensureArrangement`).
+  Ebene 2 nur bei offener Ansicht: „Arrangement“ (`showArrangement`), „Akkorde“ (nur bei sichtbaren Akkorden), `KeyBar`
+  nur bei sichtbaren Akkorden, gezeichneten Noten oder Stimmen üben (`showKeyBar`; nicht mehr bloss, weil eine Tonart
+  gewählt ist – die gewählte Tonart bleibt gespeichert). Ebene 3: `ScoreVoiceBar` nur bei gezeichneten Noten, im Player
+  „Nur Stimmen aus den Noten“ nur, wenn die gezeichneten Noten sichtbar sind (`notesDrawn`).
 - **Versionen/Arrangements/Akkorde in der Liedansicht:** `SongView` bekommt das gespeicherte Lied als `baseSong`;
   Aufklappmenüs `ChoiceSelect` „Version“, „Arrangement“ und (bei sichtbaren Akkorden) „Akkorde“ (Entscheid 16.12.2026,
   native `<select>` in `.choice-row`) – je nur bei mehr als einer Möglichkeit. Auswahl nach Namen `{v, a, c}` in `localStorage` `lyrics-auswahl` (`loadSelection`/`saveSelection`; der

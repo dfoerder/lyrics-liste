@@ -270,7 +270,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 .scores{margin-bottom:1rem;position:relative}
 .scores-close{position:absolute;top:.4rem;right:.4rem;width:2rem;height:2rem;border-radius:50%;background:rgba(255,255,255,.92);color:#20313a;border:1px solid #cdd5d8;font-size:.95rem;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}
-.note-tools{display:flex;gap:.5rem;margin:0 0 .8rem}
+.note-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .8rem}
+.note-tools .choice-select{margin-left:auto}
+.note-tools .choice-select .vp-label{min-width:0}
 .note-tools button{font-size:1.25rem;width:2.6rem;height:2.6rem;border-radius:.6rem;border:1px solid var(--border2);background:var(--bg-card);color:var(--accent-dark)}
 .note-tools button.on{background:var(--accent-bg);border-color:var(--accent)}
 .file-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.88rem;color:var(--text2)}
@@ -371,7 +373,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-19-3';
+const APP_VERSION = '2026-12-21';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3626,16 +3628,52 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
   }
   const hasVoices = !!(song.voices && song.voices.length);
   const hasMxl = !!song.musicxml;
-  const refKey = (chordsVisible && keys.chords) || keys.notes || keys.voices || keys.chords;
+  const [useImage,setUseImage] = useState(false);
+  const [mxlError,setMxlError] = useState('');
+  // Was gerade zu sehen ist – Entscheid 21.12.2026: Bedienelemente nur, wenn sie zum Sichtbaren passen
+  // (nur Text: keine Tonart, kein Arrangement; Tonart nur bei Akkorden, gezeichneten Noten oder Stimmen üben)
+  const hasScores = !!(song.scores && song.scores.length) || hasMxl;
+  const notesDrawn = hasMxl && scoresVisible && !useImage && !mxlError;
+  const chordsShown = hasChords && chordsVisible;
+  const practiceShown = practice && hasVoices;
+  // Was die gewählte Version in irgendeinem Arrangement hat (Knöpfe ♪ 🎸 ♫ springen sonst zum passenden Arrangement)
+  const arrHas = {
+    scores: a=>!!((a.scores && a.scores.length) || a.musicxml),
+    chords: a=>!!(a.chords && a.chords.some(c=>c.chords)),
+    voices: a=>!!(a.voices && a.voices.length)
+  };
+  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.some(arrHas.chords), voices: arrList.some(arrHas.voices)};
+  function ensureArrangement(kind, current){
+    if(current) return;
+    const a = arrList.find(arrHas[kind]);
+    if(a) choose('a', a.name);
+  }
+  function modeScores(){
+    if(scoresVisible && hasScores){ toggleScores(); return; }
+    ensureArrangement('scores', hasScores);
+    if(!scoresVisible) toggleScores();
+  }
+  function modeChords(){
+    if(chordsShown){ toggleChords(); return; }
+    ensureArrangement('chords', hasChords);
+    if(!chordsVisible) toggleChords();
+  }
+  function modePractice(){
+    if(practiceShown){ setPractice(false); return; }
+    ensureArrangement('voices', hasVoices);
+    setPractice(true);
+  }
+  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && versionHas.chords)
+    || (practice && versionHas.voices));
+  const showKeyBar = chordsShown || notesDrawn || practiceShown;
+  const refKey = (chordsShown && keys.chords) || (notesDrawn && keys.notes) || (practiceShown && (keys.voices || keys.notes))
+    || keys.notes || keys.voices || keys.chords;
   const shiftNotes = shiftTo(keys.notes, target), shiftVoices = shiftTo(keys.voices || keys.notes, target);
   const shiftChords = shiftTo(keys.chords, target);
   const chordFlat = target!==null && keys.chords ? flatKey(target, keys.chords.minor) : false;
   function stepKey(d){ saveTarget((((target===null ? refKey.pc : target) + d) % 12 + 12) % 12); }
-  const [useImage,setUseImage] = useState(false);
-  const [mxlError,setMxlError] = useState('');
   const bassLifted = useMemo(()=>!!((hasMxl && scoresVisible && !useImage && xmlBassLift(song.musicxml, shiftNotes))
     || (practice && hasVoices && voicesBassLift(song.voices, shiftVoices))), [song, shiftNotes, shiftVoices, scoresVisible, useImage, practice]);
-  const hasScores = !!(song.scores && song.scores.length) || hasMxl;
   const inLists = myLists.filter(l=>l.songIds.includes(song.id)).map(l=>l.name);
   const tagNames = songTagNames(collection, song);
   // Tonart der gezeichneten Noten (wie in der KeyBar) für „Als Dateien sichern“
@@ -3675,9 +3713,9 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
             {label: inLists.length ? '📋 Listen' : '+ Zu Liste hinzufügen', sub: inLists.length ? 'In: ' + inLists.join(', ') : '',
               onClick: ()=>setShowChooser(true)},
             {label: '🏷 Tags', sub: tagNames.join(', '), onClick: ()=>setShowTags(true)},
-            hasScores && {label: scoresVisible ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: toggleScores},
-            hasChords && {label: chordsVisible ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: toggleChords},
-            hasVoices && {label: practice ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: ()=>setPractice(!practice)},
+            versionHas.scores && {label: scoresVisible && hasScores ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: modeScores},
+            versionHas.chords && {label: chordsShown ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: modeChords},
+            versionHas.voices && {label: practiceShown ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: modePractice},
             {label: '✎ Bearbeiten', sub: song.edited ? 'auf diesem Gerät bearbeitet' : '', onClick: ()=>setEditing(true)},
             {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [baseSong], lists: []})},
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
@@ -3692,21 +3730,23 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
         {song.link && <div className="song-lists no-print">
           <a className="btn btn-secondary" href={song.link} target="_blank" rel="noopener noreferrer">&#9654; Song spielen</a>
         </div>}
-        {(versions.length>1 || arrList.length>1 || (chordsVisible && chordList.length>1)) && <div className="choice-row no-print">
+        {/* Ebene 1: Version (ändert den Text) und die Ansichten ♪ Noten, 🎸 Akkorde, ♫ Stimmen üben */}
+        {(versions.length>1 || versionHas.scores || versionHas.chords || versionHas.voices) && <div className="note-tools no-print">
+          {versionHas.scores && <button className={scoresVisible && hasScores ? 'on' : ''} title="Noten" aria-label="Noten" aria-pressed={scoresVisible && hasScores} onClick={modeScores}>♪</button>}
+          {versionHas.chords && <button className={chordsShown ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" aria-pressed={chordsShown} onClick={modeChords}>🎸</button>}
+          {versionHas.voices && <button className={practiceShown ? 'on' : ''} title="Stimmen üben" aria-label="Stimmen üben" aria-pressed={practiceShown} onClick={modePractice}>♫</button>}
           <ChoiceSelect label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
-          <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
-          {chordsVisible && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         </div>}
-        {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
-          {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
-          {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
-          {hasVoices && <button className={practice ? 'on' : ''} title="Stimmen üben" aria-label="Stimmen üben" onClick={()=>setPractice(!practice)}>♫</button>}
+        {/* Ebene 2: nur, wenn Noten, Akkorde oder Stimmen offen sind */}
+        {(showArrangement || (chordsShown && chordList.length>1)) && <div className="choice-row no-print">
+          {showArrangement && <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />}
+          {chordsShown && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         </div>}
-        {refKey && ((hasChords && chordsVisible) || (practice && hasVoices) || (hasMxl && scoresVisible && !useImage) || target!==null) &&
-          <KeyBar target={target} refKey={refKey} keys={keys} capo={hasChords && chordsVisible ? song.capo : 0}
+        {showKeyBar && refKey &&
+          <KeyBar target={target} refKey={refKey} keys={keys} capo={chordsShown ? song.capo : 0}
             onStep={stepKey} onSet={saveTarget} bassLifted={bassLifted}
-            imageShown={target!==null && scoresVisible && (!hasMxl || useImage) && song.scores && song.scores.length>0} />}
-        {practice && hasVoices && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={hasMxl ? scoreHidden : []} />}
+            imageShown={target!==null && scoresVisible && (!hasMxl || useImage || !!mxlError) && song.scores && song.scores.length>0} />}
+        {practiceShown && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={notesDrawn ? scoreHidden : []} />}
         {scoresVisible && hasMxl && !useImage && !mxlError && scoreVoices.length>1 &&
           <ScoreVoiceBar names={scoreVoices} hidden={scoreHidden} onChange={saveScoreHidden} />}
         {scoresVisible && hasScores && <div className="scores-wrap" style={{position:'relative'}}>
