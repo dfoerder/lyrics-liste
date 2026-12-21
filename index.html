@@ -186,6 +186,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .menu{position:absolute;right:0;top:calc(100% + .3rem);z-index:21;background:var(--bg-card);border:1px solid var(--border2);border-radius:.6rem;box-shadow:0 8px 30px rgba(0,0,0,.18);min-width:14rem;padding:.3rem 0}
 .menu button{display:block;width:100%;text-align:left;padding:.65rem 1rem;font-size:.95rem;color:var(--text)}
 .menu button:hover{background:var(--accent-bg)}
+.menu-sub{display:block;font-size:.78rem;color:var(--muted);margin-top:.1rem;white-space:normal}
 .song-status{font-size:.8rem;color:var(--muted);margin:-.3rem 0 1rem}
 /* Bug-Melder */
 .bug-fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid var(--border2);background:var(--bg-card);opacity:.85;font-size:20px;z-index:150;box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -302,6 +303,11 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-chip{padding:.4rem .65rem;border-radius:999px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-size:.85rem;font-weight:600}
 .vp-chip.small{padding:.25rem .7rem;font-size:.8rem}
 .vp-chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.choice-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:.6rem}
+.choice-select{display:flex;align-items:center;gap:.4rem;min-width:0}
+.choice-select select{font:inherit;font-size:.9rem;color:var(--text);background-color:var(--bg-card);border:1px solid var(--border2);border-radius:.5rem;padding:.3rem 1.8rem .3rem .6rem;max-width:12rem;-webkit-appearance:none;appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - .9rem) 55%,calc(100% - .6rem) 55%;background-size:.3rem .3rem;background-repeat:no-repeat}
 .score-voices{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
 .score-voices .vp-label{min-width:0}
 .vp-mix{margin-top:.2rem}
@@ -365,7 +371,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-15-2';
+const APP_VERSION = '2026-12-19-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1064,19 +1070,22 @@ function loadImage(src){
   return new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = ()=>rej(new Error('Notenseite konnte nicht gezeichnet werden.')); i.src = src; });
 }
 async function musicXmlToPdf(xml, title){
+  return scoresToPdf(await musicXmlPages(xml, title));
+}
+// Gezeichnete Partitur als Seitenbilder (JPEG, 1190 px breit = A4)
+async function musicXmlPages(xml, title){
   const lib = await loadOsmd();
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const root = doc.documentElement;
   [...root.children].filter(e=>['work', 'movement-number', 'movement-title'].includes(e.tagName)).forEach(e=>e.remove());
-  const mt = doc.createElement('movement-title'); mt.textContent = title;
-  root.insertBefore(mt, root.firstElementChild);
+  if(title){ const mt = doc.createElement('movement-title'); mt.textContent = title; root.insertBefore(mt, root.firstElementChild); }
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;left:-10000px;top:0;width:820px;background:#fff;color:#000';
   document.body.appendChild(host);
   try{
     const osmd = new lib.OpenSheetMusicDisplay(host, {
       backend: 'svg', autoResize: false, pageFormat: 'A4_P', pageBackgroundColor: '#FFFFFF',
-      drawTitle: true, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false,
+      drawTitle: !!title, drawSubtitle: false, drawComposer: false, drawLyricist: false, drawCredits: false,
       drawPartNames: false, drawMeasureNumbers: false
     });
     await osmd.load(new XMLSerializer().serializeToString(doc));
@@ -1095,15 +1104,56 @@ async function musicXmlToPdf(xml, title){
       pages.push(c.toDataURL('image/jpeg', 0.92));
     }
     if(!pages.length) throw new Error('Die Noten ergaben keine Seite.');
-    return await scoresToPdf(pages);
+    return pages;
   }finally{ host.remove(); }
 }
 
 // Akkordblatt als PDF (A4 hoch), wie die Akkord-Ansicht: Akkorde in der gewählten Tonart über der
 // Silbe, Wörter brechen nie mittendrin. Gezeichnet auf Canvas (1190 px = 595 pt Breite), Seiten → scoresToPdf.
 function chordSheetToPdf({title, sub, text, shift, german, flat}){
-  const W = 1190, H = 1684, M = 100, maxW = W - 2*M;
-  const FONT = '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  return scoresToPdf(sheetPages([{title, sub, text, shift, german, flat}]).map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+}
+// Liedblätter als Canvas-Seiten (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
+// beginnt auf einer neuen Seite; text = Liedtext, mit ChordPro-Akkorden („Her[E]bei“) über der Silbe.
+// toc = Titel eines Inhaltsverzeichnisses auf der ersten Seite (Liederheft).
+const SHEET = {W: 1190, H: 1684, M: 100, FONT: '-apple-system, "Helvetica Neue", Arial, sans-serif'};
+function sheetPages(items, toc){
+  const {W, H, M, FONT} = SHEET;
+  const pages = [];
+  let c = null, y = 0;
+  const newPage = ()=>{
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
+    pages.push(cv); y = M;
+  };
+  if(toc){
+    newPage();
+    c.fillStyle = '#111'; c.font = `bold 48px ${FONT}`; c.fillText(toc, M, y + 44); y += 90;
+    items.forEach((it, i)=>{
+      if(y + 46 > H - M){ newPage(); }
+      c.font = `30px ${FONT}`; c.fillStyle = '#666'; c.fillText(String(i+1), M, y + 32);
+      c.fillStyle = '#111'; c.fillText(it.title, M + 70, y + 32); y += 46;
+    });
+  }
+  items.forEach((it, i)=>{
+    newPage();
+    const title = toc ? `${i+1}. ${it.title}` : it.title;
+    c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
+    if(it.sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(it.sub, M, y + 24); y += 40; }
+    y += 24;
+    // Noten zuerst (zugeschnittene Seiten, auf Satzbreite), danach der Text
+    (it.noteCanvases || []).forEach(nc=>{
+      let w = W - 2*M, h = nc.height * w / nc.width;
+      if(h > H - 2*M){ h = H - 2*M; w = nc.width * h / nc.height; }
+      if(y + h > H - M) newPage();
+      c.drawImage(nc, M, y, w, h); y += h + 30;
+    });
+    sheetRows(it).forEach(r=>{ if(y + r.h > H - M) newPage(); r.draw(c, y); y += r.h; });
+  });
+  return pages;
+}
+function sheetRows({text, shift, german, flat}){
+  const {W, M, FONT} = SHEET, maxW = W - 2*M;
   const TEXT = `30px ${FONT}`, CHORD = `bold 26px ${FONT}`, LABEL = `bold 22px ${FONT}`;
   const ctx = document.createElement('canvas').getContext('2d');
   const width = (str, font)=>{ ctx.font = font; return ctx.measureText(str).width; };
@@ -1140,22 +1190,134 @@ function chordSheetToPdf({title, sub, text, shift, german, flat}){
     });
     if(cur.length || !rows.length) flush();
   });
-  // Auf Seiten verteilen
-  const pages = [];
-  let c = null, y = 0;
-  const newPage = first=>{
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
-    pages.push(cv); y = M;
-    if(first){
-      c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
-      if(sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(sub, M, y + 24); y += 40; }
-      y += 24;
+  return rows;
+}
+// Liederheft für Gäste (Entscheid 18.12.2026): eine Liste als ein PDF mit Inhaltsverzeichnis, je Lied Text
+// (erste Version) und auf Wunsch die ersten Akkorde. Geht über das Teilen-Fenster in WhatsApp; jedes Handy
+// zeigt es ohne App an.
+async function songbookPdf({name, songs, withChords, withNotes, ordered}){
+  // Je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde und Tonart (wie in der Liedansicht)
+  const keyMap = loadJSON(LS_KEY, {}) || {}, hiddenMap = loadJSON(LS_SCORE_HIDDEN, {}) || {};
+  const flat = songs.map(s=>({base: s, f: flatSong(s, loadSelection(s.id))}));
+  const list = ordered ? flat : sortSongs(flat.map(x=>x.f)).map(f=>flat.find(x=>x.f===f));
+  const items = [];
+  for(const {base, f} of list){
+    const target = Number.isInteger(keyMap[f.id]) ? keyMap[f.id] : null;
+    const chords = withChords && f.chords;
+    const german = chords ? chordsAreGerman(f.chords) : false;
+    const cKey = chords ? chordsKey(f.chords, german) : null;
+    const item = {title: f.title,
+      sub: [f.performer || f.writers, f.year].filter(Boolean).join(' · ') + (chords && f.capo ? ` · Kapo ${f.capo}` : ''),
+      text: chords ? f.chords : f.lyrics, shift: chords ? shiftTo(cKey, target) : 0, german,
+      flat: chords && target!==null && cKey ? flatKey(target, cKey.minor) : false};
+    if(withNotes){
+      // Gezeichnete Noten in der gewählten Tonart (ohne ausgeblendete Stimmen); sonst das Notenbild im Original
+      if(f.musicxml){
+        const nKey = xmlKey(f.musicxml);
+        let xml = f.musicxml;
+        try{ xml = hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }catch(e){}
+        const label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
+        if(label) item.sub = [item.sub, 'Noten in ' + label].filter(Boolean).join(' · ');
+        try{ item.notes = await musicXmlPages(xml, ''); }
+        catch(e){ if(f.scores) item.notes = f.scores; }
+      }else if(f.scores && f.scores.length) item.notes = f.scores;
+      // Weissen Rand abschneiden, damit kurze Noten nicht eine ganze Seite brauchen
+      if(item.notes){
+        item.noteCanvases = [];
+        for(const src of item.notes){
+          try{
+            const img = await loadImage(src), cv = document.createElement('canvas');
+            cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+            const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0);
+            item.noteCanvases.push(trimCanvas(cv));
+          }catch(e){}
+        }
+        item.notes = item.noteCanvases.map(cv=>cv.toDataURL('image/jpeg', 0.85));
+      }
     }
+    items.push(item);
+  }
+  const pages = sheetPages(items, name);
+  const pdf = await scoresToPdf(pages.map(p=>p.toDataURL('image/jpeg', 0.8)));
+  const base = `liederheft-${slugify(name) || 'lieder'}`;
+  return {name, count: items.length,
+    pdf: new File([pdf], base + '.pdf', {type: 'application/pdf'}),
+    html: new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})};
+}
+// Dasselbe Liederheft als HTML-Seite zum Lesen auf dem Handy: ohne JavaScript (läuft auch in der Vorschau von
+// WhatsApp), Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS über der Silbe, hell/dunkel nach dem Handy.
+function songbookHtml(name, items){
+  const esc = t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  let tr = c=>c;
+  const line = l=>{
+    if(!l.trim()) return '<div class="gap"></div>';
+    const plain = stripChords(l);
+    if(SECTION_LABEL.test(plain.trim())) return `<div class="lab">${esc(plain.trim().replace(/:$/,''))}</div>`;
+    if(!/\[/.test(l)) return `<div class="l">${esc(plain)}</div>`;
+    return '<div class="l ch">' + chordWords(l).map(w=>w===' ' ? ' '
+      : '<span class="w">' + w.map(p=>`<span class="s"><b>${p.chord ? esc(tr(p.chord)) : '&nbsp;'}</b>${esc(p.text || '') || '&nbsp;'}</span>`).join('') + '</span>').join('') + '</div>';
   };
-  newPage(true);
-  rows.forEach(r=>{ if(y + r.h > H - M) newPage(false); r.draw(c, y); y += r.h; });
-  return scoresToPdf(pages.map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+  // Jedes Lied als aufklappbarer Abschnitt (<details>): Sprungmarken gehen in der WhatsApp-Vorschau nicht
+  const body = items.map((it,i)=>{
+    tr = c=>transposeChord(c, it.shift, it.german, it.flat);
+    return `<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
+      + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '')
+      + (it.notes || []).map(src=>`<img class="nt" src="${src}" alt="Noten">`).join('')
+      + it.text.split('\n').map(line).join('') + '</div></details>';
+  }).join('');
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(name)}</title><style>
+:root{color-scheme:light dark;--fg:#111;--bg:#fff;--muted:#666;--chord:#b5532a;--lab:#2a6a7a;--line:#ddd}
+@media (prefers-color-scheme:dark){:root{--fg:#eee;--bg:#161a1c;--muted:#9aa;--chord:#f0a070;--lab:#7cc4d4;--line:#333}}
+body{margin:0;padding:1rem 1.1rem 3rem;font:19px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg)}
+h1{font-size:28px;margin:.2rem 0 .3rem}.hint{color:var(--muted);font-size:15px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:.75rem 0;font-weight:600;display:flex;gap:.6rem;align-items:baseline}
+summary::-webkit-details-marker{display:none}summary::after{content:"›";display:inline-block;margin-left:auto;color:var(--muted);transition:transform .2s}
+details[open] summary::after{transform:rotate(90deg)}.n{color:var(--muted);font-weight:400;min-width:1.4rem}
+.song{padding:0 0 1.2rem}
+.sub{color:var(--muted);font-size:.8em;margin-bottom:.8em}.gap{height:.8em}
+.lab{color:var(--lab);font-weight:700;font-size:.7em;text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.l.ch{line-height:1.25;margin:.15rem 0}.w{display:inline-block;white-space:pre}.s{display:inline-block;vertical-align:bottom}
+.s b{display:block;color:var(--chord);font-size:.8em;padding-right:.35em}
+.fs{position:absolute;opacity:0;pointer-events:none}
+.nt{display:block;width:100%;height:auto;background:#fff;margin:0 0 1em;border-radius:4px}
+.bar{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;gap:.4rem;align-items:center;padding:.5rem 0;font-size:16px;color:var(--muted)}
+.bar label{border:1px solid var(--line);border-radius:8px;padding:.25rem .7rem;cursor:pointer;color:var(--fg);font-weight:600}
+main{font-size:19px}#fs1:checked~main{font-size:16px}#fs3:checked~main{font-size:23px}#fs4:checked~main{font-size:28px}#fs5:checked~main{font-size:34px}
+#fs1:checked~main [for=fs1],#fs2:checked~main [for=fs2],#fs3:checked~main [for=fs3],#fs4:checked~main [for=fs4],#fs5:checked~main [for=fs5]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+@media print{details{break-before:page;border:0}.bar{display:none}}
+</style></head><body>${[1,2,3,4,5].map(i=>`<input type="radio" name="fs" class="fs" id="fs${i}"${i===2 ? ' checked' : ''}>`).join('')}<main>
+<h1>${esc(name)}</h1><div class="hint">Lied antippen zum Öffnen, nochmals antippen zum Schliessen.</div>
+<div class="bar">Schrift ${['A−','A','A+','A++','A+++'].map((t,i)=>`<label for="fs${i+1}">${t}</label>`).join('')}</div>${body}</main></body></html>`;
+}
+function SongbookDialog({book, onClose}){
+  const [retry,setRetry] = useState(false);
+  const mb = f=>Math.max(0.1, Math.round(f.size/1e5)/10).toLocaleString('de-CH') + ' MB';
+  async function shareIt(file){
+    const r = await shareFiles([file], `Liederheft: ${book.name}`);
+    if(r && r.retry) setRetry(true); else onClose();
+  }
+  return (
+    <div className="overlay" onClick={book.busy ? undefined : onClose}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        {book.busy ? <React.Fragment><h3>Liederheft wird erstellt …</h3>
+          <p>„{book.name}“ – mit Noten kann das einige Sekunden dauern.</p></React.Fragment> : <React.Fragment>
+        <h3>Liederheft ist bereit</h3>
+        <p>„{book.name}“ ({lieder(book.count)}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster
+          WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.</p>
+        <div className="picker-list">
+          <div className="picker-item" onClick={()=>shareIt(book.html)}>📱 Zum Lesen auf dem Handy (HTML)
+            <div className="artist">öffnet sich direkt in WhatsApp, Schrift verstellbar · {mb(book.html)}</div></div>
+          <div className="picker-item" onClick={()=>shareIt(book.pdf)}>🖨 Zum Ausdrucken (PDF)
+            <div className="artist">A4-Seiten · {mb(book.pdf)}</div></div>
+        </div>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={onClose}>Schließen</button>
+        </div></React.Fragment>}
+      </div>
+    </div>
+  );
 }
 
 // Lied als Dateien wie im Ordner privat/data auf dem Mac: name.txt (Kopf „Titel, Person, Jahr“,
@@ -1205,7 +1367,7 @@ async function shareFiles(files, title){
   return null;
 }
 
-async function shareSongs({name, songs, lists, collection}){
+function shareData({songs, lists, collection}){
   // Selbst bearbeitete Lieder ohne Zeitstempel (vor dieser Funktion bearbeitet) bekommen jetzt einen
   const clean = songs.map(({edited, ...s})=>exportSong(edited && !s.updated ? {...s, updated: nowStamp()} : s));
   const cleanLists = (lists||[]).map(({edited, own, shared, fixed, ...l})=>l);
@@ -1218,6 +1380,10 @@ async function shareSongs({name, songs, lists, collection}){
     data.tags = tags;
     data.tagCategories = collection.tagCategories.filter(c=>cats.has(c.id));
   }
+  return data;
+}
+async function shareSongs({name, songs, lists, collection}){
+  const data = shareData({songs, lists, collection}), clean = data.songs;
   const slug = slugify(name) || 'lieder';
   const file = new File([JSON.stringify(data)], `lieder-${slug}-${data.created}.json`, {type: 'application/json'});
   const text = `Lieder für die Lyrics-Liste: ${name} (${lieder(clean.length)}). `
@@ -1235,25 +1401,34 @@ async function shareSongs({name, songs, lists, collection}){
   setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 
-function ShareChooser({collection, myLists, favorites, onShare, onClose}){
+
+function ShareChooser({collection, myLists, favorites, mode, onShare, onClose}){
+  const book = mode==='book';
+  const [withChords,setWithChords] = useState(false);
+  const [withNotes,setWithNotes] = useState(false);
   const songs = collection.songs;
   const options = [
     {label: 'Alle Lieder', songs: Object.values(songs), lists: collection.lists},
-    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: []},
-    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l]})),
+    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: [], ordered: true},
+    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l], ordered: !!l.edited})),
     ...myLists.map(l=>{
       const present = l.songIds.filter(id=>songs[id]);
-      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}]};
+      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}], ordered: true};
     })
   ].filter(o=>o.songs.length);
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
-        <h3>Lieder weitergeben</h3>
-        <p>Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.</p>
+        <h3>{book ? 'Liederheft' : 'Lieder weitergeben'}</h3>
+        <p>{book ? 'Welche Lieder sollen ins Liederheft? Am besten eine Liste für den Abend. Gäste brauchen dafür keine App.'
+          : 'Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.'}</p>
+        {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
+          <input type="checkbox" checked={withChords} onChange={e=>setWithChords(e.target.checked)} /> Mit Gitarrenakkorden (wo vorhanden)</label>}
+        {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
+          <input type="checkbox" checked={withNotes} onChange={e=>setWithNotes(e.target.checked)} /> Mit Noten (wo vorhanden)</label>}
         <div className="picker-list">
           {options.map((o,i)=>(
-            <div className="picker-item" key={i} onClick={()=>onShare({name: o.label.replace('★ ',''), songs: o.songs, lists: o.lists})}>
+            <div className="picker-item" key={i} onClick={()=>onShare({name: o.label.replace('★ ',''), songs: o.songs, lists: o.lists, ordered: o.ordered, withChords, withNotes})}>
               {o.label}<div className="artist">{lieder(o.songs.length)}</div>
             </div>
           ))}
@@ -1622,7 +1797,8 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
         <ActionMenu items={[
           {label: '+ Neues Lied', onClick: onNewSong},
           {label: '📥 Lieder importieren', onClick: openFile},
-          songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare(true)},
+          songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
+          songCount>0 && {label: '📖 Liederheft für Gäste', onClick: ()=>setShowShare('book')},
           songCount>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
           trashCount>0 && {label: `♻ Gelöschte wiederherstellen (${trashCount})`, onClick: ()=>setShowRestore(true)},
           trashCount>0 && {label: `✕ Gelöschte endgültig entfernen (${trashCount})`, onClick: ()=>setShowPurge(true)},
@@ -1697,8 +1873,8 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
         confirmLabel="Endgültig entfernen" danger
         onConfirm={()=>{ setShowPurge(false); onPurge(); }}
         onCancel={()=>setShowPurge(false)} />}
-      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites}
-        onShare={sel=>{ setShowShare(false); onShare(sel); }}
+      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites} mode={showShare}
+        onShare={sel=>{ const mode = showShare; setShowShare(false); onShare(sel, mode); }}
         onClose={()=>setShowShare(false)} />}
       {showNewCat && <PromptDialog title="Neue Tag-Kategorie" label="Name der Kategorie" placeholder="z.B. Thema, Anlass, Kirchenjahr"
         confirmLabel="Anlegen"
@@ -2504,9 +2680,37 @@ function justCents(midis, m){
 }
 const LS_JUST = 'lyrics-reine-stimmung';
 
+// Klang der Übungsstimmen (Entscheid 15.12.2026): „stimme“ (Standard) ahmt eine gesungene Stimme nach –
+// drei leicht verstimmte Sägezähne (wie mehrere Sänger), Vokal „Aah“ über Formantfilter (Lage je nach Tonhöhe),
+// Vibrato setzt nach dem Einsatz ein, weicher Einsatz; „orgel“ = der frühere einfache Klang.
+const LS_KLANG = 'lyrics-klang';
+let toneStyle = (()=>{ try{ return JSON.parse(localStorage.getItem(LS_KLANG))==='orgel' ? 'orgel' : 'stimme'; }catch(e){ return 'stimme'; } })();
+const VOICE_TONE_GAIN = 3.6;   // gleicht die Lautstärke an den Orgelklang an
+function playVoiceTone(ctx, dest, f, fr, c0, t0, dur, nodes, tune){
+  const env=ctx.createGain(), mix=ctx.createGain(); mix.gain.value=VOICE_TONE_GAIN/3;
+  const oscs=[-6,0,6].map(d=>{ const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=fr(c0); o.detune.value=d; o.connect(mix); return o; });
+  const lfo=ctx.createOscillator(), vib=ctx.createGain();
+  lfo.frequency.value=5+Math.random()*0.7;
+  vib.gain.setValueAtTime(0,t0); vib.gain.setValueAtTime(0,t0+0.22); vib.gain.linearRampToValueAtTime(13,t0+0.7);
+  lfo.connect(vib); oscs.forEach(o=>vib.connect(o.detune));
+  const fmt = f<190 ? [[620,1,6],[1050,.5,7],[2300,.22,9]] : f<340 ? [[720,1,6],[1150,.5,7],[2550,.22,9]] : [[830,1,5],[1250,.45,7],[2850,.2,9]];
+  fmt.forEach(([fc,g,q])=>{ const bp=ctx.createBiquadFilter(), bg=ctx.createGain(); bp.type='bandpass'; bp.frequency.value=fc; bp.Q.value=q; bg.gain.value=g; mix.connect(bp); bp.connect(bg); bg.connect(env); });
+  const body=ctx.createBiquadFilter(), bodyG=ctx.createGain();   // Grundton, damit tiefe Stimmen nicht dünn klingen
+  body.type='lowpass'; body.frequency.value=Math.min(f*2.2, 900); bodyG.gain.value=f<190 ? 0.55 : f<300 ? 0.35 : 0.45; mix.connect(body); body.connect(bodyG); bodyG.connect(env);
+  env.connect(dest);
+  const a=Math.min(0.09, dur*0.3), r=Math.min(0.16, dur*0.35);
+  env.gain.setValueAtTime(0,t0);
+  env.gain.linearRampToValueAtTime(1,t0+a);
+  env.gain.setValueAtTime(1,Math.max(t0+a,t0+dur-r));
+  env.gain.linearRampToValueAtTime(0,t0+dur);
+  if(tune) tune.slice(1).forEach(([t,c])=>{ if(t>t0 && t<t0+dur) oscs.forEach(o=>o.frequency.setTargetAtTime(fr(c), t, 0.015)); });
+  [...oscs, lfo].forEach(o=>{ o.start(t0); o.stop(t0+dur+0.05); nodes.add(o); o.onended=()=>nodes.delete(o); });
+}
+
 function playTone(ctx, dest, midi, t0, dur, nodes, tune){
   // tune: [[Zeit, Cent], …] – Abweichung ab Tonbeginn und bei jedem neuen Zusammenklang während des Tons
   const f=midiFreq(midi), fr=c=>f*Math.pow(2,c/1200), c0=tune && tune.length ? tune[0][1] : 0;
+  if(toneStyle==='stimme') return playVoiceTone(ctx, dest, f, fr, c0, t0, dur, nodes, tune);
   const o1=ctx.createOscillator(), o2=ctx.createOscillator(), g2=ctx.createGain(), env=ctx.createGain(), lp=ctx.createBiquadFilter();
   o1.type='triangle'; o1.frequency.value=fr(c0);
   o2.type='sine'; o2.frequency.value=fr(c0)*2; g2.gain.value=0.2;
@@ -2566,6 +2770,11 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     const n=tracks[ti].notes[k], m=absMidi(ti,k), beats=new Set([n.beat]);
     tracks.forEach((t,tj)=>{ if(lv[tj] && tj!==ti) t.notes.forEach(x=>{ if(x.beat>n.beat+1e-6 && x.beat<n.beat+n.dur-1e-6) beats.add(x.beat); }); });
     return [...beats].sort((a,b)=>a-b).map(b=>[b, justCents(soundingAt(b, lv), m)]);
+  }
+  const [klang,setKlang] = useState(toneStyle);
+  function changeKlang(v){
+    toneStyle = v; setKlang(v);
+    try{ localStorage.setItem(LS_KLANG, JSON.stringify(v)); }catch(e){}
   }
   function changeJust(v){
     setJust(v);
@@ -2859,6 +3068,9 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         <span className="vp-value">{tempo}%</span>
       </div>
       <label className="vp-loop"><input type="checkbox" checked={loop} onChange={ev=>setLoop(ev.target.checked)} /> Wiederholen</label>
+      <div className="vp-loop" role="group" aria-label="Klang">Klang:{' '}
+        {[['stimme','Stimme'],['orgel','Orgel']].map(([k,l])=><button key={k} className={'vp-chip small'+(klang===k?' on':'')} aria-pressed={klang===k} onClick={()=>changeKlang(k)}>{l}</button>)}
+      </div>
       {tracks.length>1 && <label className="vp-loop"><input type="checkbox" checked={just} onChange={ev=>changeJust(ev.target.checked)} /> Reine Stimmung (Zusammenklänge rein statt wie am Klavier)</label>}
     </div>
   );
@@ -3045,20 +3257,6 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     : d.versions.some(v=>dupNames(v.arrangements)) ? 'Zwei Arrangements einer Version haben den gleichen Namen.'
     : d.versions.some(v=>v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
   const [pasteMsg,setPasteMsg] = useState('');
-  const [pasteReplace,setPasteReplace] = useState(null);   // Text, der den vorhandenen ersetzen soll
-  async function pasteClipboard(){
-    setPasteMsg('');
-    let text = '';
-    try{ text = await navigator.clipboard.readText(); }
-    catch(e){ setPasteMsg('Kein Zugriff auf die Zwischenablage. Bitte lange ins Textfeld drücken und „Einsetzen“ wählen.'); return; }
-    text = (text || '').trim();
-    if(!text){ setPasteMsg('Die Zwischenablage ist leer.'); return; }
-    if(/^https:\/\/\S+$/.test(text)){
-      updV(v=>({...v, link: text})); setPasteMsg('Link eingefügt.'); return;
-    }
-    if(V.lyrics.trim()){ setPasteReplace(text); return; }
-    setLyrics(cleanLyrics(text));
-  }
   // Kopieren / Einsetzen im Liedtext ohne das Menü des iPhones (Auswahl oder ganzer Text; Einsetzen an der Cursorstelle)
   const lyricsRef = useRef(null);
   async function copyLyrics(){
@@ -3195,18 +3393,12 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
           </div>
           <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
             <div className="lyrics-clip">
-              <button className="btn btn-secondary" onClick={pasteClipboard}>📋 Aus Zwischenablage einfügen</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={insertClipboard}>Einsetzen</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={()=>markLyrics('line')}>Zeile markieren</button>
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={()=>markLyrics('stanza')}>Strophe markieren</button>
             </div>
             {pasteMsg && <div className="hint">{pasteMsg}</div>}
-            {pasteReplace!==null && <Confirm title="Liedtext ersetzen?"
-              message="Im Feld steht schon ein Text. Soll er durch den Text aus der Zwischenablage ersetzt werden?"
-              confirmLabel="Ersetzen" danger
-              onConfirm={()=>{ setLyrics(cleanLyrics(pasteReplace)); setPasteReplace(null); }}
-              onCancel={()=>setPasteReplace(null)} />}
             <textarea ref={lyricsRef} value={V.lyrics} onChange={e=>setLyrics(e.target.value)}
               onSelect={rememberSel} onKeyUp={rememberSel} onClick={rememberSel} onBlur={rememberSel} />
             {keptChords < chordCount(chordText) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chordText)-keptChords} von {chordCount(chordText)} fallen beim Speichern weg.</div>}</div>
@@ -3298,7 +3490,8 @@ function ActionMenu({items}){
         <div className="menu-backdrop" onClick={()=>setOpen(false)} />
         <div className="menu" role="menu">
           {items.filter(Boolean).map(it=>(
-            <button key={it.label} role="menuitem" onClick={()=>{ setOpen(false); it.onClick(); }}>{it.label}</button>
+            <button key={it.label} role="menuitem" onClick={()=>{ setOpen(false); it.onClick(); }}>{it.label}
+              {it.sub && <span className="menu-sub">{it.sub}</span>}</button>
           ))}
         </div>
       </React.Fragment>}
@@ -3309,9 +3502,7 @@ function ActionMenu({items}){
 // Tonart-Leiste: Zieltonart wählen; Noten, Übungsstimmen und Akkorde folgen gemeinsam
 function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLifted}){
   const shown = target===null ? refKey : {pc: target, minor: refKey.minor};
-  const differ = keys.chords && (keys.notes || keys.voices) && keys.chords.pc !== (keys.notes || keys.voices).pc;
-  const chip = (label, key)=> key && target!==key.pc &&
-    <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(key.pc)}>{label} ({keyLabel(key)})</button>;
+  // Entscheid 16.12.2026: nur „Original“, keine Angaben/Knöpfe „wie Akkorde“/„wie Noten“ mehr
   return (
     <div className="chord-bar no-print">
       <span>Tonart</span>
@@ -3320,10 +3511,8 @@ function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLift
       <button className="size-btn" title="Einen Halbton höher" onClick={()=>onStep(1)}>+</button>
       {capo ? <span>· Kapo {capo}</span> : null}
       {target===null
-        ? <span>· Original{differ ? ` (Noten ${keyLabel(keys.notes || keys.voices)}, Akkorde ${keyLabel(keys.chords)})` : ''}</span>
+        ? <span>· Original</span>
         : <button className="btn btn-secondary" style={{padding:'.25rem .6rem',fontSize:'.8rem'}} onClick={()=>onSet(null)}>Original</button>}
-      {differ && chip('wie Akkorde', keys.chords)}
-      {differ && chip('wie Noten', keys.notes || keys.voices)}
       {imageShown && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Das Notenbild bleibt in der Originaltonart.</span>}
       {bassLifted && <span style={{width:'100%',fontSize:'.75rem',color:'var(--muted)'}}>Bass stellenweise eine Oktave höher, damit er nicht unter F2 fällt.</span>}
     </div>
@@ -3334,8 +3523,8 @@ function KeyBar({target, refKey, keys, capo, onStep, onSet, imageShown, bassLift
 function ScoreVoiceBar({names, hidden, onChange}){
   const visible = names.filter(n=>!hidden.includes(n)).length;
   return (
-    <div className="score-voices no-print" role="group" aria-label="Stimmen in den Noten">
-      <span className="vp-label">In den Noten</span>
+    <div className="score-voices no-print" role="group" aria-label="Stimmen in der Anzeige">
+      <span className="vp-label">Anzeige</span>
       <div className="vp-chips">
         {names.map(n=>{
           const on = !hidden.includes(n);
@@ -3347,17 +3536,16 @@ function ScoreVoiceBar({names, hidden, onChange}){
   );
 }
 
-// Leiste zum Wählen (Version, Arrangement, Akkorde); nur bei mehr als einer Möglichkeit
-function ChoiceBar({label, names, active, onChoose}){
+// Aufklappmenü für Version und Arrangement (Entscheid 16.12.2026), nur bei mehr als einer Möglichkeit
+function ChoiceSelect({label, names, active, onChoose}){
   if(names.length<2) return null;
   return (
-    <div className="score-voices arrangement-bar no-print" role="group" aria-label={label}>
+    <label className="choice-select">
       <span className="vp-label">{label}</span>
-      <div className="vp-chips">
-        {names.map(n=><button key={n} className={'vp-chip small'+(n===active?' on':'')} aria-pressed={n===active}
-          onClick={()=>onChoose(n)}>{n}</button>)}
-      </div>
-    </div>
+      <select value={active || names[0]} onChange={e=>onChoose(e.target.value)}>
+        {names.map(n=><option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>
   );
 }
 const LS_AUSWAHL = 'lyrics-auswahl';   // gewählte Version/Arrangement/Akkorde je Lied: {id: {v, a, c}}
@@ -3484,12 +3672,13 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
           <FontSizeButtons fontIndex={fontIndex} onChange={onFontChange} />
           <ActionMenu items={[
             {label: isFavorite ? '★ Aus Favoriten entfernen' : '☆ Zu Favoriten', onClick: onToggleFavorite},
-            {label: '+ Zu Liste hinzufügen', onClick: ()=>setShowChooser(true)},
-            {label: '🏷 Tags', onClick: ()=>setShowTags(true)},
+            {label: inLists.length ? '📋 Listen' : '+ Zu Liste hinzufügen', sub: inLists.length ? 'In: ' + inLists.join(', ') : '',
+              onClick: ()=>setShowChooser(true)},
+            {label: '🏷 Tags', sub: tagNames.join(', '), onClick: ()=>setShowTags(true)},
             hasScores && {label: scoresVisible ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: toggleScores},
             hasChords && {label: chordsVisible ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: toggleChords},
             hasVoices && {label: practice ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: ()=>setPractice(!practice)},
-            {label: '✎ Bearbeiten', onClick: ()=>setEditing(true)},
+            {label: '✎ Bearbeiten', sub: song.edited ? 'auf diesem Gerät bearbeitet' : '', onClick: ()=>setEditing(true)},
             {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [baseSong], lists: []})},
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
                 + (hasMxl ? ', Noten-PDF' + (notesKeyLabel ? ' in ' + notesKeyLabel : '') : '')
@@ -3503,13 +3692,11 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
         {song.link && <div className="song-lists no-print">
           <a className="btn btn-secondary" href={song.link} target="_blank" rel="noopener noreferrer">&#9654; Song spielen</a>
         </div>}
-        {(isFavorite || inLists.length>0 || song.edited || tagNames.length>0) && <div className="song-status no-print">
-          {[isFavorite && '★ Favorit', inLists.length>0 && 'In: ' + inLists.join(', '),
-            tagNames.length>0 && '🏷 ' + tagNames.join(', '),
-            song.edited && 'auf diesem Gerät bearbeitet'].filter(Boolean).join(' · ')}</div>}
-        <ChoiceBar label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
-        <ChoiceBar label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
-        {chordsVisible && <ChoiceBar label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
+        {(versions.length>1 || arrList.length>1 || (chordsVisible && chordList.length>1)) && <div className="choice-row no-print">
+          <ChoiceSelect label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
+          <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
+          {chordsVisible && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
+        </div>}
         {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
           {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
           {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
@@ -3772,6 +3959,7 @@ function App(){
     return ()=>{ mq.removeEventListener ? mq.removeEventListener('change', update) : mq.removeListener(update); };
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
+  const [songbook,setSongbook] = useState(null);
   const [importError,setImportError] = useState('');
   const [saveError,setSaveError] = useState('');
 
@@ -3956,9 +4144,16 @@ function App(){
     setActiveSongId(null);
     setPhase(activeListId ? 'list' : 'home');
   }
-  async function share(sel){
+  async function share(sel, mode){
     const full = sel.songs.map(s=>collection.songs[s.id]).filter(Boolean);
-    try{ await shareSongs({...sel, songs: full, collection}); }
+    try{
+      if(mode==='book'){
+        setSongbook({busy: true, name: sel.name});
+        try{ setSongbook(await songbookPdf({...sel, songs: full})); }
+        catch(e){ setSongbook(null); throw e; }
+      }
+      else await shareSongs({...sel, songs: full, collection});
+    }
     catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
   }
   function newSong(){
@@ -4077,6 +4272,7 @@ function App(){
       {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
         onImport={confirmImport}
         onCancel={()=>setPendingImport(null)} />}
+      {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
       {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
         confirmLabel="OK"
         onConfirm={()=>setSaveError('')}
