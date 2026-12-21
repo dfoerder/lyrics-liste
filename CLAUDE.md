@@ -242,7 +242,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`mixOf`, `mixGain`), auch während der Wiedergabe; „Alle an, gleich laut“ setzt zurück.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
   **Anordnung** (Entscheid 21.12.2026): oben die Einstellungen (Mixer, Tempo, Wiederholen, Klang, Reine Stimmung), dann
-  Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`: ⏮ zum Anfang, ▶/■ ohne Text, „Takt x / y“; oben Titel „Stimmen üben“) – direkt über Noten bzw.
+  Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`: ⏮ zum Anfang, ▶/■ ohne Text, ⏭ Ton für Ton – `stepPlay`: erst der Ton an der Stelle, dann `step(1)`, „Takt x / y“; oben Titel „Stimmen üben“) – direkt über Noten bzw.
   Text. Ist dieser Knopf beim Abspielen nicht im Bild (`IntersectionObserver`, `topVisible`), schwebt unten in der Mitte
   „■ Stopp · Takt x / y“ (`vp-float`).
   Knopf „🎵 Anfangstöne abnehmen“ (nur wenn gestoppt; ab einem Takt > 1 „Töne ab Takt N abnehmen“,
