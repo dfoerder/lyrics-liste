@@ -254,7 +254,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`: ⏮ zum Anfang, ▶/■ ohne Text, ⏭ Ton für Ton – `stepPlay`: erst der Ton an der Stelle, dann `step(1)`, „Takt x / y“; oben Titel „Stimmen üben“) – direkt über Noten bzw.
   Text. Ist dieser Knopf beim Abspielen nicht im Bild (`IntersectionObserver`, `topVisible`), schwebt unten in der Mitte
   „■ Stopp · Takt x / y“ (`vp-float`).
-  „🎵 Anfangstöne abnehmen“ ist seit 21.12.2026 nur noch Überschrift über den Ton-Knöpfen (ab einem Takt > 1 „Töne ab
+  „Anfangstöne abnehmen“ ist seit 21.12.2026 nur noch kleine Überschrift (ohne Bildchen) über den Ton-Knöpfen (ab einem Takt > 1 „Töne bei
   Takt N abnehmen“; `startPitches` hat keinen Knopf mehr, früher: erster Ton jeder eingeschalteten Stimme ab `pos`, mit Tonart und Bass-Lage wie beim
   Üben, einzeln von der tiefsten aufwärts (`playPitches`); `stopPitches` beim Start.
   Schritt für Schritt (`step`, nur noch über ⏭ in der Abspielleiste – die Knöpfe „◀ Zurück“, „↻ Nochmal“, „Nächster ▶“ sind
