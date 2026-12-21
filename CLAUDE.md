@@ -250,7 +250,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   **Markierung in den Noten:** Sind gezeichnete Noten sichtbar, springt beim Abspielen und mit ⏭ eine Markierung (OSMD-Cursor,
   orange) von Ton zu Ton (`onBeat` → `playBeat` → `MusicXmlScore cursorBeat`; `cursorStops` ordnet die Cursor-Stellen nach
   der Singreihenfolge, weil der OSMD-Cursor Wiederholungen nicht ausspielt; scrollt mit, wenn die Stelle aus dem Bild läuft).
-  **Anordnung** (Entscheid 21.12.2026): oben die Einstellungen (Mixer, Tempo, „Endlos wiederholen“, Klang, Reine Stimmung), dann
+  **Anordnung** (Entscheid 21.12.2026): oben die Einstellungen (Mixer, Tempo, „Endlos wiederholen“, Klang, darunter zugeklappt `<details>` „Weitere Einstellungen“ mit „Reine Stimmung“), dann
   Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`: ⏮ zum Anfang, ▶/■ ohne Text, ⏭ Ton für Ton – `stepPlay`: erst der Ton an der Stelle, dann `step(1)`, „Takt x / y“; oben Titel „Stimmen üben“) – direkt über Noten bzw.
   Text. Ist dieser Knopf beim Abspielen nicht im Bild (`IntersectionObserver`, `topVisible`), schwebt unten in der Mitte
   „■ Stopp · Takt x / y“ (`vp-float`).
