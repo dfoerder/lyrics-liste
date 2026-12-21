@@ -270,7 +270,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 .scores{margin-bottom:1rem;position:relative}
 .scores-close{position:absolute;top:.4rem;right:.4rem;width:2rem;height:2rem;border-radius:50%;background:rgba(255,255,255,.92);color:#20313a;border:1px solid #cdd5d8;font-size:.95rem;box-shadow:0 1px 4px rgba(0,0,0,.2);z-index:2}
-.note-tools{display:flex;gap:.5rem;margin:0 0 .8rem}
+.note-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0 0 .8rem}
+.note-tools .choice-select{margin-left:auto}
+.note-tools .choice-select .vp-label{min-width:0}
 .note-tools button{font-size:1.25rem;width:2.6rem;height:2.6rem;border-radius:.6rem;border:1px solid var(--border2);background:var(--bg-card);color:var(--accent-dark)}
 .note-tools button.on{background:var(--accent-bg);border-color:var(--accent)}
 .file-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.88rem;color:var(--text2)}
@@ -288,7 +290,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 .voice-player{background:var(--bg-card);border:1px solid var(--border);border-radius:.7rem;box-shadow:var(--shadow);padding:.8rem .9rem;margin-bottom:1rem}
 .vp-top{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
-.vp-play{min-width:9.5rem}
+.vp-play{min-width:4.5rem}
+.vp-btn{font-size:1.2rem;padding:.45rem .9rem;line-height:1}
+.vp-title{margin:0 0 .6rem;font-size:1rem}
 .vp-pitches{margin-top:.6rem;font-size:.88rem}
 .vp-passage{margin-top:.7rem;padding-top:.6rem;border-top:1px solid var(--border2)}
 .vp-passage.on{border-top:none;margin-top:.4rem;padding:.4rem .6rem;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:.88rem;font-weight:600}
@@ -299,6 +303,8 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-bar{font-size:.85rem;color:var(--text2);font-variant-numeric:tabular-nums}
 .vp-link{font-size:.82rem;color:var(--accent);text-decoration:underline}
 .vp-pos{width:100%;margin:.7rem 0 .5rem;accent-color:var(--accent)}
+.vp-sep{border-top:1px solid var(--border);margin:.7rem 0}
+.vp-float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));z-index:50;box-shadow:var(--shadow);padding:.7rem 1.2rem;font-size:1rem}
 .vp-chips{display:flex;gap:.4rem;flex-wrap:wrap}
 .vp-chip{padding:.4rem .65rem;border-radius:999px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);font-size:.85rem;font-weight:600}
 .vp-chip.small{padding:.25rem .7rem;font-size:.8rem}
@@ -371,7 +377,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-19-3';
+const APP_VERSION = '2026-12-21-5';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2855,6 +2861,10 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     return list.includes(Math.round(pos*1000)/1000) ? pos : (list.find(b=>b>=pos-1e-6) ?? pos);
   }
   // Schritt für Schritt: zur nächsten/vorigen Einsatzstelle und dort die Töne spielen
+  // Knopf ⏭ in der Abspielleiste: Melodie Ton für Ton. Steht man schon auf einem abgespielten Ton, kommt der nächste,
+  // sonst (Anfang, nach dem Takt-Regler) zuerst der Ton an der aktuellen Stelle.
+  const steppedAt = useRef(null);
+  function stepPlay(){ step(steppedAt.current!==null && Math.abs(steppedAt.current-pos)<1e-6 ? 1 : 0); }
   function step(dir){
     const list=onsets(); if(!list.length) return;
     let beat;
@@ -2862,6 +2872,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     else if(dir<0){ const before=list.filter(b=>b<pos-1e-6); beat=before.length ? before[before.length-1] : list[0]; }
     else beat=list.includes(Math.round(pos*1000)/1000) ? pos : (list.find(b=>b>=pos-1e-6) ?? list[0]);
     if(beat===undefined) return;
+    steppedAt.current = beat;
     setPos(beat);
     playPitches(pitchesAt(beat, false));
   }
@@ -2967,6 +2978,16 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   useEffect(()=>{ if(eng.current) start(Math.max(0,pos), eng.current.pass); }, [tempo]);
   useEffect(()=>()=>{ stop(false); stopPitches(); setSilentAudio(false); }, []);
 
+  // Ist der Start/Stopp-Knopf im Bild? Sonst schwebt beim Abspielen unten ein Stopp-Knopf (Noten lesen und stoppen)
+  const topRef = useRef(null);
+  const [topVisible,setTopVisible] = useState(true);
+  useEffect(()=>{
+    const el = topRef.current;
+    if(!el || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(es=>setTopVisible(es[0].isIntersecting), {threshold: 0.5});
+    io.observe(el);
+    return ()=>io.disconnect();
+  }, [tracks.length>0]);
   if(!tracks.length) return null;
 
   function changeMix(next){
@@ -2995,56 +3016,8 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
 
   return (
     <div className="voice-player no-print">
-      <div className="vp-top">
-        <button className="btn btn-primary vp-play" onClick={()=>playing ? stop(false) : start(pos>=total ? 0 : pos)}>
-          {playing ? '■ Stopp' : '▶ Stimmen üben'}
-        </button>
-        <span className="vp-bar">Takt {bar} / {bars}</span>
-        {pos>0 && !playing && <button className="vp-link" onClick={()=>seek(0)}>Zum Anfang</button>}
-      </div>
-      {playing && passPlaying && <div className="vp-passage on">🔁 Passage, Durchgang {round} – läuft, bis du stoppst</div>}
-      {!playing && <React.Fragment>
-        <button className="btn btn-secondary vp-pitches" onClick={startPitches}>
-          🎵 {pos>0 && pos<total ? `Töne ab Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</button>
-        <div className="vp-steps" role="group" aria-label="Schritt für Schritt">
-          <button className="vp-chip" onClick={()=>step(-1)} disabled={pos<=0}>◀ Zurück</button>
-          <button className="vp-chip" onClick={()=>step(0)}>↻ Nochmal</button>
-          <button className="vp-chip on" onClick={()=>step(1)} disabled={pos>=total}>Nächster ▶</button>
-          <span className="vp-bar">Schlag {Math.floor(pos%bpb+1e-6)+1}{pos%bpb%1>1e-3 ? ' und' : ''}</span>
-        </div>
-        {(()=>{
-          const notes=pitchesAt(currentBeat(), pos<=0);
-          if(!notes.length) return null;
-          const vk=voicesKey(voices), flat=vk ? flatKey(vk.pc+transpose, vk.minor) : false;
-          return (
-            <div className="vp-steps vp-tones" role="group" aria-label="Töne an dieser Stelle">
-              {notes.map(n=>(
-                <button key={n.name} className="vp-chip" onClick={()=>playPitches([n], 'one')}>
-                  {n.name} <b>{nameOf(((n.midi%12)+12)%12, false, true, flat)}</b></button>
-              ))}
-              {notes.length>1 && <button className="vp-chip on" onClick={()=>playPitches(notes, 'chord')}>🎶 Zusammen</button>}
-            </div>
-          );
-        })()}
-        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Beim Weitergehen erst einzeln, dann zusammen</label>
-        <div className="vp-passage">
-          <div className="vp-steps" role="group" aria-label="Passage festlegen">
-            <button className={'vp-chip'+(passA!==null?' on':'')} onClick={setPassageStart}>⇤ Anfang hier</button>
-            <button className={'vp-chip'+(passB!==null?' on':'')} onClick={setPassageEnd}>Ende hier ⇥</button>
-            {(passA!==null || passB!==null) && <button className="vp-link" onClick={()=>{ setPassA(null); setPassB(null); }}>Passage löschen</button>}
-          </div>
-          <div className="vp-hint">
-            {passA===null && passB===null && 'Schwierige Stelle üben: mit „Nächster ▶“ zum ersten Ton, „⇤ Anfang hier“, dann zum letzten Ton, „Ende hier ⇥“.'}
-            {passA!==null && passB===null && `Anfang: ${beatLabel(passA)} – jetzt zum letzten Ton gehen und „Ende hier ⇥“ tippen.`}
-            {passA===null && passB!==null && 'Ende gesetzt – jetzt zum ersten Ton gehen und „⇤ Anfang hier“ tippen.'}
-            {passA!==null && passB!==null && `Passage: ${beatLabel(passA)} bis ${beatLabel(passB)}`}
-          </div>
-          {passA!==null && passB!==null && <button className="btn btn-primary vp-pitches" onClick={startPassage}>🔁 Passage üben</button>}
-        </div>
-      </React.Fragment>}
-      <input className="vp-pos" type="range" min={0} max={Math.max(0,(bars-1)*bpb)} step={bpb}
-        value={Math.min(Math.floor(pos/bpb+1e-6)*bpb, (bars-1)*bpb)} aria-label="Takt"
-        onChange={ev=>seek(Number(ev.target.value))} />
+      <h3 className="vp-title">Stimmen üben</h3>
+      {/* Entscheid 21.12.2026: Einstellungen oben, Start/Stopp ganz unten – direkt über den Noten bzw. dem Text */}
       <div className="vp-mix" role="group" aria-label="Stimmen">
         {shown.map(t=>{
           const m=mixOf(mix, t.name);
@@ -3072,6 +3045,54 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
         {[['stimme','Stimme'],['orgel','Orgel']].map(([k,l])=><button key={k} className={'vp-chip small'+(klang===k?' on':'')} aria-pressed={klang===k} onClick={()=>changeKlang(k)}>{l}</button>)}
       </div>
       {tracks.length>1 && <label className="vp-loop"><input type="checkbox" checked={just} onChange={ev=>changeJust(ev.target.checked)} /> Reine Stimmung (Zusammenklänge rein statt wie am Klavier)</label>}
+      <div className="vp-sep" />
+      {!playing && <React.Fragment>
+        <button className="btn btn-secondary vp-pitches" onClick={startPitches}>
+          🎵 {pos>0 && pos<total ? `Töne ab Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</button>
+        {(()=>{
+          const notes=pitchesAt(currentBeat(), pos<=0);
+          if(!notes.length) return null;
+          const vk=voicesKey(voices), flat=vk ? flatKey(vk.pc+transpose, vk.minor) : false;
+          return (
+            <div className="vp-steps vp-tones" role="group" aria-label="Töne an dieser Stelle">
+              {notes.map(n=>(
+                <button key={n.name} className="vp-chip" onClick={()=>playPitches([n], 'one')}>
+                  {n.name} <b>{nameOf(((n.midi%12)+12)%12, false, true, flat)}</b></button>
+              ))}
+              {notes.length>1 && <button className="vp-chip on" onClick={()=>playPitches(notes, 'chord')}>🎶 Zusammen</button>}
+            </div>
+          );
+        })()}
+        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Beim Weitergehen erst einzeln, dann zusammen</label>
+        <div className="vp-passage">
+          <div className="vp-steps" role="group" aria-label="Passage festlegen">
+            <button className={'vp-chip'+(passA!==null?' on':'')} onClick={setPassageStart}>⇤ Anfang hier</button>
+            <button className={'vp-chip'+(passB!==null?' on':'')} onClick={setPassageEnd}>Ende hier ⇥</button>
+            {(passA!==null || passB!==null) && <button className="vp-link" onClick={()=>{ setPassA(null); setPassB(null); }}>Passage löschen</button>}
+          </div>
+          <div className="vp-hint">
+            {passA===null && passB===null && 'Schwierige Stelle üben: unten mit ⏭ zum ersten Ton, „⇤ Anfang hier“, dann zum letzten Ton, „Ende hier ⇥“.'}
+            {passA!==null && passB===null && `Anfang: ${beatLabel(passA)} – jetzt zum letzten Ton gehen und „Ende hier ⇥“ tippen.`}
+            {passA===null && passB!==null && 'Ende gesetzt – jetzt zum ersten Ton gehen und „⇤ Anfang hier“ tippen.'}
+            {passA!==null && passB!==null && `Passage: ${beatLabel(passA)} bis ${beatLabel(passB)}`}
+          </div>
+          {passA!==null && passB!==null && <button className="btn btn-primary vp-pitches" onClick={startPassage}>🔁 Passage üben</button>}
+        </div>
+      </React.Fragment>}
+      {playing && passPlaying && <div className="vp-passage on">🔁 Passage, Durchgang {round} – läuft, bis du stoppst</div>}
+      <input className="vp-pos" type="range" min={0} max={Math.max(0,(bars-1)*bpb)} step={bpb}
+        value={Math.min(Math.floor(pos/bpb+1e-6)*bpb, (bars-1)*bpb)} aria-label="Takt"
+        onChange={ev=>seek(Number(ev.target.value))} />
+      <div className="vp-top" ref={topRef}>
+        <button className="btn btn-secondary vp-btn" title="Zum Anfang" aria-label="Zum Anfang" disabled={pos<=0 && !playing}
+          onClick={()=>seek(0)}>⏮</button>
+        <button className="btn btn-primary vp-btn vp-play" title={playing ? 'Stopp' : 'Start'} aria-label={playing ? 'Stopp' : 'Start'}
+          onClick={()=>playing ? stop(false) : start(pos>=total ? 0 : pos)}>{playing ? '■' : '▶'}</button>
+        <button className="btn btn-secondary vp-btn" title="Ton für Ton" aria-label="Ton für Ton" disabled={playing}
+          onClick={stepPlay}>⏭</button>
+        <span className="vp-bar">Takt {bar} / {bars}{!playing && pos>0 ? ` · Schlag ${Math.floor(pos%bpb+1e-6)+1}${pos%bpb%1>1e-3 ? ' und' : ''}` : ''}</span>
+      </div>
+      {playing && !topVisible && <button className="btn btn-primary vp-float" onClick={()=>stop(false)}>■ Stopp · Takt {bar} / {bars}</button>}
     </div>
   );
 }
@@ -3626,16 +3647,52 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
   }
   const hasVoices = !!(song.voices && song.voices.length);
   const hasMxl = !!song.musicxml;
-  const refKey = (chordsVisible && keys.chords) || keys.notes || keys.voices || keys.chords;
+  const [useImage,setUseImage] = useState(false);
+  const [mxlError,setMxlError] = useState('');
+  // Was gerade zu sehen ist – Entscheid 21.12.2026: Bedienelemente nur, wenn sie zum Sichtbaren passen
+  // (nur Text: keine Tonart, kein Arrangement; Tonart nur bei Akkorden, gezeichneten Noten oder Stimmen üben)
+  const hasScores = !!(song.scores && song.scores.length) || hasMxl;
+  const notesDrawn = hasMxl && scoresVisible && !useImage && !mxlError;
+  const chordsShown = hasChords && chordsVisible;
+  const practiceShown = practice && hasVoices;
+  // Was die gewählte Version in irgendeinem Arrangement hat (Knöpfe ♪ 🎸 ♫ springen sonst zum passenden Arrangement)
+  const arrHas = {
+    scores: a=>!!((a.scores && a.scores.length) || a.musicxml),
+    chords: a=>!!(a.chords && a.chords.some(c=>c.chords)),
+    voices: a=>!!(a.voices && a.voices.length)
+  };
+  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.some(arrHas.chords), voices: arrList.some(arrHas.voices)};
+  function ensureArrangement(kind, current){
+    if(current) return;
+    const a = arrList.find(arrHas[kind]);
+    if(a) choose('a', a.name);
+  }
+  function modeScores(){
+    if(scoresVisible && hasScores){ toggleScores(); return; }
+    ensureArrangement('scores', hasScores);
+    if(!scoresVisible) toggleScores();
+  }
+  function modeChords(){
+    if(chordsShown){ toggleChords(); return; }
+    ensureArrangement('chords', hasChords);
+    if(!chordsVisible) toggleChords();
+  }
+  function modePractice(){
+    if(practiceShown){ setPractice(false); return; }
+    ensureArrangement('voices', hasVoices);
+    setPractice(true);
+  }
+  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && versionHas.chords)
+    || (practice && versionHas.voices));
+  const showKeyBar = chordsShown || notesDrawn || practiceShown;
+  const refKey = (chordsShown && keys.chords) || (notesDrawn && keys.notes) || (practiceShown && (keys.voices || keys.notes))
+    || keys.notes || keys.voices || keys.chords;
   const shiftNotes = shiftTo(keys.notes, target), shiftVoices = shiftTo(keys.voices || keys.notes, target);
   const shiftChords = shiftTo(keys.chords, target);
   const chordFlat = target!==null && keys.chords ? flatKey(target, keys.chords.minor) : false;
   function stepKey(d){ saveTarget((((target===null ? refKey.pc : target) + d) % 12 + 12) % 12); }
-  const [useImage,setUseImage] = useState(false);
-  const [mxlError,setMxlError] = useState('');
   const bassLifted = useMemo(()=>!!((hasMxl && scoresVisible && !useImage && xmlBassLift(song.musicxml, shiftNotes))
     || (practice && hasVoices && voicesBassLift(song.voices, shiftVoices))), [song, shiftNotes, shiftVoices, scoresVisible, useImage, practice]);
-  const hasScores = !!(song.scores && song.scores.length) || hasMxl;
   const inLists = myLists.filter(l=>l.songIds.includes(song.id)).map(l=>l.name);
   const tagNames = songTagNames(collection, song);
   // Tonart der gezeichneten Noten (wie in der KeyBar) für „Als Dateien sichern“
@@ -3675,9 +3732,9 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
             {label: inLists.length ? '📋 Listen' : '+ Zu Liste hinzufügen', sub: inLists.length ? 'In: ' + inLists.join(', ') : '',
               onClick: ()=>setShowChooser(true)},
             {label: '🏷 Tags', sub: tagNames.join(', '), onClick: ()=>setShowTags(true)},
-            hasScores && {label: scoresVisible ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: toggleScores},
-            hasChords && {label: chordsVisible ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: toggleChords},
-            hasVoices && {label: practice ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: ()=>setPractice(!practice)},
+            versionHas.scores && {label: scoresVisible && hasScores ? '♪ Noten ausblenden' : '♪ Noten einblenden', onClick: modeScores},
+            versionHas.chords && {label: chordsShown ? '🎸 Akkorde ausblenden' : '🎸 Akkorde anzeigen', onClick: modeChords},
+            versionHas.voices && {label: practiceShown ? '♫ Stimmen üben schliessen' : '♫ Stimmen üben', onClick: modePractice},
             {label: '✎ Bearbeiten', sub: song.edited ? 'auf diesem Gerät bearbeitet' : '', onClick: ()=>setEditing(true)},
             {label: '📤 Weitergeben', onClick: ()=>onShare({name: song.title, songs: [baseSong], lists: []})},
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
@@ -3692,21 +3749,23 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
         {song.link && <div className="song-lists no-print">
           <a className="btn btn-secondary" href={song.link} target="_blank" rel="noopener noreferrer">&#9654; Song spielen</a>
         </div>}
-        {(versions.length>1 || arrList.length>1 || (chordsVisible && chordList.length>1)) && <div className="choice-row no-print">
+        {/* Ebene 1: Version (ändert den Text) und die Ansichten ♪ Noten, 🎸 Akkorde, ♫ Stimmen üben */}
+        {(versions.length>1 || versionHas.scores || versionHas.chords || versionHas.voices) && <div className="note-tools no-print">
+          {versionHas.scores && <button className={scoresVisible && hasScores ? 'on' : ''} title="Noten" aria-label="Noten" aria-pressed={scoresVisible && hasScores} onClick={modeScores}>♪</button>}
+          {versionHas.chords && <button className={chordsShown ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" aria-pressed={chordsShown} onClick={modeChords}>🎸</button>}
+          {versionHas.voices && <button className={practiceShown ? 'on' : ''} title="Stimmen üben" aria-label="Stimmen üben" aria-pressed={practiceShown} onClick={modePractice}>♫</button>}
           <ChoiceSelect label="Version" names={versions.map(v=>v.name)} active={song.versionName} onChoose={n=>choose('v', n)} />
-          <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />
-          {chordsVisible && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         </div>}
-        {((hasScores && !scoresVisible) || hasVoices || hasChords) && <div className="note-tools no-print">
-          {hasScores && !scoresVisible && <button title="Noten anzeigen" aria-label="Noten anzeigen" onClick={toggleScores}>♪</button>}
-          {hasChords && <button className={chordsVisible ? 'on' : ''} title="Gitarrenakkorde" aria-label="Gitarrenakkorde" onClick={toggleChords}>🎸</button>}
-          {hasVoices && <button className={practice ? 'on' : ''} title="Stimmen üben" aria-label="Stimmen üben" onClick={()=>setPractice(!practice)}>♫</button>}
+        {/* Ebene 2: nur, wenn Noten, Akkorde oder Stimmen offen sind */}
+        {(showArrangement || (chordsShown && chordList.length>1)) && <div className="choice-row no-print">
+          {showArrangement && <ChoiceSelect label="Arrangement" names={arrList.map(a=>a.name)} active={song.arrangementName} onChoose={n=>choose('a', n)} />}
+          {chordsShown && <ChoiceSelect label="Akkorde" names={chordList.map(c=>c.name)} active={song.chordsName} onChoose={n=>choose('c', n)} />}
         </div>}
-        {refKey && ((hasChords && chordsVisible) || (practice && hasVoices) || (hasMxl && scoresVisible && !useImage) || target!==null) &&
-          <KeyBar target={target} refKey={refKey} keys={keys} capo={hasChords && chordsVisible ? song.capo : 0}
+        {showKeyBar && refKey &&
+          <KeyBar target={target} refKey={refKey} keys={keys} capo={chordsShown ? song.capo : 0}
             onStep={stepKey} onSet={saveTarget} bassLifted={bassLifted}
-            imageShown={target!==null && scoresVisible && (!hasMxl || useImage) && song.scores && song.scores.length>0} />}
-        {practice && hasVoices && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={hasMxl ? scoreHidden : []} />}
+            imageShown={target!==null && scoresVisible && (!hasMxl || useImage || !!mxlError) && song.scores && song.scores.length>0} />}
+        {practiceShown && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={notesDrawn ? scoreHidden : []} />}
         {scoresVisible && hasMxl && !useImage && !mxlError && scoreVoices.length>1 &&
           <ScoreVoiceBar names={scoreVoices} hidden={scoreHidden} onChange={saveScoreHidden} />}
         {scoresVisible && hasScores && <div className="scores-wrap" style={{position:'relative'}}>
