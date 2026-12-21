@@ -304,6 +304,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-link{font-size:.82rem;color:var(--accent);text-decoration:underline}
 .vp-pos{width:100%;margin:.7rem 0 .5rem;accent-color:var(--accent)}
 .vp-sep{border-top:1px solid var(--border);margin:.7rem 0}
+.vp-subtitle{font-weight:600;font-size:.95rem;margin:.2rem 0 .4rem}
 .vp-more{margin-top:.5rem;font-size:.9rem}
 .vp-more summary{cursor:pointer;color:var(--muted)}
 .vp-more[open] summary{margin-bottom:.3rem}
@@ -380,7 +381,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-21-9';
+const APP_VERSION = '2026-12-21-10';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -3220,13 +3221,13 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
       </details>}
       <div className="vp-sep" />
       {!playing && <React.Fragment>
-        <button className="btn btn-secondary vp-pitches" onClick={startPitches}>
-          🎵 {pos>0 && pos<total ? `Töne ab Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</button>
         {(()=>{
           const notes=pitchesAt(currentBeat(), pos<=0);
           if(!notes.length) return null;
           const vk=voicesKey(voices), flat=vk ? flatKey(vk.pc+transpose, vk.minor) : false;
-          return (
+          // Entscheid 21.12.2026: „Anfangstöne abnehmen“ ist nur noch Überschrift über den Ton-Knöpfen
+          return (<React.Fragment>
+            <div className="vp-subtitle">🎵 {pos>0 && pos<total ? `Töne bei Takt ${bar} abnehmen` : 'Anfangstöne abnehmen'}</div>
             <div className="vp-steps vp-tones" role="group" aria-label="Töne an dieser Stelle">
               {notes.map(n=>(
                 <button key={n.name} className="vp-chip" onClick={()=>playPitches([n], 'one')}>
@@ -3234,7 +3235,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
               ))}
               {notes.length>1 && <button className="vp-chip on" onClick={()=>playPitches(notes, 'chord')}>🎶 Zusammen</button>}
             </div>
-          );
+          </React.Fragment>);
         })()}
         <div className="vp-passage">
           <div className="vp-steps" role="group" aria-label="Passage festlegen">
