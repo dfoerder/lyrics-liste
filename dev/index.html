@@ -380,7 +380,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-21-8';
+const APP_VERSION = '2026-12-21-9';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2898,7 +2898,6 @@ function playTone(ctx, dest, midi, t0, dur, nodes, tune){
   [o1,o2].forEach(o=>{ o.start(t0); o.stop(t0+dur+0.05); nodes.add(o); o.onended=()=>nodes.delete(o); });
 }
 
-const LS_STEP_SINGLE = 'lyrics-toene-einzeln';
 function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
   const tracks = parsedVoices(voices);
   const [playing,setPlaying] = useState(false);
@@ -2912,7 +2911,6 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
   const [round,setRound] = useState(0);
   const [passPlaying,setPassPlaying] = useState(false);
   const [pos,setPos] = useState(0);                // Position in Schlägen
-  const [single,setSingle] = useState(()=>loadJSON(LS_STEP_SINGLE, true)!==false);   // Töne erst einzeln
   const eng = useRef(null);
   const settings = useRef({});
   const bassLift = useMemo(()=>voicesBassLift(voices, transpose), [voices, transpose]);
@@ -2921,7 +2919,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
   const canFollow = notInScore.length>0 && notInScore.length<tracks.length;
   const shown = follow && canFollow ? tracks.filter(t=>!notInScore.includes(t)) : tracks;
   const [just,setJust] = useState(()=>loadJSON(LS_JUST, true)!==false);   // reine Stimmung beim Üben
-  settings.current = {mix, shown, tempo, loop, transpose, bassLift, single, just};
+  settings.current = {mix, shown, tempo, loop, transpose, bassLift, just};
   function absMidi(ti, k){
     const bl=settings.current.bassLift;
     return tracks[ti].notes[k].midi + settings.current.transpose + (bl && bl.line===ti && bl.lift[k] ? 12 : 0);
@@ -2999,7 +2997,6 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
   function playPitches(notes, mode){
     notes = notes.map(n=>typeof n==='number' ? n : n.midi);
     if(!notes.length) return;
-    const single = mode==='chord' ? false : settings.current.single;
     stopPitches();
     const ctx=getAudio();
     setSilentAudio(true);
@@ -3013,7 +3010,14 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
       pitchEng.current=pe;
       return;
     }
-    if(order.length>1 && single){ order.forEach(m=>{ playTone(ctx, master, m, t, one, pe.nodes); t+=one+gap; }); t+=0.15; }
+    // Entscheid 21.12.2026: Anfangstöne und ⏭ spielen die Töne nur einzeln (von unten), zusammen nur über „🎶 Zusammen“
+    if(mode!=='chord'){
+      const len = order.length>1 ? one : 1.4;
+      order.forEach(m=>{ playTone(ctx, master, m, t, len, pe.nodes); t+=len+gap; });
+      pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+0.5)*1000);
+      pitchEng.current=pe;
+      return;
+    }
     const chordGain=ctx.createGain(); chordGain.gain.value=1/Math.sqrt(order.length); chordGain.connect(master);
     order.forEach(m=>playTone(ctx, chordGain, m, t, 1.8, pe.nodes, settings.current.just ? [[t, justCents(order, m)]] : null));
     pe.timer=setTimeout(()=>{ if(pitchEng.current===pe) pitchEng.current=null; }, (t-ctx.currentTime+2.1)*1000);
@@ -3041,10 +3045,6 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
     setPos(beat);
     onBeat && onBeat(beat);
     playPitches(pitchesAt(beat, false));
-  }
-  function changeSingle(v){
-    setSingle(v);
-    try{ localStorage.setItem(LS_STEP_SINGLE, JSON.stringify(v)); }catch(e){}
   }
 
   function stop(resetPos){
@@ -3236,7 +3236,6 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
             </div>
           );
         })()}
-        <label className="vp-loop"><input type="checkbox" checked={single} onChange={ev=>changeSingle(ev.target.checked)} /> Beim Weitergehen erst einzeln, dann zusammen</label>
         <div className="vp-passage">
           <div className="vp-steps" role="group" aria-label="Passage festlegen">
             <button className={'vp-chip'+(passA!==null?' on':'')} onClick={setPassageStart}>⇤ Anfang hier</button>
