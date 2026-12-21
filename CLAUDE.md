@@ -248,7 +248,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Knopf „🎵 Anfangstöne abnehmen“ (nur wenn gestoppt; ab einem Takt > 1 „Töne ab Takt N abnehmen“,
   `startPitches`): erster Ton jeder eingeschalteten Stimme ab `pos`, mit Tonart und Bass-Lage wie beim
   Üben, einzeln von der tiefsten aufwärts, dann alle zusammen (`playPitches`); `stopPitches` beim Start.
-  Schritt für Schritt (`step`): „◀ Zurück“, „↻ Nochmal“, „Nächster ▶“ springen zu den Einsatzstellen
+  Schritt für Schritt (`step`, nur noch über ⏭ in der Abspielleiste – die Knöpfe „◀ Zurück“, „↻ Nochmal“, „Nächster ▶“ sind
+  seit 21.12.2026 weg; die Leiste zeigt dann „Takt x / y · Schlag n“) springt zu den Einsatzstellen
   (`onsets`: Schläge, an denen eine eingeschaltete Stimme einen Ton beginnt), setzen `pos` (Üben startet
   dann dort) und spielen je Stimme den dort klingenden Ton (`pitchesAt`, gehaltene Töne zählen mit).
   Häkchen „Beim Weitergehen erst einzeln, dann zusammen“ (`localStorage` `lyrics-toene-einzeln`, Standard an).
