@@ -241,6 +241,15 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   keine Bibliothek, keine Klangdateien). Mixer: jede Stimme einzeln an/aus und mit eigener Lautstärke
   (`mixOf`, `mixGain`), auch während der Wiedergabe; „Alle an, gleich laut“ setzt zurück.
   Tempo 50–130 %, Takt springen, Wiederholen. Geplant wird laufend 2 Schläge voraus.
+  **Quelle** (Entscheid 21.12.2026): Hat das Arrangement MusicXML, spielt der Player daraus (`xmlVoices`: je Partie und
+  `<voice>` eine Spur wie aus `parseMidi`, Namen wie `xmlVoiceList`, Bindebögen zusammengefasst, Wiederholungen mit 1./2.
+  Schluss ausgespielt über `xmlPlaybackOrder` – wie `playback_order` in `zweistimmig.py`; Tempo aus `<sound tempo>`/
+  `<metronome>`, sonst aus dem MIDI, sonst 90; Spuren liegen in `parsedVoicesCache`). Nur ohne MusicXML wird das MIDI
+  (`voices`) gespielt. `SongView` `playVoices`; ♫ erscheint auch bei Arrangements nur mit MusicXML. „Als Dateien sichern“
+  gibt weiter nur ein vorhandenes MIDI mit (`hasMidi`).
+  **Markierung in den Noten:** Sind gezeichnete Noten sichtbar, springt beim Abspielen und mit ⏭ eine Markierung (OSMD-Cursor,
+  orange) von Ton zu Ton (`onBeat` → `playBeat` → `MusicXmlScore cursorBeat`; `cursorStops` ordnet die Cursor-Stellen nach
+  der Singreihenfolge, weil der OSMD-Cursor Wiederholungen nicht ausspielt; scrollt mit, wenn die Stelle aus dem Bild läuft).
   **Anordnung** (Entscheid 21.12.2026): oben die Einstellungen (Mixer, Tempo, Wiederholen, Klang, Reine Stimmung), dann
   Töne abnehmen/Schritt für Schritt/Passage, Takt-Regler und ganz unten Start/Stopp (`vp-top`: ⏮ zum Anfang, ▶/■ ohne Text, ⏭ Ton für Ton – `stepPlay`: erst der Ton an der Stelle, dann `step(1)`, „Takt x / y“; oben Titel „Stimmen üben“) – direkt über Noten bzw.
   Text. Ist dieser Knopf beim Abspielen nicht im Bild (`IntersectionObserver`, `topVisible`), schwebt unten in der Mitte

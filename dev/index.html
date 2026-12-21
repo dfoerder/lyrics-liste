@@ -377,7 +377,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-21-5';
+const APP_VERSION = '2026-12-21-6';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -2032,13 +2032,65 @@ function loadOsmd(){
   });
   return osmdPromise;
 }
-function MusicXmlScore({xml: original, shift=0, hidden=[], onFail}){
+// Takt-Reihenfolge beim Singen (wie playback_order in tools/zweistimmig.py): einfache Wiederholungen mit 1./2. Schluss
+function xmlPlaybackOrder(xml){
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const part = doc.getElementsByTagName('part')[0];
+  if(!part) return null;
+  const ms = [...part.children].filter(e=>e.tagName==='measure');
+  const info = ms.map(m=>{
+    const bls = [...m.getElementsByTagName('barline')];
+    const rep = d=>bls.some(b=>[...b.getElementsByTagName('repeat')].some(r=>r.getAttribute('direction')===d));
+    const end = bls.map(b=>b.getElementsByTagName('ending')[0]).find(Boolean);
+    const nums = end ? (end.getAttribute('number') || '').match(/\d+/g) : null;
+    return {fwd: rep('forward'), back: rep('backward'), nums: nums ? nums.map(Number) : null};
+  });
+  const order = [], passed = new Set(), n = info.length;
+  let i = 0, start = 0, pass = 1;
+  while(i<n && order.length<4*n){
+    const m = info[i];
+    if(m.fwd && !passed.has('s'+i)){ start = i; pass = 1; }
+    if(m.nums && m.nums.length && !m.nums.includes(pass)){ i++; continue; }
+    order.push(i);
+    if(m.back && !passed.has(i+':'+start)){ passed.add(i+':'+start); passed.add('s'+start); pass = 2; i = start; continue; }
+    i++;
+  }
+  return {order, n};
+}
+// Stellen des OSMD-Cursors mit ihrem Schlag (Viertel) im durchgespielten Lied: Der Cursor läuft die Takte der Reihe nach
+// ab, die Übungsstimmen (MIDI) spielen Wiederholungen aus – deshalb werden die Stellen hier nach der Singreihenfolge
+// angeordnet. Ergebnis: [{beat, idx}] (idx = wievielte Cursor-Stelle), nach beat sortiert.
+function cursorStops(osmd, xml){
+  const c = osmd.cursor, lin = [];
+  c.reset();
+  let guard = 0;
+  while(!c.iterator.EndReached && guard++ < 5000){
+    lin.push({m: c.iterator.CurrentMeasureIndex, ts: c.iterator.currentTimeStamp.RealValue * 4});
+    c.next();
+  }
+  c.reset();
+  const measures = osmd.Sheet.SourceMeasures;
+  const startOf = k=>measures[k].AbsoluteTimestamp.RealValue * 4;
+  const lenOf = k=>k+1<measures.length ? startOf(k+1) - startOf(k) : measures[k].Duration.RealValue * 4;
+  let po = null;
+  try{ po = xmlPlaybackOrder(xml); }catch(e){}
+  const order = po && po.n===measures.length ? po.order : measures.map((m,k)=>k);
+  const out = [];
+  let t = 0;
+  order.forEach(k=>{
+    lin.forEach((st, idx)=>{ if(st.m===k) out.push({beat: t + st.ts - startOf(k), idx}); });
+    t += lenOf(k);
+  });
+  return out;
+}
+function MusicXmlScore({xml: original, shift=0, hidden=[], onFail, cursorBeat=null}){
   const hiddenKey = hidden.join('\n');
   const xml = useMemo(()=>{
     try{ return hideXmlVoices(transposeXml(original, shift), hidden); }catch(e){ return original; }
   }, [original, shift, hiddenKey]);
   const ref = useRef(null);
   const [state,setState] = useState('loading');
+  const osmdRef = useRef(null);      // {osmd, stops, at} für die Markierung beim Stimmen üben
   useEffect(()=>{
     let cancelled = false, osmd = null;
     loadOsmd().then(async lib=>{
@@ -2051,10 +2103,34 @@ function MusicXmlScore({xml: original, shift=0, hidden=[], onFail}){
       if(cancelled) return;
       osmd.zoom = window.innerWidth < 600 ? 0.62 : 0.85;
       osmd.render();
+      try{
+        osmd.setOptions({cursorsOptions: [{type: 0, color: '#e8590c', alpha: 0.35, follow: false}]});
+        osmdRef.current = {osmd, stops: cursorStops(osmd, xml), at: 0};
+      }catch(e){ osmdRef.current = null; }
       setState('ok');
     }).catch(e=>{ if(!cancelled){ setState('error'); onFail && onFail(e.message || String(e)); } });
-    return ()=>{ cancelled = true; try{ osmd && osmd.clear(); }catch(e){} };
+    return ()=>{ cancelled = true; osmdRef.current = null; try{ osmd && osmd.clear(); }catch(e){} };
   }, [xml]);
+  // Markierung: springt beim Stimmen üben von Ton zu Ton (Entscheid 21.12.2026)
+  useEffect(()=>{
+    const r = osmdRef.current;
+    if(!r || state!=='ok') return;
+    const c = r.osmd.cursor;
+    try{
+      if(cursorBeat===null){ c.hide(); return; }
+      let j = 0;
+      while(j+1<r.stops.length && r.stops[j+1].beat<=cursorBeat+1e-3) j++;
+      const k = r.stops.length ? r.stops[j].idx : 0;
+      if(c.hidden || k<r.at){ c.reset(); r.at = 0; }
+      while(r.at<k){ c.next(); r.at++; }
+      if(c.hidden) c.show();
+      const el = c.cursorElement;
+      if(el && el.getBoundingClientRect){
+        const b = el.getBoundingClientRect();
+        if(b.top<70 || b.bottom>window.innerHeight-90) el.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }catch(e){}
+  }, [cursorBeat, state]);
   return (
     <div className="mxl-score">
       {state==='loading' && <div className="hint" style={{padding:'1rem'}}>Noten werden gezeichnet …</div>}
@@ -2591,6 +2667,92 @@ function parseMidi(bytes){
 }
 
 const parsedVoicesCache = new WeakMap();
+// Übungsstimmen aus dem MusicXML (Entscheid 21.12.2026: hat ein Arrangement MusicXML, wird das gespielt, MIDI nur ohne
+// MusicXML): je Partie und <voice> eine Spur wie aus parseMidi, Bindebögen zusammengefasst, Wiederholungen ausgespielt
+// (xmlPlaybackOrder). Tempo aus <sound tempo> bzw. <metronome>, sonst aus dem MIDI (fallbackBpm), sonst 90.
+// Rückgabe: ein voices-Array, dessen Spuren schon in parsedVoicesCache liegen.
+const xmlVoicesCache = new Map();
+function xmlVoices(xml, fallbackBpm){
+  const cacheKey = (fallbackBpm || '') + '|' + xml;
+  if(xmlVoicesCache.has(cacheKey)) return xmlVoicesCache.get(cacheKey);
+  let voices = null;
+  try{
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const list = xmlVoiceList(doc);
+    const parts = Array.from(doc.querySelectorAll('part'));
+    let bpm = null, beatsPerBar = 4, fifths = null, minorKey = false;
+    const perPart = parts.map(part=>{
+      let divisions = 1;
+      return Array.from(part.querySelectorAll(':scope > measure')).map((measure, mi)=>{
+        let pos = 0, len = 0, last = 0;
+        const notes = [];
+        Array.from(measure.children).forEach(el=>{
+          if(el.tagName==='attributes'){
+            const d = el.querySelector('divisions'); if(d) divisions = parseInt(d.textContent,10) || divisions;
+            const t = el.querySelector('time');
+            if(t && t.querySelector('beats') && part===parts[0] && mi===0)
+              beatsPerBar = parseInt(t.querySelector('beats').textContent,10) * 4 / (parseInt((t.querySelector('beat-type')||{}).textContent,10) || 4);
+            const f = el.querySelector('key fifths');
+            if(f && fifths===null){ fifths = parseInt(f.textContent,10); const m = el.querySelector('key mode'); minorKey = !!(m && m.textContent==='minor'); }
+          }
+          else if(el.tagName==='direction' || el.tagName==='sound'){
+            const snd = el.tagName==='sound' ? el : el.querySelector('sound');
+            if(bpm===null && snd && snd.getAttribute('tempo')) bpm = parseFloat(snd.getAttribute('tempo'));
+            const pm = el.querySelector('metronome per-minute');
+            if(bpm===null && pm){
+              const unit = (el.querySelector('metronome beat-unit')||{}).textContent;
+              const f = {whole:4, half:2, quarter:1, eighth:0.5}[unit] || 1;
+              bpm = parseFloat(pm.textContent) * f * (el.querySelector('metronome beat-unit-dot') ? 1.5 : 1);
+            }
+          }
+          else if(el.tagName==='backup') pos -= parseInt(el.querySelector('duration').textContent,10);
+          else if(el.tagName==='forward') pos += parseInt(el.querySelector('duration').textContent,10);
+          else if(el.tagName==='note'){
+            if(el.querySelector('grace')) return;
+            const durEl = el.querySelector('duration'), dur = durEl ? parseInt(durEl.textContent,10) : 0;
+            const chord = !!el.querySelector('chord'), at = chord ? last : pos;
+            if(!chord){ last = pos; pos += dur; }
+            len = Math.max(len, pos);
+            const pitch = el.querySelector('pitch');
+            if(!pitch || !dur) return;
+            const L = XML_LETTERS.indexOf(pitch.querySelector('step').textContent), alter = pitch.querySelector('alter');
+            notes.push({voice: xmlNoteVoice(el), off: at/divisions, dur: dur/divisions,
+              midi: 12*(parseInt(pitch.querySelector('octave').textContent,10)+1) + XML_NAT[L] + (alter ? parseInt(alter.textContent,10) : 0),
+              tieStop: !!el.querySelector('tie[type="stop"]')});
+          }
+        });
+        return {notes, len: len/divisions};
+      });
+    });
+    const po = xmlPlaybackOrder(xml), first = perPart[0] || [];
+    const order = po && po.n===first.length ? po.order : first.map((m,k)=>k);
+    const tracks = list.map(v=>({name: v.name, part: parts.indexOf(v.part), voice: v.voice, notes: []}));
+    let t = 0;
+    order.forEach(k=>{
+      tracks.forEach(tr=>{
+        const m = (perPart[tr.part] || [])[k];
+        if(!m) return;
+        m.notes.filter(n=>n.voice===tr.voice).forEach(n=>{
+          const beat = t + n.off;
+          const prev = n.tieStop && tr.notes.slice().reverse().find(x=>x.midi===n.midi && Math.abs(x.beat + x.dur - beat) < 1e-3);
+          if(prev) prev.dur += n.dur; else tr.notes.push({beat, dur: n.dur, midi: n.midi});
+        });
+      });
+      t += (first[k] || {len: 0}).len;
+    });
+    const out = tracks.filter(tr=>tr.notes.length).map(tr=>{
+      tr.notes.sort((a,b)=>a.beat-b.beat);
+      return {name: tr.name, notes: tr.notes, bpm: bpm || fallbackBpm || 90, beatsPerBar, fifths, minorKey,
+        length: tr.notes.reduce((m,n)=>Math.max(m, n.beat+n.dur), 0)};
+    });
+    if(out.length){
+      voices = out.map(tr=>({name: tr.name, fromXml: true}));
+      parsedVoicesCache.set(voices, out);
+    }
+  }catch(e){ console.warn('Stimmen aus MusicXML nicht lesbar:', e.message); }
+  xmlVoicesCache.set(cacheKey, voices);
+  return voices;
+}
 function parsedVoices(voices){
   if(!parsedVoicesCache.has(voices)){
     const tracks=[];
@@ -2734,7 +2896,7 @@ function playTone(ctx, dest, midi, t0, dur, nodes, tune){
 }
 
 const LS_STEP_SINGLE = 'lyrics-toene-einzeln';
-function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
+function VoicePlayer({voices, transpose=0, scoreHidden=[], onBeat}){
   const tracks = parsedVoices(voices);
   const [playing,setPlaying] = useState(false);
   const [mix,setMix] = useState(()=>loadMix(tracks));
@@ -2874,6 +3036,7 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
     if(beat===undefined) return;
     steppedAt.current = beat;
     setPos(beat);
+    onBeat && onBeat(beat);
     playPitches(pitchesAt(beat, false));
   }
   function changeSingle(v){
@@ -2978,6 +3141,9 @@ function VoicePlayer({voices, transpose=0, scoreHidden=[]}){
   useEffect(()=>{ if(eng.current) start(Math.max(0,pos), eng.current.pass); }, [tempo]);
   useEffect(()=>()=>{ stop(false); stopPitches(); setSilentAudio(false); }, []);
 
+  // Stelle für die Markierung in den Noten: beim Abspielen und nach ⏭, sonst keine
+  useEffect(()=>{ onBeat && onBeat(playing || pos>0 ? pos : null); }, [pos, playing]);
+  useEffect(()=>()=>{ onBeat && onBeat(null); }, []);
   // Ist der Start/Stopp-Knopf im Bild? Sonst schwebt beim Abspielen unten ein Stopp-Knopf (Noten lesen und stoppen)
   const topRef = useRef(null);
   const [topVisible,setTopVisible] = useState(true);
@@ -3614,17 +3780,24 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
   const [showScores,setShowScores] = useState(false);
   const [editing,setEditing] = useState(false);
   const [practice,setPractice] = useState(false);
+  const [playBeat,setPlayBeat] = useState(null);   // Stelle der Übungsstimmen, für die Markierung in den Noten
   const [scoresVisible,setScoresVisible] = useState(()=>loadJSON(LS_SHOW_SCORES, true)!==false);
   const hasChords = !!song.chords;
   const [chordsVisible,setChordsVisible] = useState(()=>loadJSON(LS_SHOW_CHORDS, false)===true);
   const german = useMemo(()=>chordsAreGerman(song.chords), [song.chords]);
   // Zieltonart (null = alles im Original) – gilt für Noten, Übungsstimmen und Akkorde zusammen
   const [target,setTarget] = useState(()=>{ const m = loadJSON(LS_KEY, {}); return (m && Number.isInteger(m[song.id])) ? m[song.id] : null; });
+  // Übungsstimmen: aus dem MusicXML (xmlVoices), nur ohne MusicXML das MIDI des Arrangements
+  const hasMidi = !!(song.voices && song.voices.length);
+  const playVoices = useMemo(()=>{
+    const midiBpm = hasMidi ? (parsedVoices(song.voices)[0] || {}).bpm : null;
+    return (song.musicxml && xmlVoices(song.musicxml, midiBpm)) || (hasMidi ? song.voices : null);
+  }, [song.voices, song.musicxml]);
   const keys = useMemo(()=>({
     notes: song.musicxml ? xmlKey(song.musicxml) : null,
-    voices: song.voices && song.voices.length ? voicesKey(song.voices) : null,
+    voices: playVoices ? voicesKey(playVoices) : null,
     chords: song.chords ? chordsKey(song.chords, german) : null
-  }), [song.musicxml, song.voices, song.chords, german]);
+  }), [song.musicxml, playVoices, song.chords, german]);
   function toggleChords(){
     const v = !chordsVisible;
     setChordsVisible(v);
@@ -3645,7 +3818,7 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
     setScoreHidden(names);
     try{ const m = loadJSON(LS_SCORE_HIDDEN, {}) || {}; if(names.length) m[mediaKey] = names; else delete m[mediaKey]; localStorage.setItem(LS_SCORE_HIDDEN, JSON.stringify(m)); }catch(e){}
   }
-  const hasVoices = !!(song.voices && song.voices.length);
+  const hasVoices = !!(playVoices && playVoices.length);
   const hasMxl = !!song.musicxml;
   const [useImage,setUseImage] = useState(false);
   const [mxlError,setMxlError] = useState('');
@@ -3659,7 +3832,7 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
   const arrHas = {
     scores: a=>!!((a.scores && a.scores.length) || a.musicxml),
     chords: a=>!!(a.chords && a.chords.some(c=>c.chords)),
-    voices: a=>!!(a.voices && a.voices.length)
+    voices: a=>!!((a.voices && a.voices.length) || (a.musicxml && xmlVoices(a.musicxml)))
   };
   const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.some(arrHas.chords), voices: arrList.some(arrHas.voices)};
   function ensureArrangement(kind, current){
@@ -3692,7 +3865,7 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
   const chordFlat = target!==null && keys.chords ? flatKey(target, keys.chords.minor) : false;
   function stepKey(d){ saveTarget((((target===null ? refKey.pc : target) + d) % 12 + 12) % 12); }
   const bassLifted = useMemo(()=>!!((hasMxl && scoresVisible && !useImage && xmlBassLift(song.musicxml, shiftNotes))
-    || (practice && hasVoices && voicesBassLift(song.voices, shiftVoices))), [song, shiftNotes, shiftVoices, scoresVisible, useImage, practice]);
+    || (practice && hasVoices && voicesBassLift(playVoices, shiftVoices))), [song, shiftNotes, shiftVoices, scoresVisible, useImage, practice]);
   const inLists = myLists.filter(l=>l.songIds.includes(song.id)).map(l=>l.name);
   const tagNames = songTagNames(collection, song);
   // Tonart der gezeichneten Noten (wie in der KeyBar) für „Als Dateien sichern“
@@ -3740,7 +3913,7 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
             {label: '💾 Als Dateien sichern (Text' + (song.scores && song.scores.length ? ', PDF' : '')
                 + (hasMxl ? ', Noten-PDF' + (notesKeyLabel ? ' in ' + notesKeyLabel : '') : '')
                 + (withChordSheet ? ', Akkordblatt' + (chordsKeyLabel ? ' in ' + chordsKeyLabel : '') : '')
-                + (hasMxl ? ', MusicXML' : '') + (hasVoices ? ', MIDI' : '') + ')',
+                + (hasMxl ? ', MusicXML' : '') + (hasMidi ? ', MIDI' : '') + ')',
               onClick: saveFiles}
           ]} />
         </React.Fragment>} />
@@ -3765,13 +3938,14 @@ function SongView({song: baseSong, collection, tagActions, myLists, onSaveSong, 
           <KeyBar target={target} refKey={refKey} keys={keys} capo={chordsShown ? song.capo : 0}
             onStep={stepKey} onSet={saveTarget} bassLifted={bassLifted}
             imageShown={target!==null && scoresVisible && (!hasMxl || useImage || !!mxlError) && song.scores && song.scores.length>0} />}
-        {practiceShown && <VoicePlayer key={mediaKey} voices={song.voices} transpose={shiftVoices} scoreHidden={notesDrawn ? scoreHidden : []} />}
+        {practiceShown && <VoicePlayer key={mediaKey} voices={playVoices} transpose={shiftVoices} scoreHidden={notesDrawn ? scoreHidden : []} onBeat={setPlayBeat} />}
         {scoresVisible && hasMxl && !useImage && !mxlError && scoreVoices.length>1 &&
           <ScoreVoiceBar names={scoreVoices} hidden={scoreHidden} onChange={saveScoreHidden} />}
         {scoresVisible && hasScores && <div className="scores-wrap" style={{position:'relative'}}>
           <button className="scores-close no-print" title="Noten ausblenden" aria-label="Noten ausblenden" onClick={toggleScores}>✕</button>
           {hasMxl && !useImage && !mxlError
-            ? <MusicXmlScore key={mediaKey} xml={song.musicxml} shift={shiftNotes} hidden={scoreHidden} onFail={setMxlError} />
+            ? <MusicXmlScore key={mediaKey} xml={song.musicxml} shift={shiftNotes} hidden={scoreHidden} onFail={setMxlError}
+                cursorBeat={practiceShown ? playBeat : null} />
             : <Scores scores={song.scores} onOpen={()=>setShowScores(true)} />}
           {mxlError && <div className="hint" style={{color:'var(--danger)'}}>{mxlError} Es wird das Notenbild gezeigt.</div>}
           {hasMxl && song.scores && song.scores.length>0 && !mxlError &&
