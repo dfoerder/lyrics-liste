@@ -22,7 +22,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
   Akkorde transponiert; Noten: MusicXML über `musicXmlPages` in der gewählten Tonart ohne ausgeblendete Stimmen, nur wenn kein
   MusicXML da ist das Notenbild `scores` im Original – Entscheid 19.12.2026; Noten stehen vor dem Liedtext (zugeschnitten mit
-  `trimCanvas`, ohne OSMD-Titel, Tonart in der Unterzeile „Noten in D-Dur“), in der HTML als `<img>`; eigene Listen/Favoriten/geänderte Listen in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
+  `trimCanvas`, ohne OSMD-Titel, Tonart in der Unterzeile „Noten in D-Dur“), in der HTML als `<img>`; Listen mit „Eigene Sortierung“ in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
   „wird erstellt …“), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
   hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“ oder „Zum Ausdrucken (PDF)“, es wird nur die
@@ -54,11 +54,16 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
 **Mitgeschickte Listen** (aus einer Lieder-Datei, `collection.lists`) darf jeder auf seinem Gerät
 ändern wie eigene (Entscheid 15.11.2026): Lieder hinzufügen/entfernen/verschieben, umbenennen,
 löschen; sie erscheinen auch in „Zu Liste hinzufügen“ (`ListChooser` bekommt `allLists`). Eine
-Änderung setzt `edited: true` und `updated` (`updateSharedList`; beim ersten Ändern wird die bis
-dahin alphabetische Reihenfolge übernommen, danach gilt die eigene). Kommt die Liste mit einem
+Änderung setzt `edited: true` und `updated` (`updateSharedList`). Kommt die Liste mit einem
 Import anders wieder, fragt `ImportDialog` je Liste, welche Fassung bleibt (`analyzeImport` →
 `listConflicts`, `sameList`, `mergeCollection(…, keepListIds)`). Eine gelöschte mitgeschickte Liste
 kommt mit dem nächsten Import zurück. Beim Weitergeben werden `edited`/`own`/`shared` entfernt.
+
+**Sortierung** (Entscheid 25.12.2026): Lieder stehen überall **alphabetisch**, auch in eigenen und mitgeschickten Listen,
+Favoriten, Druck und Liederheft (`listSongs`). Je Liste gibt es im Menü ⋯ die Option „Eigene Sortierung“ (`toggleCustom`,
+Feld `custom: true` an der Liste; Favoriten: `localStorage` `lyrics-favoriten-sortierung`), nur dann gibt es die Pfeile ↑ ↓.
+`songIds` behält die eigene Reihenfolge auch bei ausgeschalteter Option – wieder einschalten holt sie zurück. `custom` reist
+mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge nur bei eigener Sortierung.
 
 **Tags** (Entscheid 22.11.2026): Lieder können Tags haben, jeder Tag gehört zu einer
 Tag-Kategorie. `collection.tagCategories = [{id, name}]` (id `kat-<slug>`), `collection.tags =
@@ -201,7 +206,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `lyrics-sammlung` werden beim ersten Laden übernommen und danach dort gelöscht.
   `navigator.storage.persist()` wird angefragt.
 - `localStorage` `lyrics-eigene-listen` — eigene Listen: `[{id, name, songIds}]`
-  (ids beginnen mit `meine-`, eigene Reihenfolge). Werden weder vom Import noch vom
+  (ids beginnen mit `meine-`, `custom: true` = eigene Sortierung). Werden weder vom Import noch vom
   Mülleimer gelöscht; ids fehlender Lieder bleiben stehen und erscheinen wieder,
   sobald das Lied zurückkommt.
 - `localStorage` `lyrics-favoriten` — Favoriten: Lied-ids in eigener Reihenfolge. Auf der
@@ -241,7 +246,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `SearchResults`, gleiche Suche wie auf der Startseite; Begriff in `App` `listQuery`, beim
   Öffnen einer Liste geleert); Lieder einer Liste; alle Listen (`list.own`, mitgeschickte zusätzlich
   `list.shared` über `sharedListView`) mit Hinzufügen/Verschieben/Entfernen/Umbenennen/Löschen;
-  mitgeschickte bis zur ersten Änderung alphabetisch (`listSongs`), danach eigene Reihenfolge
+  alphabetisch, ausser bei „Eigene Sortierung“ (`listSongs`, siehe oben)
 - `SongPicker` — Lieder aus der Sammlung zu einer eigenen Liste hinzufügen
 - `PromptDialog` — Namenseingabe (neue Liste, umbenennen)
 - `VoicePlayer` — Übungsplayer für `song.voices`: liest die MIDI-Dateien selbst

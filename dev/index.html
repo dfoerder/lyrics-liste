@@ -360,6 +360,8 @@ const LS_MY_LISTS = 'lyrics-eigene-listen';
 const LS_FONT_SIZE = 'lyrics-schriftgroesse';
 // Favoriten: Lied-ids in eigener Reihenfolge, pro Gerät, bleiben beim Import erhalten
 const LS_FAVORITES = 'lyrics-favoriten';
+// Favoriten in eigener Sortierung (true) statt alphabetisch
+const LS_FAV_CUSTOM = 'lyrics-favoriten-sortierung';
 // Noten in der Liedansicht anzeigen (true/false), pro Gerät für alle Lieder gemerkt
 const LS_SHOW_SCORES = 'lyrics-noten-zeigen';
 // Gitarrenakkorde über dem Text zeigen (true/false) und Transponierung je Lied ({id: Halbtöne})
@@ -381,7 +383,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25';
+const APP_VERSION = '2026-12-25-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -721,7 +723,7 @@ function parseCollection(text){
   if(Object.keys(songs).length===0) throw new Error('Die Datei enthält keine Lieder.');
   const lists = (Array.isArray(data.lists) ? data.lists : [])
     .filter(l=>l && str(l.id) && str(l.name) && Array.isArray(l.songIds))
-    .map(l=>({id: str(l.id), name: str(l.name), songIds: l.songIds.map(str).filter(id=>songs[id])}));
+    .map(l=>({id: str(l.id), name: str(l.name), songIds: l.songIds.map(str).filter(id=>songs[id]), ...(l.custom===true ? {custom: true} : {})}));
   const tagCategories = (Array.isArray(data.tagCategories) ? data.tagCategories : [])
     .filter(c=>c && str(c.id) && str(c.name)).map(c=>({id: str(c.id), name: str(c.name)}));
   const tags = (Array.isArray(data.tags) ? data.tags : [])
@@ -764,7 +766,9 @@ function analyzeImport(current, incoming){
   return r;
 }
 function sameList(a, b){
-  return a.name===b.name && a.songIds.length===b.songIds.length && a.songIds.every((id,i)=>id===b.songIds[i]);
+  if(a.name!==b.name || !!a.custom!==!!b.custom || a.songIds.length!==b.songIds.length) return false;
+  // Alphabetische Listen: die gespeicherte Reihenfolge ist egal
+  return a.custom ? a.songIds.every((id,i)=>id===b.songIds[i]) : a.songIds.every(id=>b.songIds.includes(id));
 }
 
 // Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
@@ -1417,7 +1421,7 @@ async function shareSongs({name, songs, lists, collection}){
 const BACKUP_TYPE = 'lyrics-liste-backup', BACKUP_VERSION = 1;
 // Einstellungen, die mitkommen (Rohwerte aus localStorage). Neue Einstellungen hier ergänzen.
 function backupKeys(){
-  return [LS_FONT_SIZE, LS_SHOW_SCORES, LS_SHOW_CHORDS, LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_THEME, LS_AUSWAHL,
+  return [LS_FONT_SIZE, LS_FAV_CUSTOM, LS_SHOW_SCORES, LS_SHOW_CHORDS, LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_THEME, LS_AUSWAHL,
     LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED];
 }
 // Davon je Lied gespeichert: {id: …} bzw. {id#Fassung: …}
@@ -1534,18 +1538,19 @@ function BackupDialog({backup, device, onReset, onAdd, onSaveFirst, onCancel}){
   );
 }
 
-function ShareChooser({collection, myLists, favorites, mode, onShare, onClose}){
+function ShareChooser({collection, myLists, favorites, favCustom, mode, onShare, onClose}){
   const book = mode==='book';
   const [withChords,setWithChords] = useState(false);
   const [withNotes,setWithNotes] = useState(false);
   const songs = collection.songs;
   const options = [
     {label: 'Alle Lieder', songs: Object.values(songs), lists: collection.lists},
-    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: [], ordered: true},
-    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l], ordered: !!l.edited})),
+    {label: '★ Favoriten', songs: favorites.map(id=>songs[id]).filter(Boolean), lists: [], ordered: favCustom},
+    ...collection.lists.map(l=>({label: l.name, songs: l.songIds.map(id=>songs[id]).filter(Boolean), lists: [l], ordered: !!l.custom})),
     ...myLists.map(l=>{
       const present = l.songIds.filter(id=>songs[id]);
-      return {label: l.name, songs: present.map(id=>songs[id]), lists: [{id: l.id, name: l.name, songIds: present}], ordered: true};
+      return {label: l.name, songs: present.map(id=>songs[id]), ordered: !!l.custom,
+        lists: [{id: l.id, name: l.name, songIds: present, ...(l.custom ? {custom: true} : {})}]};
     })
   ].filter(o=>o.songs.length);
   return (
@@ -1907,7 +1912,7 @@ function ClearAllConfirm({hasOwnLists, onConfirm, onCancel}){
     confirmLabel="Entfernen" danger onConfirm={onConfirm} onCancel={onCancel} />;
 }
 
-function HomeView({collection, myLists, favorites, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
+function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
   const [showClear,setShowClear] = useState(false);
   const [showNewCat,setShowNewCat] = useState(false);
   const [showNewList,setShowNewList] = useState(false);
@@ -2007,7 +2012,7 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
         confirmLabel="Endgültig entfernen" danger
         onConfirm={()=>{ setShowPurge(false); onPurge(); }}
         onCancel={()=>setShowPurge(false)} />}
-      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites} mode={showShare}
+      {showShare && <ShareChooser collection={collection} myLists={myLists} favorites={favorites} favCustom={favCustom} mode={showShare}
         onShare={sel=>{ const mode = showShare; setShowShare(false); onShare(sel, mode); }}
         onClose={()=>setShowShare(false)} />}
       {showNewCat && <PromptDialog title="Neue Tag-Kategorie" label="Name der Kategorie" placeholder="z.B. Thema, Anlass, Kirchenjahr"
@@ -2023,15 +2028,15 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
 }
 
 // Mitgeschickte Liste in der Listenansicht: bearbeitbar wie eine eigene (own), aber als
-// mitgeschickt markiert (shared). Unbearbeitet alphabetisch, nach dem ersten Ändern eigene Reihenfolge.
+// mitgeschickt markiert (shared).
 function sharedListView(l){
   return l ? {...l, own: true, shared: true} : null;
 }
 
-// Eigene Listen in eigener Reihenfolge, mitgeschickte alphabetisch, bis sie geändert werden
+// Immer alphabetisch, ausser die Liste hat „Eigene Sortierung“ (custom): dann in der Reihenfolge von songIds
 function listSongs(list, songs){
   const present = list.songIds.map(id=>songs[id]).filter(Boolean);
-  return (list.own && !list.shared) || list.edited ? present : sortSongs(present);
+  return list.custom ? present : sortSongs(present);
 }
 
 function ListView({list, songs, query, onQueryChange, onBack, onOpenSong, onPrint, onUpdate, onDelete, onNewSong, onShare, onClearAll, hasOwnLists, extraItems, extra}){
@@ -2052,6 +2057,11 @@ function ListView({list, songs, query, onQueryChange, onBack, onOpenSong, onPrin
     [ids[index], ids[target]] = [ids[target], ids[index]];
     onUpdate({...list, songIds: [...ids, ...list.songIds.filter(id=>!songs[id])]});
   }
+  // Eigene Sortierung ein/aus. songIds behält die eigene Reihenfolge auch, solange alphabetisch gezeigt wird.
+  function toggleCustom(){
+    const ids = list.shared && !list.edited ? [...orderedSongs.map(s=>s.id), ...list.songIds.filter(id=>!songs[id])] : list.songIds;
+    onUpdate({...list, songIds: ids, custom: !list.custom});
+  }
   function remove(id){
     onUpdate({...list, songIds: list.songIds.filter(x=>x!==id)});
   }
@@ -2064,7 +2074,9 @@ function ListView({list, songs, query, onQueryChange, onBack, onOpenSong, onPrin
           list.id===ALL_ID && {label: '+ Neues Lied', onClick: onNewSong},
           orderedSongs.length>0 && {label: '🖨 Drucken / Anzeigen', onClick: onPrint},
           orderedSongs.length>0 && {label: '📤 Liste weitergeben', onClick: ()=>onShare({name: list.name, songs: orderedSongs,
-            lists: list.id===ALL_ID || list.id===FAV_ID ? [] : [{id: list.id, name: list.name, songIds: orderedSongs.map(s=>s.id)}]})},
+            lists: list.id===ALL_ID || list.id===FAV_ID ? [] : [{id: list.id, name: list.name, songIds: orderedSongs.map(s=>s.id), ...(list.custom ? {custom: true} : {})}]})},
+          list.own && orderedSongs.length>1 && {label: (list.custom ? '☑' : '☐') + ' Eigene Sortierung',
+            sub: list.custom ? 'Reihenfolge mit ↑ ↓ ändern' : 'jetzt alphabetisch', onClick: toggleCustom},
           list.own && !list.fixed && {label: '✎ Liste umbenennen', onClick: ()=>setShowRename(true)},
           !list.fixed && list.id!==ALL_ID && {label: '🗑 Liste löschen', onClick: ()=>setShowDelete(true)},
           list.id===ALL_ID && orderedSongs.length>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
@@ -2092,10 +2104,10 @@ function ListView({list, songs, query, onQueryChange, onBack, onOpenSong, onPrin
                 {listSubline(s) && <span className="artist">{listSubline(s)}</span>}
               </div>
               {list.own ? <React.Fragment>
-                <button className="reorder-btn" title="Nach oben" disabled={i===0}
-                  onClick={e=>{ e.stopPropagation(); move(i,-1); }}>&#8593;</button>
-                <button className="reorder-btn" title="Nach unten" disabled={i===orderedSongs.length-1}
-                  onClick={e=>{ e.stopPropagation(); move(i,1); }}>&#8595;</button>
+                {list.custom && <button className="reorder-btn" title="Nach oben" disabled={i===0}
+                  onClick={e=>{ e.stopPropagation(); move(i,-1); }}>&#8593;</button>}
+                {list.custom && <button className="reorder-btn" title="Nach unten" disabled={i===orderedSongs.length-1}
+                  onClick={e=>{ e.stopPropagation(); move(i,1); }}>&#8595;</button>}
                 <button className="reorder-btn" title="Aus Liste entfernen"
                   onClick={e=>{ e.stopPropagation(); remove(s.id); }}>&#10005;</button>
               </React.Fragment>
@@ -4299,6 +4311,7 @@ function App(){
     const f = loadJSON(LS_FAVORITES, []);
     return Array.isArray(f) ? f.filter(x=>typeof x==='string') : [];
   });
+  const [favCustom,setFavCustom] = useState(()=>loadJSON(LS_FAV_CUSTOM, false)===true);
   const [fontIndex,setFontIndex] = useState(()=>{
     const i = loadJSON(LS_FONT_SIZE, DEFAULT_FONT_INDEX);
     return Number.isInteger(i) && i>=0 && i<FONT_SCALES.length ? i : DEFAULT_FONT_INDEX;
@@ -4338,6 +4351,7 @@ function App(){
   },[]);
   useEffect(()=>{ localStorage.setItem(LS_MY_LISTS, JSON.stringify(myLists)); },[myLists]);
   useEffect(()=>{ try{ localStorage.setItem(LS_FAVORITES, JSON.stringify(favorites)); }catch(e){} },[favorites]);
+  useEffect(()=>{ try{ localStorage.setItem(LS_FAV_CUSTOM, JSON.stringify(favCustom)); }catch(e){} },[favCustom]);
   useEffect(()=>{ try{ localStorage.setItem(LS_FONT_SIZE, JSON.stringify(fontIndex)); }catch(e){} },[fontIndex]);
 
   // Listen, Suche und Druck sehen je Lied die erste Version (flach, flatSong); gespeichert und
@@ -4347,7 +4361,7 @@ function App(){
   const myList = myLists.find(l=>l.id===activeListId);
   const activeList = !collection ? null
     : activeListId===ALL_ID ? {id: ALL_ID, name: 'Alle Lieder', songIds: Object.keys(songs)}
-    : activeListId===FAV_ID ? {id: FAV_ID, name: 'Favoriten', songIds: favorites, own: true, fixed: true}
+    : activeListId===FAV_ID ? {id: FAV_ID, name: 'Favoriten', songIds: favorites, own: true, fixed: true, custom: favCustom}
     : myList ? {...myList, own: true}
     : sharedListView(collection.lists.find(l=>l.id===activeListId));
   // Alle Listen (eigene und mitgeschickte), z.B. für „Zu Liste hinzufügen“
@@ -4471,6 +4485,7 @@ function App(){
       const i = loadJSON(LS_FONT_SIZE, DEFAULT_FONT_INDEX), t = loadJSON(LS_THEME, 'auto');
       setFontIndex(Number.isInteger(i) && i>=0 && i<FONT_SCALES.length ? i : DEFAULT_FONT_INDEX);
       setTheme(THEMES[t] ? t : 'auto');
+      setFavCustom(loadJSON(LS_FAV_CUSTOM, false)===true);
       toneStyle = loadJSON(LS_KLANG, 'stimme')==='orgel' ? 'orgel' : 'stimme';
     }
     collRef.current = next.collection;
@@ -4502,7 +4517,7 @@ function App(){
   async function updateSharedList(id, change){
     const lists = collection.lists.map(l=>{
       if(l.id!==id) return l;
-      const base = l.edited ? l : {...l, songIds: [...sortSongs(l.songIds.map(x=>songs[x]).filter(Boolean)).map(x=>x.id),
+      const base = l.edited || l.custom ? l : {...l, songIds: [...sortSongs(l.songIds.map(x=>songs[x]).filter(Boolean)).map(x=>x.id),
         ...l.songIds.filter(x=>!songs[x])]};
       return {...change(base), id, edited: true, updated: nowStamp()};
     });
@@ -4562,13 +4577,13 @@ function App(){
   function toggleFavorite(songId){
     setFavorites(prev=>prev.includes(songId) ? prev.filter(x=>x!==songId) : [...prev, songId]);
   }
-  function updateMyList({id, name, songIds}){
-    if(id===FAV_ID){ setFavorites(songIds); return; }
+  function updateMyList({id, name, songIds, custom}){
+    if(id===FAV_ID){ setFavorites(songIds); setFavCustom(!!custom); return; }
     if(collection && collection.lists.some(l=>l.id===id)){
-      updateSharedList(id, l=>({...l, name, songIds}));
+      updateSharedList(id, l=>({...l, name, songIds, custom: !!custom}));
       return;
     }
-    setMyLists(prev=>prev.map(l=>l.id===id ? {id, name, songIds} : l));
+    setMyLists(prev=>prev.map(l=>l.id===id ? {id, name, songIds, ...(custom ? {custom: true} : {})} : l));
   }
   // Liste löschen (eigene oder mitgeschickte); withSongs löscht auch ihre Lieder vom Gerät.
   async function deleteList(withSongs){
@@ -4649,7 +4664,7 @@ function App(){
       fontIndex={fontIndex} onFontChange={changeFont} />;
   }
   else {
-    view = <HomeView collection={viewColl} myLists={myLists} favorites={favorites}
+    view = <HomeView collection={viewColl} myLists={myLists} favorites={favorites} favCustom={favCustom}
       theme={theme} onThemeChange={setTheme} onRestore={restore} onPurge={purgeTrash}
       query={searchQuery} onQueryChange={setSearchQuery}
       onOpenSong={id=>{ setActiveListId(null); setActiveSongId(id); setPhase('song'); }}
