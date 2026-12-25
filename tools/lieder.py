@@ -47,23 +47,30 @@ def empty_collection():
 
 
 # ---------------------------------------------------------------- Aufbau eines Liedes (seit 15.12.2026)
-# In der Datei: Lied {id, title, writers, tags, updated, versions}
+# In der Datei: Lied {id, title, writers, rights?, tags, updated, versions}
 #   Version {name, performer, year, lyrics, link?, arrangements?}
-#     Arrangement {name, musicxml?, voices?, scores?, chords?}
+#     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}
 #       Akkorde {name, chords, capo?}
 # Die Befehle hier arbeiten wie bisher mit einem flachen Lied: erste Version (performer, year, lyrics, link),
 # erstes Arrangement (scores, voices, musicxml, Name in arrangementName), dessen erste Akkorde (chords, capo)
 # und die weiteren Arrangements der ersten Version in arrangements (je mit eigenen chords).
+# Rechte (rights = {status?, note?}): am Lied in rights, am ersten Arrangement flach in arrangementRights.
 # Weitere Versionen und Akkord-Varianten liegen unverändert in _rest. load() macht flach, save() baut zurück.
 
 DEFAULT_NAME = 'Standard'
 MEDIA_KEYS = ('scores', 'voices', 'musicxml')
+RIGHTS = {'gemeinfrei': 'Gemeinfrei', 'geschuetzt': 'Urheberrechtlich geschützt (©)', 'eigen': 'Eigenes Werk',
+          'erlaubnis': 'Geschützt, mit Erlaubnis / Lizenz', 'frei': 'Freie Lizenz', 'unklar': 'Unklar'}   # wie in der App
+
+
+def rights_text(r):
+    return ' · '.join(x for x in (RIGHTS.get((r or {}).get('status')), (r or {}).get('note')) if x)
 
 
 def flatten_song(s):
     if not isinstance(s.get('versions'), list) or not s['versions']:
         return s                                    # alte flache Datei
-    out = {k: s[k] for k in ('id', 'title', 'writers', 'tags', 'updated', 'edited') if k in s}
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'tags', 'updated', 'edited') if k in s}
     v = s['versions'][0]
     out.update(performer=v.get('performer', ''), year=v.get('year', ''), lyrics=v.get('lyrics', ''))
     if v.get('link'):
@@ -73,6 +80,8 @@ def flatten_song(s):
     if arrs:
         a = arrs[0]
         out.update({k: a[k] for k in MEDIA_KEYS if a.get(k)})
+        if a.get('rights'):
+            out['arrangementRights'] = a['rights']
         if a.get('name') and a['name'] != DEFAULT_NAME:
             out['arrangementName'] = a['name']
         ch = a.get('chords') or []
@@ -100,12 +109,14 @@ def fold_song(s):
         return ok
     main = {'name': s.get('arrangementName') or DEFAULT_NAME}
     main.update({k: s[k] for k in MEDIA_KEYS if s.get(k)})
+    if s.get('arrangementRights'):
+        main['rights'] = s['arrangementRights']
     chords = ([{'name': rest.get('chords_name') or DEFAULT_NAME, 'chords': s['chords'], **({'capo': s['capo']} if s.get('capo') else {})}]
               if s.get('chords') else []) + list(rest.get('chords_more') or [])
     chords = fitting(chords, main['name'])
     if chords:
         main['chords'] = chords
-    arrs = [main] if (chords or any(s.get(k) for k in MEDIA_KEYS)) else []
+    arrs = [main] if (chords or main.get('rights') or any(s.get(k) for k in MEDIA_KEYS)) else []
     for a in s.get('arrangements') or []:
         a = dict(a)
         if '_rest' not in s and chords and 'chords' not in a:
@@ -120,7 +131,7 @@ def fold_song(s):
         v['link'] = s['link']
     if arrs:
         v['arrangements'] = arrs
-    out = {k: s[k] for k in ('id', 'title', 'writers', 'tags', 'updated') if k in s}
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'tags', 'updated') if k in s}
     out.setdefault('writers', '')
     out['versions'] = [v] + list(rest.get('versions') or [])
     return out
@@ -862,6 +873,8 @@ def cmd_uebersicht(args, data):
               + (f' | MusicXML: {len(s["musicxml"].encode()) // 1024} KB' if s.get('musicxml') else '')
               + (f' | Arrangements: {arrangements_info(s)}' if s.get('arrangements') else '')
               + (f' | {rest_info(s)}' if rest_info(s) else '')
+              + (f' | Rechte: {rights_text(s["rights"])}' if s.get('rights') else '')
+              + (f' | Rechte Arrangement: {rights_text(s["arrangementRights"])}' if s.get('arrangementRights') else '')
               + (' | Link' if s.get('link') else '')
               + (f' | Listen: {", ".join(lists)}' if lists else '')
               + (f' | Tags: {", ".join(tag_names(data, s))}' if s.get('tags') else ''))
@@ -1439,7 +1452,8 @@ def arrangements_info(s):
     parts = [f'{main_arrangement(s)} (Haupt)']
     for a in s.get('arrangements', []):
         what = [w for w in ('Noten' if a.get('musicxml') else '', 'Notenbild' if a.get('scores') else '',
-                            f'Stimmen: {", ".join(v["name"] for v in a.get("voices", []))}' if a.get('voices') else '') if w]
+                            f'Stimmen: {", ".join(v["name"] for v in a.get("voices", []))}' if a.get('voices') else '',
+                            f'Rechte: {rights_text(a["rights"])}' if a.get('rights') else '') if w]
         parts.append(f'{a["name"]} [{", ".join(what)}]')
     return ', '.join(parts)
 
@@ -1461,6 +1475,9 @@ def keep_arrangements(song, old):
         song['arrangements'] = old['arrangements']
     if old and old.get('arrangementName'):
         song['arrangementName'] = old['arrangementName']
+    for key in ('rights', 'arrangementRights'):
+        if old and old.get(key):
+            song[key] = old[key]
     if old and old.get('_rest'):                     # weitere Versionen, Akkord-Varianten, Namen
         song['_rest'] = old['_rest']
 
@@ -1545,7 +1562,8 @@ def cmd_ignorieren(args, data):
 # ---------------------------------------------------------------- Aus der App übernehmen
 
 APP_FIELDS = (('title', 'Titel'), ('performer', 'Interpret'), ('writers', 'Songwriter'), ('year', 'Jahr'), ('lyrics', 'Text'))
-APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 'Arrangements'))
+APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 'Arrangements'),
+              ('rights', 'Rechte'), ('arrangementRights', 'Rechte am Arrangement'))
 REST_NAME = 'weitere Versionen/Akkord-Varianten/Namen'   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
 
 
@@ -1620,7 +1638,7 @@ def cmd_uebernehmen(args, data):
         if args.alle or s['id'] in wanted:
             song = {k: (s.get(k) or '') for k in ('id', 'title', 'writers', 'performer', 'year', 'lyrics')}
             song['updated'] = s.get('updated') or now_stamp()
-            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName', '_rest'):
+            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName', 'rights', 'arrangementRights', '_rest'):
                 if s.get(extra):
                     song[extra] = s[extra]
             if s.get('tags'):
@@ -1643,8 +1661,9 @@ def cmd_uebernehmen(args, data):
         if s['id'] in wanted or (args.alle and 'MAC_NEUER' not in diffs):
             for key, _ in APP_FIELDS:
                 old[key] = s.get(key) or ''
-            if s.get('musicxml'):
-                old['musicxml'] = s['musicxml']
+            for key in ('musicxml', 'rights', 'arrangementRights'):
+                if s.get(key):
+                    old[key] = s[key]
             if s.get('arrangements'):
                 old['arrangements'] = s['arrangements']
                 old.pop('arrangementName', None)
