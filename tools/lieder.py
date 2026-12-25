@@ -70,7 +70,7 @@ def rights_text(r):
 def flatten_song(s):
     if not isinstance(s.get('versions'), list) or not s['versions']:
         return s                                    # alte flache Datei
-    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'tags', 'updated', 'edited') if k in s}
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'partial', 'tags', 'updated', 'edited') if k in s}
     v = s['versions'][0]
     out.update(performer=v.get('performer', ''), year=v.get('year', ''), lyrics=v.get('lyrics', ''))
     if v.get('link'):
@@ -131,7 +131,7 @@ def fold_song(s):
         v['link'] = s['link']
     if arrs:
         v['arrangements'] = arrs
-    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'tags', 'updated') if k in s}
+    out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'partial', 'tags', 'updated') if k in s}
     out.setdefault('writers', '')
     out['versions'] = [v] + list(rest.get('versions') or [])
     return out
@@ -1567,6 +1567,26 @@ APP_EXTRAS = (('chords', 'Akkorde'), ('musicxml', 'MusicXML'), ('arrangements', 
 REST_NAME = 'weitere Versionen/Akkord-Varianten/Namen'   # nur übernehmen, wenn die Datei sie hat; nie ausgeben
 
 
+def complete_partial(song, old):
+    """Nach Rechten ausgewählte Datei (partial): Arrangements, die auf dem Mac da sind und in der Datei
+    fehlen, bleiben erhalten (wie completePartial in der App)."""
+    if not song.get('partial') or not old:
+        return song
+    mac = {v.get('name'): v for v in fold_song(old).get('versions') or []}
+    versions = []
+    for v in song.get('versions') or []:
+        mine = v.get('arrangements') or []
+        have = mac.get(v.get('name'), {})
+        before = have.get('arrangements') or []
+        if have.get('lyrics') != v.get('lyrics'):   # Akkorde passen nur zum gleichen Text
+            before = [{k: x for k, x in a.items() if k != 'chords'} for a in before]
+        by_name = {a.get('name'): a for a in mine}
+        names = {a.get('name') for a in before}
+        merged = [by_name.get(a.get('name'), a) for a in before] + [a for a in mine if a.get('name') not in names]
+        versions.append({**v, 'arrangements': merged} if merged else v)
+    return {**song, 'versions': versions}
+
+
 def cmd_uebernehmen(args, data):
     """Lieder aus einer Datei, die ein Familienmitglied aus der App weitergegeben hat, zeigen
     und auf Wunsch übernehmen: neue Lieder anlegen, geänderte Angaben/Texte übernehmen."""
@@ -1577,7 +1597,8 @@ def cmd_uebernehmen(args, data):
         raise Fehler(f'{path}: nicht lesbar ({err})')
     if incoming.get('type') not in FILE_TYPES or not isinstance(incoming.get('songs'), list):
         raise Fehler(f'{path.name} ist keine Lieder-Datei der Lyrics-Liste.')
-    incoming['songs'] = [flatten_song(s) for s in incoming['songs'] if isinstance(s, dict)]
+    incoming['songs'] = [flatten_song(complete_partial(s, find_song(data, s.get('id'))))
+                         for s in incoming['songs'] if isinstance(s, dict)]
     wanted = set(args.id or [])
     new, changed, same = [], [], 0
     for s in incoming['songs']:
@@ -1638,7 +1659,7 @@ def cmd_uebernehmen(args, data):
         if args.alle or s['id'] in wanted:
             song = {k: (s.get(k) or '') for k in ('id', 'title', 'writers', 'performer', 'year', 'lyrics')}
             song['updated'] = s.get('updated') or now_stamp()
-            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName', 'rights', 'arrangementRights', '_rest'):
+            for extra in ('scores', 'voices', 'link', 'chords', 'capo', 'musicxml', 'arrangements', 'arrangementName', 'rights', 'arrangementRights', 'partial', '_rest'):
                 if s.get(extra):
                     song[extra] = s[extra]
             if s.get('tags'):
