@@ -42,6 +42,14 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   wiederherstellen“ (`RestoreDialog`/`restoreSongs`, setzt Lieder an ihre Stelle zurück, legt
   mitgelöschte mitgeschickte Listen neu an) und „Gelöschte endgültig entfernen“. Kommt ein
   gelöschtes Lied mit einer Lieder-Datei, verlässt es den Papierkorb.
+- **Backup** (Entscheid 25.12.2026, getrennt vom Weitergeben): Startseite ⋯ → „💾 Backup erstellen“ (`backupFile`,
+  über `shareFiles` ohne Begleittext, z.B. in iCloud Drive) sichert alles auf dem Gerät in `lieder-backup-….json`:
+  `{type: "lyrics-liste-backup", version: 1, created, app, collection (samt trash, Tags, edited), myLists, favorites,
+  settings}`; `settings` = Rohwerte aus `localStorage` der Schlüssel in `backupKeys()` – **neue Einstellungen dort
+  ergänzen** (je Lied gespeicherte auch in `backupSongKeys()`). Bug-Melder-Daten gehören nicht dazu. „⏪ Backup einlesen“ und
+  „Lieder importieren“ nehmen dieselbe Dateiauswahl, `isBackup` erkennt die Art. `BackupDialog`: „Nur Fehlendes ergänzen“
+  (`addFromBackup`: Vorhandenes bleibt unverändert, auch gelöschte Lieder aus dem Backup kommen zurück) oder „Alles auf diesen
+  Stand zurücksetzen“ (mit Rückfrage und „Zuerst den jetzigen Stand sichern“); leeres Gerät: nur „Einlesen“.
 
 **Mitgeschickte Listen** (aus einer Lieder-Datei, `collection.lists`) darf jeder auf seinem Gerät
 ändern wie eigene (Entscheid 15.11.2026): Lieder hinzufügen/entfernen/verschieben, umbenennen,

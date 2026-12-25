@@ -381,7 +381,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-21-11';
+const APP_VERSION = '2026-12-25';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1412,6 +1412,128 @@ async function shareSongs({name, songs, lists, collection}){
 }
 
 
+// ---------- Backup: alles auf diesem Gerät in einer Datei (nur für den Besitzer des Geräts, nicht zum
+// Weitergeben): Sammlung samt Papierkorb, eigene Listen, Favoriten und Einstellungen.
+const BACKUP_TYPE = 'lyrics-liste-backup', BACKUP_VERSION = 1;
+// Einstellungen, die mitkommen (Rohwerte aus localStorage). Neue Einstellungen hier ergänzen.
+function backupKeys(){
+  return [LS_FONT_SIZE, LS_SHOW_SCORES, LS_SHOW_CHORDS, LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_THEME, LS_AUSWAHL,
+    LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED];
+}
+// Davon je Lied gespeichert: {id: …} bzw. {id#Fassung: …}
+function backupSongKeys(){ return [LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_AUSWAHL]; }
+
+function backupFile({collection, myLists, favorites}){
+  const settings = {};
+  backupKeys().forEach(k=>{ const v = localStorage.getItem(k); if(v!==null) settings[k] = v; });
+  const now = new Date(), p = n=>String(n).padStart(2,'0');
+  const data = {type: BACKUP_TYPE, version: BACKUP_VERSION, created: nowStamp(), app: APP_VERSION,
+    collection: collection || {created: '', lists: [], songs: {}}, myLists, favorites, settings};
+  const name = `lieder-backup-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`;
+  return new File([JSON.stringify(data)], name, {type: 'application/json'});
+}
+function isBackup(text){ return /^\s*\{\s*"type"\s*:\s*"lyrics-liste-backup"/.test(text); }
+function parseBackup(text){
+  let d;
+  try{ d = JSON.parse(text); }
+  catch(e){ throw new Error('Das Backup ist beschädigt oder unvollständig.'); }
+  if(d.version > BACKUP_VERSION) throw new Error('Dieses Backup stammt aus einer neueren App-Version. Bitte zuerst die App neu laden.');
+  const c = d.collection, isObj = x=>!!x && typeof x==='object' && !Array.isArray(x);
+  if(!isObj(c) || !isObj(c.songs)) throw new Error('Das Backup ist beschädigt oder unvollständig.');
+  const listsOf = x=>(Array.isArray(x) ? x : []).filter(l=>l && str(l.id) && str(l.name) && Array.isArray(l.songIds))
+    .map(l=>({...l, songIds: l.songIds.filter(id=>typeof id==='string')}));
+  const named = x=>(Array.isArray(x) ? x : []).filter(t=>t && str(t.id) && str(t.name));
+  const trash = {};
+  Object.entries(isObj(c.trash) ? c.trash : {}).forEach(([id, e])=>{
+    if(e && e.song) trash[id] = {...e, deletedAt: str(e.deletedAt), lists: Array.isArray(e.lists) ? e.lists : []};
+  });
+  const collection = migrateCollection({...c, created: str(c.created), lists: listsOf(c.lists), trash,
+    tagCategories: named(c.tagCategories), tags: named(c.tags)});
+  if(Object.keys(collection.songs).length < Object.keys(c.songs).length) throw new Error('Das Backup enthält unlesbare Lieder. Es wurde nichts geändert.');
+  const settings = {};
+  backupKeys().forEach(k=>{
+    const v = isObj(d.settings) ? d.settings[k] : null;
+    if(typeof v==='string') try{ JSON.parse(v); settings[k] = v; }catch(e){}
+  });
+  return {created: str(d.created), collection, myLists: listsOf(d.myLists),
+    favorites: (Array.isArray(d.favorites) ? d.favorites : []).filter(x=>typeof x==='string'), settings};
+}
+// „Nur Fehlendes ergänzen“: Was auf dem Gerät ist, bleibt unverändert. Dazu kommen fehlende Lieder (auch
+// inzwischen gelöschte), Listen, Tags und Favoriten; Tonart, Auswahl usw. nur für die neu dazugekommenen Lieder.
+function addFromBackup(device, backup){
+  const cur = device.collection || {created: backup.collection.created, lists: [], songs: {}};
+  const b = backup.collection;
+  const added = Object.keys(b.songs).filter(id=>!cur.songs[id]), isNew = new Set(added);
+  const songs = {...cur.songs}, trash = {...(cur.trash || {})};
+  added.forEach(id=>{ songs[id] = b.songs[id]; delete trash[id]; });
+  const missing = (have, more)=>[...(have || []), ...(more || []).filter(x=>!(have || []).some(y=>y.id===x.id))];
+  // Neu dazugekommene Lieder auch in vorhandene mitgeschickte Listen zurücksetzen
+  const lists = cur.lists.map(l=>{
+    const f = b.lists.find(x=>x.id===l.id);
+    const back = f ? f.songIds.filter(id=>isNew.has(id) && !l.songIds.includes(id)) : [];
+    if(!back.length) return l;
+    const songIds = [...l.songIds];
+    back.forEach(id=>songIds.splice(Math.min(f.songIds.indexOf(id), songIds.length), 0, id));
+    return {...l, songIds};
+  });
+  const known = new Set([...cur.lists, ...device.myLists].map(l=>l.id));
+  const newShared = b.lists.filter(l=>!known.has(l.id)), newOwn = backup.myLists.filter(l=>!known.has(l.id));
+  const settings = {};
+  backupSongKeys().forEach(k=>{
+    const from = backup.settings[k] ? JSON.parse(backup.settings[k]) : null;
+    if(!from || typeof from!=='object') return;
+    const map = {...(loadJSON(k, {}) || {})};
+    Object.keys(from).forEach(key=>{ if(isNew.has(key.split('#')[0])) map[key] = from[key]; });
+    settings[k] = JSON.stringify(map);
+  });
+  return {added: added.length, addedLists: newShared.length + newOwn.length, settings,
+    collection: {...cur, songs, trash, lists: [...lists, ...newShared],
+      tagCategories: missing(cur.tagCategories, b.tagCategories), tags: missing(cur.tags, b.tags)},
+    myLists: [...device.myLists, ...newOwn],
+    favorites: [...new Set([...device.favorites, ...backup.favorites])]};
+}
+
+function BackupDialog({backup, device, onReset, onAdd, onSaveFirst, onCancel}){
+  const [confirmReset,setConfirmReset] = useState(false);
+  const c = device.collection;
+  const empty = !(c && (Object.keys(c.songs).length || Object.keys(c.trash || {}).length)) && !device.myLists.length;
+  const add = useMemo(()=>addFromBackup(device, backup), [device.collection, device.myLists, device.favorites, backup]);
+  const n = Object.keys(backup.collection.songs).length, nLists = backup.collection.lists.length + backup.myLists.length;
+  const listen = k=>k + ' ' + (k===1 ? 'Liste' : 'Listen');
+  if(confirmReset) return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Wirklich alles zurücksetzen?</h3>
+        <p>Alles auf diesem Gerät wird durch das Backup vom {formatStamp(backup.created)} ersetzt. Was seither dazugekommen
+          oder geändert worden ist, geht verloren.</p>
+        <button className="btn-new-list" onClick={onSaveFirst}>💾 Zuerst den jetzigen Stand sichern</button>
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={()=>setConfirmReset(false)}>Zurück</button>
+          <button className="btn btn-danger" onClick={onReset}>Zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <div className="overlay" onClick={onCancel}>
+      <div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>Backup einlesen</h3>
+        <p>Backup vom {formatStamp(backup.created)}: {lieder(n)}, {listen(nLists)}.</p>
+        {!empty && <div className="picker-list">
+          <div className="picker-item" onClick={onAdd}>Nur Fehlendes ergänzen
+            <div className="artist">{lieder(add.added)} und {listen(add.addedLists)} kommen dazu. Was auf dem Gerät ist, bleibt, wie es ist.</div></div>
+          <div className="picker-item" onClick={()=>setConfirmReset(true)}>Alles auf diesen Stand zurücksetzen
+            <div className="artist">Lieder, Listen, Favoriten und Einstellungen sind danach genau wie im Backup.</div></div>
+        </div>}
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          {empty && <button className="btn btn-primary" onClick={onReset}>Einlesen</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ShareChooser({collection, myLists, favorites, mode, onShare, onClose}){
   const book = mode==='book';
   const [withChords,setWithChords] = useState(false);
@@ -1785,7 +1907,7 @@ function ClearAllConfirm({hasOwnLists, onConfirm, onCancel}){
     confirmLabel="Entfernen" danger onConfirm={onConfirm} onCancel={onCancel} />;
 }
 
-function HomeView({collection, myLists, favorites, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
+function HomeView({collection, myLists, favorites, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
   const [showClear,setShowClear] = useState(false);
   const [showNewCat,setShowNewCat] = useState(false);
   const [showNewList,setShowNewList] = useState(false);
@@ -1809,6 +1931,8 @@ function HomeView({collection, myLists, favorites, theme, onThemeChange, onResto
           {label: '📥 Lieder importieren', onClick: openFile},
           songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
           songCount>0 && {label: '📖 Liederheft für Gäste', onClick: ()=>setShowShare('book')},
+          (songCount>0 || trashCount>0 || myLists.length>0) && {label: '💾 Backup erstellen', onClick: onBackup},
+          {label: '⏪ Backup einlesen', onClick: openFile},
           songCount>0 && {label: '🗑 Alle Lieder entfernen', onClick: ()=>setShowClear(true)},
           trashCount>0 && {label: `♻ Gelöschte wiederherstellen (${trashCount})`, onClick: ()=>setShowRestore(true)},
           trashCount>0 && {label: `✕ Gelöschte endgültig entfernen (${trashCount})`, onClick: ()=>setShowPurge(true)},
@@ -4200,6 +4324,9 @@ function App(){
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
   const [songbook,setSongbook] = useState(null);
+  const [pendingBackup,setPendingBackup] = useState(null);
+  const [backupRetry,setBackupRetry] = useState(null);   // Dateien, wenn iOS das Teilen erst nach neuem Tipp erlaubt
+  const [notice,setNotice] = useState('');
   const [importError,setImportError] = useState('');
   const [saveError,setSaveError] = useState('');
 
@@ -4303,7 +4430,8 @@ function App(){
   async function handleImportFile(file){
     try{
       const text = await readFileAsText(file);
-      setPendingImport(parseCollection(text));
+      if(isBackup(text)) setPendingBackup(parseBackup(text));
+      else setPendingImport(parseCollection(text));
     }catch(e){
       setImportError(e.message || 'Import fehlgeschlagen.');
     }
@@ -4321,6 +4449,37 @@ function App(){
     LS_LEGACY.forEach(k=>localStorage.removeItem(k));
     requestPersistentStorage();
     goHome();
+  }
+  async function createBackup(files){
+    try{
+      const r = await shareFiles(files || [backupFile({collection, myLists, favorites})], 'Backup Lyrics-Liste');
+      if(r && r.retry) setBackupRetry(r.retry);
+    }catch(e){ setSaveError('Das Backup konnte nicht erstellt werden: ' + (e.message || e)); }
+  }
+  // Backup einlesen: reset = genau der Stand aus dem Backup, sonst nur Fehlendes ergänzen
+  async function applyBackup(reset){
+    const b = pendingBackup;
+    const next = reset ? b : addFromBackup({collection, myLists, favorites}, b);
+    setPendingBackup(null);
+    try{ await saveCollection(next.collection); }   // erst speichern – klappt es nicht, bleibt alles beim Alten
+    catch(e){ setImportError(e.message || 'Das Backup konnte nicht gespeichert werden.'); return; }
+    try{
+      if(reset) backupKeys().forEach(k=>localStorage.removeItem(k));
+      Object.entries(next.settings).forEach(([k,v])=>localStorage.setItem(k, v));
+    }catch(e){}
+    if(reset){
+      const i = loadJSON(LS_FONT_SIZE, DEFAULT_FONT_INDEX), t = loadJSON(LS_THEME, 'auto');
+      setFontIndex(Number.isInteger(i) && i>=0 && i<FONT_SCALES.length ? i : DEFAULT_FONT_INDEX);
+      setTheme(THEMES[t] ? t : 'auto');
+      toneStyle = loadJSON(LS_KLANG, 'stimme')==='orgel' ? 'orgel' : 'stimme';
+    }
+    collRef.current = next.collection;
+    setCollection(next.collection); setMyLists(next.myLists); setFavorites(next.favorites);
+    requestPersistentStorage();
+    setSearchQuery('');
+    goHome();
+    setNotice(reset ? `Der Stand vom ${formatStamp(b.created)} ist wieder da: ${lieder(Object.keys(next.collection.songs).length)}.`
+      : `${lieder(next.added)} und ${next.addedLists} ${next.addedLists===1 ? 'Liste' : 'Listen'} ergänzt.`);
   }
   async function clearAll(){
     // Lieder kommen in den Papierkorb (wiederherstellbar); eigene Listen bleiben bewusst erhalten
@@ -4496,7 +4655,7 @@ function App(){
       onOpenSong={id=>{ setActiveListId(null); setActiveSongId(id); setPhase('song'); }}
       onShare={share} onNewSong={newSong}
       onOpenList={id=>{ setActiveListId(id); setListQuery(''); setPhase('list'); }}
-      onImportFile={handleImportFile}
+      onImportFile={handleImportFile} onBackup={()=>createBackup()}
       onClear={clearAll}
       onCreateMyList={createMyList}
       onOpenTagCategory={id=>{ setActiveCatId(id); setActiveListId(null); setPhase('tagcat'); }}
@@ -4512,6 +4671,14 @@ function App(){
       {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
         onImport={confirmImport}
         onCancel={()=>setPendingImport(null)} />}
+      {pendingBackup && <BackupDialog backup={pendingBackup} device={{collection, myLists, favorites}}
+        onReset={()=>applyBackup(true)} onAdd={()=>applyBackup(false)}
+        onSaveFirst={()=>createBackup()} onCancel={()=>setPendingBackup(null)} />}
+      {backupRetry && <Confirm title="Backup ist bereit" message="Tippe auf „Sichern“ und wähle dann „In Dateien sichern“."
+        confirmLabel="Sichern" onConfirm={()=>{ const f = backupRetry; setBackupRetry(null); createBackup(f); }}
+        onCancel={()=>setBackupRetry(null)} />}
+      {notice && <Confirm title="Backup eingelesen" message={notice} confirmLabel="OK"
+        onConfirm={()=>setNotice('')} onCancel={()=>setNotice('')} />}
       {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
       {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
         confirmLabel="OK"
