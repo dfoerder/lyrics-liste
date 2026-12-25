@@ -60,6 +60,7 @@ def empty_collection():
 DEFAULT_NAME = 'Standard'
 MEDIA_KEYS = ('scores', 'voices', 'musicxml')
 RIGHTS = {'gemeinfrei': 'Gemeinfrei', 'geschuetzt': 'Urheberrechtlich geschützt (©)', 'eigen': 'Eigenes Werk',
+          'ki': 'Eigenes Werk, mit Hilfe von KI',
           'erlaubnis': 'Geschützt, mit Erlaubnis / Lizenz', 'frei': 'Freie Lizenz', 'unklar': 'Unklar'}   # wie in der App
 
 
