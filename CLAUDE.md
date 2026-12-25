@@ -61,7 +61,8 @@ kommt mit dem nächsten Import zurück. Beim Weitergeben werden `edited`/`own`/`
 
 **Sortierung** (Entscheid 25.12.2026): Lieder stehen überall **alphabetisch**, auch in eigenen und mitgeschickten Listen,
 Favoriten, Druck und Liederheft (`listSongs`). Je Liste gibt es im Menü ⋯ die Option „Eigene Sortierung“ (`toggleCustom`,
-Feld `custom: true` an der Liste; Favoriten: `localStorage` `lyrics-favoriten-sortierung`), nur dann gibt es die Pfeile ↑ ↓.
+Feld `custom: true` an der Liste; Favoriten: `localStorage` `lyrics-favoriten-sortierung`), nur dann gibt es die Pfeile ↑ ↓
+und die Lieder sind nummeriert (`songNumbers`: Liste, Suche in der Liste, Liedtitel, Druck; das Liederheft nummeriert immer).
 `songIds` behält die eigene Reihenfolge auch bei ausgeschalteter Option – wieder einschalten holt sie zurück. `custom` reist
 mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge nur bei eigener Sortierung.
 
