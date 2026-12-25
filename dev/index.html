@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-7';
+const APP_VERSION = '2026-12-25-8';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -634,6 +634,12 @@ const RIGHTS_HELP = {
     was: 'Es ist noch nichts eingetragen.',
     wem: 'Wie geschützt: nur an Familie und enge Freunde.'}
 };
+// Hilfe für Arrangements, bei denen die Kategorie nicht offensichtlich ist
+const RIGHTS_ARR_HELP = [
+  ['Mit KI neu geschrieben', 'Wähle „Eigenes Werk“ und schreibe bei den Angaben „Satz mit KI erstellt“. In der Schweiz ist nur geschützt, was von einem Menschen stammt. An einem reinen KI-Satz hat also wohl niemand Rechte.'],
+  ['Aus einem anderen Satz abgeleitet', 'Zum Beispiel „2-stimmig“ aus einem Chorsatz. Wähle dieselbe Kategorie wie beim Chorsatz. Ist er geschützt, ist es auch die Ableitung.'],
+  ['Aus Noten abgeschrieben oder eingescannt', 'Das ist kein neuer Satz, auch wenn eine KI abgeschrieben hat. Es gilt dasselbe wie für die gedruckten Noten. Wer den Satz geschrieben hat, steht meist oben rechts auf dem Notenblatt.']
+];
 const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'frei'];
 function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
 function rightsKey(r){ return (r && r.status) || ''; }
@@ -1702,6 +1708,11 @@ function RightsHelp({onClose}){
             </div>
           );
         })}
+        <div className="rights-help">
+          <strong>Welche Kategorie passt zum Arrangement?</strong>
+          {RIGHTS_ARR_HELP.map(([t, x])=><div key={t}><b>{t}:</b> {x}</div>)}
+          <div>Ist das Lied selbst geschützt, darfst du auch einen eigenen Satz dazu nur im privaten Kreis weitergeben.</div>
+        </div>
         <p className="rights-source">Grundlage ist das Schweizer Urheberrechtsgesetz (Art. 19 Eigengebrauch, Art. 29 Schutzdauer). Das ist eine vereinfachte Übersicht und keine Rechtsberatung.</p>
         <div className="dialog-actions"><button className="btn btn-primary" onClick={onClose}>Schliessen</button></div>
       </div>
