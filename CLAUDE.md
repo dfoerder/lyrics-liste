@@ -68,9 +68,15 @@ mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge n
 
 **Rechte** (Entscheid 25.12.2026): `rights = {status?, note?}` am Lied (Text und Melodie) und getrennt an jedem Arrangement;
 `status` aus `RIGHTS` (gemeinfrei, geschuetzt, eigen, erlaubnis, frei, unklar; gleich in `lieder.py`), `note` frei (© …, CCLI-Nr.).
-Eingabe im `SongEditor` (`RightsField`), Anzeige klein unter dem Liedtext. Nur eine Notiz: Weitergeben und Liederheft richten
-sich nicht danach. Reist mit Lieder-Datei und Backup mit, zählt beim Import-Vergleich; ein Arrangement nur mit Rechten bleibt
-erhalten. `lieder.py`: flach `rights`/`arrangementRights`, `uebersicht` zeigt sie, `uebernehmen` übernimmt sie (nur wenn die
+Eingabe im `SongEditor` (`RightsField`), Anzeige klein unter dem Liedtext. Zweck: wissen, welche Lieder man an wen weitergeben
+darf; Hilfetexte je Kategorie in `RIGHTS_HELP` (Schweiz, URG Art. 19/29), Dialog `RightsHelp` („Hilfe“ am Feld und beim Weitergeben).
+**Weitergeben nach Rechten** (alle drei Wege: Startseite, Liste, Lied): `App.share` öffnet `ShareRights` – „Familie, enge Freunde“
+(alle Kategorien) oder „Andere Personen“ (`RIGHTS_OTHERS`: gemeinfrei, eigen, frei), danach je Kategorie an-/abwählbar; ohne
+Angabe zählt als eigene Kategorie. `filterByRights` lässt Lieder bzw. einzelne Arrangements (samt Akkorden) weg und setzt dann
+`partial: true` an Lied/Liste; `completePartial` (Import) und `complete_partial` (`lieder.py uebernehmen`) behalten deshalb, was auf
+dem Gerät schon da ist und in der Datei fehlt. Das Liederheft für Gäste richtet sich nicht nach den Rechten.
+Reist mit Lieder-Datei und Backup mit, zählt beim Import-Vergleich; ein Arrangement nur mit Rechten bleibt erhalten.
+`lieder.py`: flach `rights`/`arrangementRights`, `uebersicht` zeigt sie, `uebernehmen` übernimmt sie (nur wenn die
 Datei sie hat).
 
 **Tags** (Entscheid 22.11.2026): Lieder können Tags haben, jeder Tag gehört zu einer
@@ -126,7 +132,7 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
 - `manifest.webmanifest` + `icons/` — Installierbarkeit (Homescreen)
 
 **Aufbau eines Liedes** (Entscheid 15.12.2026, hierarchisch):
-Lied `{id, title, writers, rights?, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
+Lied `{id, title, writers, rights?, partial?, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
 → Arrangement `{name, rights?, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen) → Akkord-Variante
 `{name, chords, capo?}` (verschiedene Griffschemas; ChordPro, ohne `[..]` genau gleich `lyrics` der Version). Namen je
 Ebene eindeutig, fehlt einer = „Standard“ (`DEFAULT_NAME`). So speichert die App (IndexedDB) und so schreibt sie Dateien:

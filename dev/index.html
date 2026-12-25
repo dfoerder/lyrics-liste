@@ -266,6 +266,15 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 
 .overlay{position:fixed;inset:0;background:rgba(20,30,35,0.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
 .dialog{background:var(--bg-card);border-radius:.8rem;padding:1.3rem;max-width:26rem;width:100%;box-shadow:0 10px 40px rgba(0,0,0,0.3)}
+.dialog.tall{max-height:88vh;overflow-y:auto}
+.link-btn{background:none;border:none;padding:.2rem .3rem;font:inherit;color:var(--accent-dark);text-decoration:underline;cursor:pointer}
+.label-row{display:flex;align-items:baseline;gap:.3rem;font-size:.85rem}
+.rights-hint{font-size:.8rem;color:var(--muted);margin:0 0 .4rem}
+.rights-help{font-size:.88rem;line-height:1.45;color:var(--text2);border-top:1px solid var(--border);padding:.7rem 0}
+.rights-help strong{color:var(--text)}
+.rights-help div{margin-top:.25rem}
+.dialog p.rights-source{font-size:.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.7rem}
+.share-sum{font-size:.85rem;line-height:1.45;color:var(--text2);margin-top:.8rem}
 .dialog h3{margin-bottom:.6rem;font-size:1.05rem}
 .dialog p{color:var(--text2);font-size:.92rem;line-height:1.5;margin-bottom:1rem}
 .dialog-actions{display:flex;justify-content:flex-end;gap:.6rem}
@@ -385,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-5';
+const APP_VERSION = '2026-12-25-6';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -598,6 +607,58 @@ function stanzaRange(text, s, e){
 // Rechte (Entscheid 25.12.2026) am Lied und getrennt am Arrangement: rights = {status?, note?}
 const RIGHTS = {gemeinfrei: 'Gemeinfrei', geschuetzt: 'Urheberrechtlich geschützt (©)', eigen: 'Eigenes Werk',
   erlaubnis: 'Geschützt, mit Erlaubnis / Lizenz', frei: 'Freie Lizenz (z.B. Creative Commons)', unklar: 'Unklar, noch zu prüfen'};
+// Hilfe je Kategorie: was = wann passt sie, wem = an wen darf man weitergeben (Schweiz, URG Art. 19 und 29).
+// '' = nicht angegeben. Reihenfolge auch für die Auswahl beim Weitergeben.
+const RIGHTS_HELP = {
+  gemeinfrei: {kurz: 'Darf an alle weitergegeben werden.',
+    was: 'Alle Urheber sind seit mehr als 70 Jahren tot, oder das Lied ist alt überliefert und niemand ist als Urheber bekannt. Text und Melodie zählen einzeln, beide müssen frei sein.',
+    wem: 'An alle, auch veröffentlichen.',
+    achtung: 'Eine neuere Übersetzung oder ein neuerer Satz zu einem alten Lied kann trotzdem geschützt sein. Trage das beim Arrangement ein.'},
+  geschuetzt: {kurz: 'Nur für Familie und enge Freunde.',
+    was: 'Jemand anderes hat die Rechte. Das gilt für die meisten neueren Lieder und für die meisten gekauften Noten.',
+    wem: 'Nur im privaten Kreis, also an Familie und enge Freunde. Nicht an Gemeinde, Chor, Verein oder Gäste, die du kaum kennst, und nicht ins Internet.'},
+  eigen: {kurz: 'Du entscheidest selber.',
+    was: 'Du hast es selber geschrieben. Haben andere mitgeschrieben, müssen sie mit dem Weitergeben einverstanden sein.',
+    wem: 'An alle, du entscheidest.',
+    achtung: 'Hast du nur den Satz zu einem geschützten Lied geschrieben, wähle beim Lied „geschützt“ und beim Arrangement „Eigenes Werk“. Weitergeben darfst du es dann nur im privaten Kreis.'},
+  erlaubnis: {kurz: 'Nur so weit, wie die Erlaubnis reicht.',
+    was: 'Es ist geschützt, aber du hast eine Erlaubnis vom Urheber oder Verlag oder eine Lizenz, zum Beispiel von CCLI.',
+    wem: 'An Familie und enge Freunde. An andere nur so weit, wie die Erlaubnis reicht. Schreibe bei den Angaben auf, was erlaubt ist.'},
+  frei: {kurz: 'An alle, wenn du die Bedingungen einhältst.',
+    was: 'Der Urheber erlaubt die Nutzung allen, zum Beispiel mit einer Creative-Commons-Lizenz (CC).',
+    wem: 'An alle, wenn du die Bedingungen einhältst. Meist musst du den Namen nennen, manche Lizenzen verbieten Änderungen oder den Verkauf.'},
+  unklar: {kurz: 'Wie geschützt behandeln.',
+    was: 'Du weisst es noch nicht und möchtest es später prüfen.',
+    wem: 'Bis es geklärt ist wie geschützt: nur an Familie und enge Freunde.'},
+  '': {kurz: 'Wie geschützt behandeln.',
+    was: 'Es ist noch nichts eingetragen.',
+    wem: 'Wie geschützt: nur an Familie und enge Freunde.'}
+};
+const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'frei'];
+function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
+function rightsKey(r){ return (r && r.status) || ''; }
+function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }
+// Beim Weitergeben nur Lieder und Arrangements der gewählten Kategorien mitgeben (allowed = Statusliste).
+// partial: true an Lied/Liste = es fehlt etwas; der Import nimmt Vorhandenes auf dem Gerät dann nicht weg.
+function filterByRights(songs, lists, allowed){
+  const ok = r=>allowed.includes(rightsKey(r)), out = [], without = [], reduced = [];
+  songs.forEach(s=>{
+    if(!ok(s.rights)){ without.push(s); return; }
+    let cut = false;
+    const versions = s.versions.map(v=>{
+      if(!v.arrangements) return v;
+      const {arrangements, ...rest} = v, stay = arrangements.filter(a=>ok(a.rights));
+      if(arrangements.some(a=>!ok(a.rights) && hasContent(a))) cut = true;
+      return stay.length ? {...rest, arrangements: stay} : rest;
+    });
+    if(cut) reduced.push(s);
+    out.push(cut ? {...s, versions, partial: true} : {...s, versions});
+  });
+  const gone = new Set(without.map(s=>s.id));
+  const outLists = (lists || []).map(l=>l.songIds.some(id=>gone.has(id))
+    ? {...l, songIds: l.songIds.filter(id=>!gone.has(id)), partial: true} : l).filter(l=>l.songIds.length || !l.partial);
+  return {songs: out, lists: outLists, without, reduced};
+}
 function parseRights(r){
   if(!r || typeof r!=='object') return null;
   const status = Object.prototype.hasOwnProperty.call(RIGHTS, r.status) ? r.status : '', note = str(r.note);
@@ -684,6 +745,7 @@ function normalizeSong(s){
   const song = {id: str(s.id), title: str(s.title), writers: str(s.writers), versions};
   if(str(s.updated) && !isNaN(Date.parse(str(s.updated)))) song.updated = str(s.updated);
   if(s.edited) song.edited = true;
+  if(s.partial===true) song.partial = true;
   const rights = parseRights(s.rights);
   if(rights) song.rights = rights;
   const tags = (Array.isArray(s.tags) ? s.tags : []).map(str).filter(Boolean);
@@ -723,7 +785,7 @@ function flatSong(song, sel){
 // Für die Datei: nur der neue Aufbau (ohne edited)
 function exportSong(song){
   const out = {id: song.id, title: song.title, writers: song.writers || ''};
-  ['updated','tags','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  ['updated','tags','rights','partial'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
   out.versions = song.versions;
   return out;
 }
@@ -740,7 +802,7 @@ function parseCollection(text){
   if(Object.keys(songs).length===0) throw new Error('Die Datei enthält keine Lieder.');
   const lists = (Array.isArray(data.lists) ? data.lists : [])
     .filter(l=>l && str(l.id) && str(l.name) && Array.isArray(l.songIds))
-    .map(l=>({id: str(l.id), name: str(l.name), songIds: l.songIds.map(str).filter(id=>songs[id]), ...(l.custom===true ? {custom: true} : {})}));
+    .map(l=>({id: str(l.id), name: str(l.name), songIds: l.songIds.map(str).filter(id=>songs[id]), ...(l.custom===true ? {custom: true} : {}), ...(l.partial===true ? {partial: true} : {})}));
   const tagCategories = (Array.isArray(data.tagCategories) ? data.tagCategories : [])
     .filter(c=>c && str(c.id) && str(c.name)).map(c=>({id: str(c.id), name: str(c.name)}));
   const tags = (Array.isArray(data.tags) ? data.tags : [])
@@ -763,9 +825,35 @@ function sameContent(a, b){
   return key(a)===key(b);
 }
 
+// Eine nach Rechten ausgewählte Datei ist unvollständig (partial): Arrangements und Listen-Einträge, die
+// auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten.
+function completePartial(current, incoming){
+  if(!current) return incoming;
+  const mark = (x, d)=>{ const {partial, ...rest} = x; return d.partial ? {...rest, partial: true} : rest; };
+  const songs = {};
+  Object.values(incoming.songs).forEach(f=>{
+    const d = current.songs[f.id];
+    if(!f.partial || !d){ songs[f.id] = f; return; }
+    const versions = f.versions.map(v=>{
+      const dv = (d.versions || []).find(x=>x.name===v.name);
+      const mine = v.arrangements || [], old = (dv && dv.arrangements) || [];
+      const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
+        ...mine.filter(a=>!old.some(x=>x.name===a.name))];
+      return all.length ? {...v, arrangements: all} : v;
+    });
+    songs[f.id] = mark({...f, versions}, d);
+  });
+  const lists = (incoming.lists || []).map(f=>{
+    const d = f.partial && current.lists.find(x=>x.id===f.id);
+    return d ? mark({...f, songIds: [...d.songIds, ...f.songIds.filter(id=>!d.songIds.includes(id))]}, d) : f;
+  });
+  return {...incoming, songs, lists};
+}
+
 // Vergleicht eine Import-Datei mit dem Gerät: neu, wird ersetzt, gleich, oder Konflikt
 // (auf dem Gerät gibt es eine neuere bzw. selbst bearbeitete Fassung ohne Zeitstempel).
 function analyzeImport(current, incoming){
+  incoming = completePartial(current, incoming);
   const r = {added: [], updated: [], same: [], conflicts: []};
   Object.values(incoming.songs).forEach(f=>{
     const d = current && current.songs[f.id];
@@ -791,6 +879,7 @@ function sameList(a, b){
 // Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
 // aus der Datei ersetzt, alles andere auf dem Gerät bleibt. Listen ebenso nach id.
 function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
+  incoming = completePartial(current, incoming);
   const keep = new Set(keepDeviceIds||[]);
   const keepLists = new Set(keepListIds||[]);
   const songs = {...(current ? current.songs : {})};
@@ -1575,7 +1664,7 @@ function ShareChooser({collection, myLists, favorites, favCustom, mode, onShare,
       <div className="dialog" onClick={e=>e.stopPropagation()}>
         <h3>{book ? 'Liederheft' : 'Lieder weitergeben'}</h3>
         <p>{book ? 'Welche Lieder sollen ins Liederheft? Am besten eine Liste für den Abend. Gäste brauchen dafür keine App.'
-          : 'Was möchtest du schicken? Danach öffnet sich das Teilen-Fenster – dort WhatsApp und die Familiengruppe wählen.'}</p>
+          : 'Was möchtest du schicken? Im nächsten Schritt wählst du, an wen es geht und welche Rechte-Kategorien mitkommen.'}</p>
         {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
           <input type="checkbox" checked={withChords} onChange={e=>setWithChords(e.target.checked)} /> Mit Gitarrenakkorden (wo vorhanden)</label>}
         {book && <label className="check-row" style={{display:'flex', gap:'.5rem', alignItems:'center', margin:'0 0 .75rem'}}>
@@ -1591,6 +1680,89 @@ function ShareChooser({collection, myLists, favorites, favCustom, mode, onShare,
           <button className="btn btn-secondary" onClick={onClose}>Abbrechen</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Hilfe zu den Rechte-Kategorien
+function RightsHelp({onClose}){
+  return (
+    <div className="overlay" onClick={e=>{ e.stopPropagation(); onClose(); }}>
+      <div className="dialog tall" onClick={e=>e.stopPropagation()}>
+        <h3>Was bedeuten die Kategorien?</h3>
+        <p>Sie zeigen dir, an wen du ein Lied weitergeben darfst. Lied und Arrangement zählen getrennt: Noten darfst du nur weitergeben, wenn beides erlaubt ist.</p>
+        {RIGHTS_ALL.map(k=>{
+          const h = RIGHTS_HELP[k];
+          return (
+            <div className="rights-help" key={k}>
+              <strong>{rightsLabel(k)}</strong>
+              <div>{h.was}</div>
+              <div><b>Weitergeben:</b> {h.wem}</div>
+              {h.achtung && <div><b>Achtung:</b> {h.achtung}</div>}
+            </div>
+          );
+        })}
+        <p className="rights-source">Grundlage ist das Schweizer Urheberrechtsgesetz (Art. 19 Eigengebrauch, Art. 29 Schutzdauer). Das ist eine vereinfachte Übersicht und keine Rechtsberatung.</p>
+        <div className="dialog-actions"><button className="btn btn-primary" onClick={onClose}>Schliessen</button></div>
+      </div>
+    </div>
+  );
+}
+
+// Zweiter Schritt beim Weitergeben: an wen, und welche Rechte-Kategorien kommen in die Datei
+function ShareRights({sel, onShare, onClose}){
+  const [allowed,setAllowed] = useState(null);      // null = noch nicht gewählt, an wen
+  const [help,setHelp] = useState(false);
+  const counts = useMemo(()=>{
+    const c = {};
+    const add = (r, what)=>{ const k = rightsKey(r); c[k] = c[k] || {songs: 0, arrs: 0}; c[k][what]++; };
+    sel.songs.forEach(s=>{
+      add(s.rights, 'songs');
+      s.versions.forEach(v=>(v.arrangements || []).filter(hasContent).forEach(a=>add(a.rights, 'arrs')));
+    });
+    return c;
+  }, [sel]);
+  const r = useMemo(()=>filterByRights(sel.songs, sel.lists, allowed || []), [sel, allowed]);
+  const is = list=>!!allowed && RIGHTS_ALL.every(k=>!counts[k] || allowed.includes(k)===list.includes(k));
+  const others = !!allowed && !is(RIGHTS_ALL);
+  const names = list=>list.slice(0, 8).map(s=>s.title).join(', ') + (list.length>8 ? ` und ${list.length-8} weitere` : '');
+  const toggle = k=>setAllowed(allowed.includes(k) ? allowed.filter(x=>x!==k) : [...allowed, k]);
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog tall" onClick={e=>e.stopPropagation()}>
+        <h3>„{sel.name}“ weitergeben</h3>
+        <p>An wen gibst du es weiter?</p>
+        <div className="vp-chips" style={{marginBottom:'1rem'}}>
+          <button className={'vp-chip' + (is(RIGHTS_ALL) ? ' on' : '')} onClick={()=>setAllowed(RIGHTS_ALL)}>Familie, enge Freunde</button>
+          <button className={'vp-chip' + (others && is(RIGHTS_OTHERS) ? ' on' : '')} onClick={()=>setAllowed(RIGHTS_OTHERS)}>Andere Personen</button>
+        </div>
+        {allowed && <React.Fragment>
+          <p style={{marginBottom:'.4rem'}}>Diese Kategorien kommen in die Datei:{' '}
+            <button className="link-btn" onClick={()=>setHelp(true)}>Hilfe</button></p>
+          <div className="picker-list" style={{maxHeight:'none'}}>
+            {RIGHTS_ALL.filter(k=>counts[k]).map(k=>(
+              <div key={k} role="checkbox" aria-checked={allowed.includes(k)} aria-label={rightsLabel(k)}
+                className={'picker-item choice' + (allowed.includes(k) ? ' on' : '')} onClick={()=>toggle(k)}>
+                <span className="check">{allowed.includes(k) ? '✓' : ''}</span>
+                <div>{rightsLabel(k)}<div className="artist">{[counts[k].songs ? lieder(counts[k].songs) : '',
+                  counts[k].arrs ? `${counts[k].arrs} ${counts[k].arrs===1 ? 'Arrangement' : 'Arrangements'}` : ''].filter(Boolean).join(', ')}
+                  {' · '}{RIGHTS_HELP[k].kurz}</div></div>
+              </div>
+            ))}
+          </div>
+          <div className="share-sum">
+            <div><b>{r.songs.length ? `${lieder(r.songs.length)} in der Datei.` : 'Mit dieser Auswahl bleibt kein Lied übrig.'}</b></div>
+            {r.without.length>0 && r.songs.length>0 && <div>Nicht dabei: {names(r.without)}.</div>}
+            {r.reduced.length>0 && <div>Text dabei, aber nicht alle Noten, Stimmen und Akkorde (Rechte am Arrangement): {names(r.reduced)}.</div>}
+          </div>
+        </React.Fragment>}
+        <div className="dialog-actions" style={{marginTop:'1rem'}}>
+          <button className="btn btn-secondary" onClick={onClose}>Abbrechen</button>
+          <button className="btn btn-primary" disabled={!allowed || !r.songs.length}
+            onClick={()=>onShare({...sel, songs: r.songs, lists: r.lists})}>Weitergeben</button>
+        </div>
+      </div>
+      {help && <RightsHelp onClose={()=>setHelp(false)} />}
     </div>
   );
 }
@@ -3556,14 +3728,17 @@ function editorDraft(song){
 // Eingabe der Rechte: Auswahl und freie Angabe
 function RightsField({label, value, onChange}){
   const r = value || {};
+  const [help,setHelp] = useState(false);
   return (
-    <div className="field"><label>{label}</label>
+    <div className="field"><div className="label-row"><label>{label}</label><button type="button" className="link-btn" onClick={()=>setHelp(true)}>Hilfe</button></div>
       <select aria-label={label} value={r.status || ''} onChange={e=>onChange({...r, status: e.target.value})}>
         <option value="">Nicht angegeben</option>
         {Object.entries(RIGHTS).map(([k,t])=><option key={k} value={k}>{t}</option>)}
       </select>
+      {r.status && <div className="rights-hint">{RIGHTS_HELP[r.status].kurz}</div>}
       <input aria-label={label + ' – Angaben'} value={r.note || ''} onChange={e=>onChange({...r, note: e.target.value})}
-        placeholder="Angaben, z.B. © 2005 Verlag, CCLI-Nr." /></div>
+        placeholder="Angaben, z.B. © 2005 Verlag, CCLI-Nr." />
+      {help && <RightsHelp onClose={()=>setHelp(false)} />}</div>
   );
 }
 function nextName(list, base){
@@ -4388,6 +4563,7 @@ function App(){
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
   const [songbook,setSongbook] = useState(null);
+  const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
   const [backupRetry,setBackupRetry] = useState(null);   // Dateien, wenn iOS das Teilen erst nach neuem Tipp erlaubt
   const [notice,setNotice] = useState('');
@@ -4625,8 +4801,13 @@ function App(){
         try{ setSongbook(await songbookPdf({...sel, songs: full})); }
         catch(e){ setSongbook(null); throw e; }
       }
-      else await shareSongs({...sel, songs: full, collection});
+      else setShareSel({...sel, songs: full});
     }
+    catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
+  }
+  async function shareChosen(sel){
+    setShareSel(null);
+    try{ await shareSongs({...sel, collection}); }
     catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
   }
   function newSong(){
@@ -4753,6 +4934,7 @@ function App(){
         onCancel={()=>setBackupRetry(null)} />}
       {notice && <Confirm title="Backup eingelesen" message={notice} confirmLabel="OK"
         onConfirm={()=>setNotice('')} onCancel={()=>setNotice('')} />}
+      {shareSel && <ShareRights sel={shareSel} onShare={shareChosen} onClose={()=>setShareSel(null)} />}
       {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
       {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
         confirmLabel="OK"
