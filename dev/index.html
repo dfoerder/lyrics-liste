@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-6';
+const APP_VERSION = '2026-12-25-7';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -640,7 +640,7 @@ function rightsKey(r){ return (r && r.status) || ''; }
 function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }
 // Beim Weitergeben nur Lieder und Arrangements der gewählten Kategorien mitgeben (allowed = Statusliste).
 // partial: true an Lied/Liste = es fehlt etwas; der Import nimmt Vorhandenes auf dem Gerät dann nicht weg.
-function filterByRights(songs, lists, allowed){
+function filterByRights(songs, lists, allowed, has = hasContent){
   const ok = r=>allowed.includes(rightsKey(r)), out = [], without = [], reduced = [];
   songs.forEach(s=>{
     if(!ok(s.rights)){ without.push(s); return; }
@@ -648,7 +648,7 @@ function filterByRights(songs, lists, allowed){
     const versions = s.versions.map(v=>{
       if(!v.arrangements) return v;
       const {arrangements, ...rest} = v, stay = arrangements.filter(a=>ok(a.rights));
-      if(arrangements.some(a=>!ok(a.rights) && hasContent(a))) cut = true;
+      if(arrangements.some(a=>!ok(a.rights) && has(a))) cut = true;
       return stay.length ? {...rest, arrangements: stay} : rest;
     });
     if(cut) reduced.push(s);
@@ -1709,20 +1709,24 @@ function RightsHelp({onClose}){
   );
 }
 
-// Zweiter Schritt beim Weitergeben: an wen, und welche Rechte-Kategorien kommen in die Datei
+// Zweiter Schritt beim Weitergeben und beim Liederheft (sel.book): an wen, und welche Rechte-Kategorien
+// kommen mit. Im Liederheft zählt das Arrangement nur, wenn Akkorde bzw. Noten gewählt sind.
 function ShareRights({sel, onShare, onClose}){
   const [allowed,setAllowed] = useState(null);      // null = noch nicht gewählt, an wen
   const [help,setHelp] = useState(false);
+  const book = !!sel.book;
+  const has = !book ? hasContent
+    : a=>!!((sel.withChords && a.chords && a.chords.length) || (sel.withNotes && (a.musicxml || a.scores)));
   const counts = useMemo(()=>{
     const c = {};
     const add = (r, what)=>{ const k = rightsKey(r); c[k] = c[k] || {songs: 0, arrs: 0}; c[k][what]++; };
     sel.songs.forEach(s=>{
       add(s.rights, 'songs');
-      s.versions.forEach(v=>(v.arrangements || []).filter(hasContent).forEach(a=>add(a.rights, 'arrs')));
+      s.versions.forEach(v=>(v.arrangements || []).filter(has).forEach(a=>add(a.rights, 'arrs')));
     });
     return c;
   }, [sel]);
-  const r = useMemo(()=>filterByRights(sel.songs, sel.lists, allowed || []), [sel, allowed]);
+  const r = useMemo(()=>filterByRights(sel.songs, sel.lists, allowed || [], has), [sel, allowed]);
   const is = list=>!!allowed && RIGHTS_ALL.every(k=>!counts[k] || allowed.includes(k)===list.includes(k));
   const others = !!allowed && !is(RIGHTS_ALL);
   const names = list=>list.slice(0, 8).map(s=>s.title).join(', ') + (list.length>8 ? ` und ${list.length-8} weitere` : '');
@@ -1730,14 +1734,14 @@ function ShareRights({sel, onShare, onClose}){
   return (
     <div className="overlay" onClick={onClose}>
       <div className="dialog tall" onClick={e=>e.stopPropagation()}>
-        <h3>„{sel.name}“ weitergeben</h3>
-        <p>An wen gibst du es weiter?</p>
+        <h3>{book ? `Liederheft „${sel.name}“` : `„${sel.name}“ weitergeben`}</h3>
+        <p>{book ? 'Für wen ist das Liederheft?' : 'An wen gibst du es weiter?'}</p>
         <div className="vp-chips" style={{marginBottom:'1rem'}}>
           <button className={'vp-chip' + (is(RIGHTS_ALL) ? ' on' : '')} onClick={()=>setAllowed(RIGHTS_ALL)}>Familie, enge Freunde</button>
           <button className={'vp-chip' + (others && is(RIGHTS_OTHERS) ? ' on' : '')} onClick={()=>setAllowed(RIGHTS_OTHERS)}>Andere Personen</button>
         </div>
         {allowed && <React.Fragment>
-          <p style={{marginBottom:'.4rem'}}>Diese Kategorien kommen in die Datei:{' '}
+          <p style={{marginBottom:'.4rem'}}>Diese Kategorien kommen {book ? 'ins Liederheft' : 'in die Datei'}:{' '}
             <button className="link-btn" onClick={()=>setHelp(true)}>Hilfe</button></p>
           <div className="picker-list" style={{maxHeight:'none'}}>
             {RIGHTS_ALL.filter(k=>counts[k]).map(k=>(
@@ -1751,15 +1755,15 @@ function ShareRights({sel, onShare, onClose}){
             ))}
           </div>
           <div className="share-sum">
-            <div><b>{r.songs.length ? `${lieder(r.songs.length)} in der Datei.` : 'Mit dieser Auswahl bleibt kein Lied übrig.'}</b></div>
+            <div><b>{r.songs.length ? `${lieder(r.songs.length)} ${book ? 'im Liederheft' : 'in der Datei'}.` : 'Mit dieser Auswahl bleibt kein Lied übrig.'}</b></div>
             {r.without.length>0 && r.songs.length>0 && <div>Nicht dabei: {names(r.without)}.</div>}
-            {r.reduced.length>0 && <div>Text dabei, aber nicht alle Noten, Stimmen und Akkorde (Rechte am Arrangement): {names(r.reduced)}.</div>}
+            {r.reduced.length>0 && <div>Text dabei, aber nicht alle {book ? 'Noten und Akkorde' : 'Noten, Stimmen und Akkorde'} (Rechte am Arrangement): {names(r.reduced)}.</div>}
           </div>
         </React.Fragment>}
         <div className="dialog-actions" style={{marginTop:'1rem'}}>
           <button className="btn btn-secondary" onClick={onClose}>Abbrechen</button>
           <button className="btn btn-primary" disabled={!allowed || !r.songs.length}
-            onClick={()=>onShare({...sel, songs: r.songs, lists: r.lists})}>Weitergeben</button>
+            onClick={()=>onShare({...sel, songs: r.songs, lists: r.lists})}>{book ? 'Erstellen' : 'Weitergeben'}</button>
         </div>
       </div>
       {help && <RightsHelp onClose={()=>setHelp(false)} />}
@@ -4793,21 +4797,20 @@ function App(){
     setActiveSongId(null);
     setPhase(activeListId ? 'list' : 'home');
   }
-  async function share(sel, mode){
-    const full = sel.songs.map(s=>collection.songs[s.id]).filter(Boolean);
-    try{
-      if(mode==='book'){
-        setSongbook({busy: true, name: sel.name});
-        try{ setSongbook(await songbookPdf({...sel, songs: full})); }
-        catch(e){ setSongbook(null); throw e; }
-      }
-      else setShareSel({...sel, songs: full});
-    }
-    catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
+  // Weitergeben (Datei) und Liederheft: zuerst fragt ShareRights nach den Rechte-Kategorien, dann shareChosen
+  function share(sel, mode){
+    setShareSel({...sel, book: mode==='book', songs: sel.songs.map(s=>collection.songs[s.id]).filter(Boolean)});
   }
   async function shareChosen(sel){
     setShareSel(null);
-    try{ await shareSongs({...sel, collection}); }
+    try{
+      if(sel.book){
+        setSongbook({busy: true, name: sel.name});
+        try{ setSongbook(await songbookPdf(sel)); }
+        catch(e){ setSongbook(null); throw e; }
+      }
+      else await shareSongs({...sel, collection});
+    }
     catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
   }
   function newSong(){
