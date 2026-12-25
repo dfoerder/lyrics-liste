@@ -18,7 +18,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
   kein Server, keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
 - **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ →
-  `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
+  `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `ShareRights` (Rechte-Kategorien) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
   eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
   Akkorde transponiert; Noten: MusicXML über `musicXmlPages` in der gewählten Tonart ohne ausgeblendete Stimmen, nur wenn kein
   MusicXML da ist das Notenbild `scores` im Original – Entscheid 19.12.2026; Noten stehen vor dem Liedtext (zugeschnitten mit
@@ -74,7 +74,8 @@ darf; Hilfetexte je Kategorie in `RIGHTS_HELP` (Schweiz, URG Art. 19/29), Dialog
 (alle Kategorien) oder „Andere Personen“ (`RIGHTS_OTHERS`: gemeinfrei, eigen, frei), danach je Kategorie an-/abwählbar; ohne
 Angabe zählt als eigene Kategorie. `filterByRights` lässt Lieder bzw. einzelne Arrangements (samt Akkorden) weg und setzt dann
 `partial: true` an Lied/Liste; `completePartial` (Import) und `complete_partial` (`lieder.py uebernehmen`) behalten deshalb, was auf
-dem Gerät schon da ist und in der Datei fehlt. Das Liederheft für Gäste richtet sich nicht nach den Rechten.
+dem Gerät schon da ist und in der Datei fehlt. Das Liederheft für Gäste
+fragt dasselbe (`sel.book`); das Arrangement zählt dort nur mit Häkchen Akkorde/Noten, statt eines gesperrten nimmt es ein erlaubtes.
 Reist mit Lieder-Datei und Backup mit, zählt beim Import-Vergleich; ein Arrangement nur mit Rechten bleibt erhalten.
 `lieder.py`: flach `rights`/`arrangementRights`, `uebersicht` zeigt sie, `uebernehmen` übernimmt sie (nur wenn die
 Datei sie hat).
