@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-8';
+const APP_VERSION = '2026-12-25-9';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -606,6 +606,7 @@ function stanzaRange(text, s, e){
 
 // Rechte (Entscheid 25.12.2026) am Lied und getrennt am Arrangement: rights = {status?, note?}
 const RIGHTS = {gemeinfrei: 'Gemeinfrei', geschuetzt: 'Urheberrechtlich geschützt (©)', eigen: 'Eigenes Werk',
+  ki: 'Eigenes Werk, mit Hilfe von KI',
   erlaubnis: 'Geschützt, mit Erlaubnis / Lizenz', frei: 'Freie Lizenz (z.B. Creative Commons)', unklar: 'Unklar, noch zu prüfen'};
 // Hilfe je Kategorie: was = wann passt sie, wem = an wen darf man weitergeben (Schweiz, URG Art. 19 und 29).
 // '' = nicht angegeben. Reihenfolge auch für die Auswahl beim Weitergeben.
@@ -621,6 +622,10 @@ const RIGHTS_HELP = {
     was: 'Du hast es selber geschrieben. Haben andere mitgeschrieben, müssen sie mit dem Weitergeben einverstanden sein.',
     wem: 'An alle, du entscheidest.',
     achtung: 'Hast du nur den Satz zu einem geschützten Lied geschrieben, wähle beim Lied „geschützt“ und beim Arrangement „Eigenes Werk“. Weitergeben darfst du es dann nur im privaten Kreis.'},
+  ki: {kurz: 'Du entscheidest selber.',
+    was: 'Du hast es mit einer KI wie Claude neu geschrieben. In der Schweiz ist nur geschützt, was von einem Menschen stammt. Am Anteil der KI hat also wohl niemand Rechte, an deinem eigenen Anteil hast du sie.',
+    wem: 'An alle, du entscheidest.',
+    achtung: 'Das gilt nur für wirklich Neues. Hat die KI einen vorhandenen Satz abgeleitet oder abgeschrieben, zählt die Vorlage (siehe unten). Ist das Lied geschützt, darfst du auch den KI-Satz nur im privaten Kreis weitergeben.'},
   erlaubnis: {kurz: 'Nur so weit, wie die Erlaubnis reicht.',
     was: 'Es ist geschützt, aber du hast eine Erlaubnis vom Urheber oder Verlag oder eine Lizenz, zum Beispiel von CCLI.',
     wem: 'An Familie und enge Freunde. An andere nur so weit, wie die Erlaubnis reicht. Schreibe bei den Angaben auf, was erlaubt ist.'},
@@ -636,11 +641,11 @@ const RIGHTS_HELP = {
 };
 // Hilfe für Arrangements, bei denen die Kategorie nicht offensichtlich ist
 const RIGHTS_ARR_HELP = [
-  ['Mit KI neu geschrieben', 'Wähle „Eigenes Werk“ und schreibe bei den Angaben „Satz mit KI erstellt“. In der Schweiz ist nur geschützt, was von einem Menschen stammt. An einem reinen KI-Satz hat also wohl niemand Rechte.'],
+  ['Mit KI neu geschrieben', 'Wähle „Eigenes Werk, mit Hilfe von KI“.'],
   ['Aus einem anderen Satz abgeleitet', 'Zum Beispiel „2-stimmig“ aus einem Chorsatz. Wähle dieselbe Kategorie wie beim Chorsatz. Ist er geschützt, ist es auch die Ableitung.'],
   ['Aus Noten abgeschrieben oder eingescannt', 'Das ist kein neuer Satz, auch wenn eine KI abgeschrieben hat. Es gilt dasselbe wie für die gedruckten Noten. Wer den Satz geschrieben hat, steht meist oben rechts auf dem Notenblatt.']
 ];
-const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'frei'];
+const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'ki', 'frei'];
 function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
 function rightsKey(r){ return (r && r.status) || ''; }
 function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }

@@ -67,12 +67,12 @@ und die Lieder sind nummeriert (`songNumbers`: Liste, Suche in der Liste, Liedti
 mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge nur bei eigener Sortierung.
 
 **Rechte** (Entscheid 25.12.2026): `rights = {status?, note?}` am Lied (Text und Melodie) und getrennt an jedem Arrangement;
-`status` aus `RIGHTS` (gemeinfrei, geschuetzt, eigen, erlaubnis, frei, unklar; gleich in `lieder.py`), `note` frei (© …, CCLI-Nr.).
+`status` aus `RIGHTS` (gemeinfrei, geschuetzt, eigen, ki, erlaubnis, frei, unklar; gleich in `lieder.py`), `note` frei (© …, CCLI-Nr.).
 Eingabe im `SongEditor` (`RightsField`), Anzeige klein unter dem Liedtext. Zweck: wissen, welche Lieder man an wen weitergeben
 darf; Hilfetexte je Kategorie in `RIGHTS_HELP` (Schweiz, URG Art. 19/29), Dialog `RightsHelp` („Hilfe“ am Feld und beim Weitergeben);
-`RIGHTS_ARR_HELP`: KI-Satz = „Eigenes Werk“, abgeleitet („2-stimmig“) = wie der Chorsatz, abgeschrieben = wie die gedruckten Noten.
+`RIGHTS_ARR_HELP`: neuer KI-Satz = `ki` „Eigenes Werk, mit Hilfe von KI“, abgeleitet („2-stimmig“) = wie der Chorsatz, abgeschrieben = wie die gedruckten Noten.
 **Weitergeben nach Rechten** (alle drei Wege: Startseite, Liste, Lied): `App.share` öffnet `ShareRights` – „Familie, enge Freunde“
-(alle Kategorien) oder „Andere Personen“ (`RIGHTS_OTHERS`: gemeinfrei, eigen, frei), danach je Kategorie an-/abwählbar; ohne
+(alle Kategorien) oder „Andere Personen“ (`RIGHTS_OTHERS`: gemeinfrei, eigen, ki, frei), danach je Kategorie an-/abwählbar; ohne
 Angabe zählt als eigene Kategorie. `filterByRights` lässt Lieder bzw. einzelne Arrangements (samt Akkorden) weg und setzt dann
 `partial: true` an Lied/Liste; `completePartial` (Import) und `complete_partial` (`lieder.py uebernehmen`) behalten deshalb, was auf
 dem Gerät schon da ist und in der Datei fehlt. Das Liederheft für Gäste
