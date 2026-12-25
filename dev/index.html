@@ -227,6 +227,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .field label{display:block;font-size:.8rem;color:var(--text2);font-weight:600;margin-bottom:.3rem}
 /* 16px, damit iOS beim Antippen nicht hineinzoomt */
 .field input{width:100%;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;color:var(--text)}
+.field select{width:100%;padding:.6rem .7rem;border:1px solid var(--border2);border-radius:.5rem;background:var(--bg-card);font-family:inherit;font-size:1rem;color:var(--text);margin-bottom:.4rem}
 .picker-list{max-height:50vh;overflow-y:auto;border:1px solid var(--border);border-radius:.5rem}
 .picker-item{padding:.65rem .8rem;border-bottom:1px solid var(--border);cursor:pointer}
 .picker-item:last-child{border-bottom:none}
@@ -384,7 +385,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-4';
+const APP_VERSION = '2026-12-25-5';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -594,6 +595,16 @@ function stanzaRange(text, s, e){
   return [ps, pe];
 }
 
+// Rechte (Entscheid 25.12.2026) am Lied und getrennt am Arrangement: rights = {status?, note?}
+const RIGHTS = {gemeinfrei: 'Gemeinfrei', geschuetzt: 'Urheberrechtlich geschützt (©)', eigen: 'Eigenes Werk',
+  erlaubnis: 'Geschützt, mit Erlaubnis / Lizenz', frei: 'Freie Lizenz (z.B. Creative Commons)', unklar: 'Unklar, noch zu prüfen'};
+function parseRights(r){
+  if(!r || typeof r!=='object') return null;
+  const status = Object.prototype.hasOwnProperty.call(RIGHTS, r.status) ? r.status : '', note = str(r.note);
+  return status || note ? {...(status ? {status} : {}), ...(note ? {note} : {})} : null;
+}
+function rightsText(r){ return r ? [RIGHTS[r.status], r.note].filter(Boolean).join(' · ') : ''; }
+
 // Noten und Übungsstimmen eines Liedes oder einer Fassung prüfen und übernehmen
 function parseMedia(s){
   const out = {};
@@ -608,9 +619,9 @@ function parseMedia(s){
   return out;
 }
 // ---------- Aufbau eines Liedes (Entscheid 15.12.2026):
-// Lied {id, title, writers, tags, updated, edited, versions}
+// Lied {id, title, writers, rights?, tags, updated, edited, versions}
 //   Version {name, performer, year, lyrics, link?, arrangements?}
-//     Arrangement {name, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
+//     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
 //       Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
 // Alte Dateien/Stände (flach, mit arrangements/arrangementName) werden beim Lesen umgerechnet (songFromFlat).
 const DEFAULT_NAME = 'Standard';
@@ -637,7 +648,9 @@ function parseArrangementV3(a, lyrics){
   const out = {name: str(a.name) || DEFAULT_NAME, ...parseMedia(a)};
   const chords = parseChordVariants(a.chords, lyrics);
   if(chords.length) out.chords = chords;
-  return (out.musicxml || out.voices || out.scores || out.chords) ? out : null;
+  const rights = parseRights(a.rights);
+  if(rights) out.rights = rights;
+  return (out.musicxml || out.voices || out.scores || out.chords || out.rights) ? out : null;
 }
 function parseVersion(v){
   if(!v) return null;
@@ -671,6 +684,8 @@ function normalizeSong(s){
   const song = {id: str(s.id), title: str(s.title), writers: str(s.writers), versions};
   if(str(s.updated) && !isNaN(Date.parse(str(s.updated)))) song.updated = str(s.updated);
   if(s.edited) song.edited = true;
+  const rights = parseRights(s.rights);
+  if(rights) song.rights = rights;
   const tags = (Array.isArray(s.tags) ? s.tags : []).map(str).filter(Boolean);
   if(tags.length) song.tags = [...new Set(tags)];
   return song;
@@ -698,7 +713,8 @@ function flatSong(song, sel){
     nVersions: vs.length, nArrangements: (v.arrangements || []).length,
     anyScores: vs.some(x=>(x.arrangements || []).some(y=>(y.scores && y.scores.length) || y.musicxml)),
     anyVoices: vs.some(x=>(x.arrangements || []).some(y=>y.voices && y.voices.length))};
-  ['tags','updated','edited'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  ['tags','updated','edited','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  if(a && a.rights) out.arrangementRights = a.rights;
   if(v.link) out.link = v.link;
   if(a){ ['scores','voices','musicxml'].forEach(k=>{ if(a[k]) out[k] = a[k]; }); }
   if(c){ out.chords = c.chords; if(c.capo) out.capo = c.capo; }
@@ -707,7 +723,7 @@ function flatSong(song, sel){
 // Für die Datei: nur der neue Aufbau (ohne edited)
 function exportSong(song){
   const out = {id: song.id, title: song.title, writers: song.writers || ''};
-  ['updated','tags'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  ['updated','tags','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
   out.versions = song.versions;
   return out;
 }
@@ -743,7 +759,7 @@ function formatStamp(s){
   return new Date(t).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 }
 function sameContent(a, b){
-  const key = s=>JSON.stringify([s.title || '', s.writers || '', s.versions || []]);
+  const key = s=>JSON.stringify([s.title || '', s.writers || '', s.versions || [], rightsText(s.rights)]);
   return key(a)===key(b);
 }
 
@@ -3532,10 +3548,23 @@ function ChordEditor({lyrics, chords, capo, onDone}){
 function blankArrangement(name){ return {name, chords: []}; }
 function editorDraft(song){
   const vs = song.versions && song.versions.length ? song.versions : [{name: DEFAULT_NAME, performer: '', year: '', lyrics: ''}];
-  return {title: song.title || '', writers: song.writers || '', versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
+  return {title: song.title || '', writers: song.writers || '', rights: song.rights || null, versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
     lyrics: v.lyrics || '', link: v.link || '',
     arrangements: (v.arrangements && v.arrangements.length ? v.arrangements : [blankArrangement(DEFAULT_NAME)])
       .map(a=>({...a, chords: (a.chords || []).map(c=>({...c}))}))}))};
+}
+// Eingabe der Rechte: Auswahl und freie Angabe
+function RightsField({label, value, onChange}){
+  const r = value || {};
+  return (
+    <div className="field"><label>{label}</label>
+      <select aria-label={label} value={r.status || ''} onChange={e=>onChange({...r, status: e.target.value})}>
+        <option value="">Nicht angegeben</option>
+        {Object.entries(RIGHTS).map(([k,t])=><option key={k} value={k}>{t}</option>)}
+      </select>
+      <input aria-label={label + ' – Angaben'} value={r.note || ''} onChange={e=>onChange({...r, note: e.target.value})}
+        placeholder="Angaben, z.B. © 2005 Verlag, CCLI-Nr." /></div>
+  );
 }
 function nextName(list, base){
   const names = new Set(list.map(x=>x.name.toLowerCase()));
@@ -3687,7 +3716,9 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
         if(a.voices && a.voices.length) out.voices = a.voices;
         if(a.musicxml) out.musicxml = a.musicxml;
         if(chords.length) out.chords = chords;
-        return (out.scores || out.voices || out.musicxml || out.chords) ? out : null;
+        const rights = parseRights(a.rights);
+        if(rights) out.rights = rights;
+        return (out.scores || out.voices || out.musicxml || out.chords || out.rights) ? out : null;
       }).filter(Boolean);
       const out = {name: v.name.trim() || DEFAULT_NAME, performer: v.performer.trim(), year: v.year.trim(), lyrics};
       if(v.link.trim()) out.link = v.link.trim();
@@ -3695,8 +3726,9 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
       return out;
     });
     const {versions: _v, title: _t, writers: _w, performer: _p, year: _y, lyrics: _l, link: _k, scores: _s, voices: _vo, musicxml: _m,
-      chords: _c, capo: _ca, arrangements: _a, arrangementName: _an, ...rest} = song;
-    const next = {...rest, id: song.id || newSongId(d.title), title: d.title.trim(), writers: d.writers.trim(), versions,
+      chords: _c, capo: _ca, arrangements: _a, arrangementName: _an, rights: _r, ...rest} = song;
+    const rights = parseRights(d.rights);
+    const next = {...rest, id: song.id || newSongId(d.title), title: d.title.trim(), writers: d.writers.trim(), ...(rights ? {rights} : {}), versions,
       edited: true, updated: nowStamp()};
     const ok = await onSave(next);
     if(!ok) setSaving(false);
@@ -3722,6 +3754,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
       <div className="main editor">
         <div className="field"><label>Titel</label><input value={d.title} onChange={setSongField('title')} /></div>
         <div className="field"><label>Songwriter</label><input value={d.writers} onChange={setSongField('writers')} /></div>
+        <RightsField label="Rechte am Lied (Text und Melodie)" value={d.rights} onChange={r=>edit(x=>({...x, rights: r}))} />
 
         <div className="editor-section">
           <h3>Version</h3>
@@ -3757,6 +3790,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
           <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setCi(0); }}
             addLabel="+ Arrangement" onAdd={()=>setAdding('arrangement')} />
           <div className="field"><label>Bezeichnung</label><input value={A.name} onChange={e=>{ const val = e.target.value; updA(a=>({...a, name: val})); }} placeholder={DEFAULT_NAME} /></div>
+          <RightsField label="Rechte am Arrangement" value={A.rights} onChange={r=>updA(a=>({...a, rights: r}))} />
           <div className="field"><label>Noten (PDF oder Bild)</label>
             <div className="file-row">
               <span>{A.scores && A.scores.length ? `${A.scores.length} ${A.scores.length===1 ? 'Seite' : 'Seiten'}` : 'keine'}</span>
@@ -4111,6 +4145,10 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         {hasChords && chordsVisible
           ? <ChordSheet text={song.chords} shift={shiftChords} german={german} flat={chordFlat} />
           : (song.lyrics || !hasScores) && <Lyrics text={song.lyrics} />}
+        {(song.rights || song.arrangementRights) && <div className="text-stamp">
+          {song.rights && <div>Rechte: {rightsText(song.rights)}</div>}
+          {song.arrangementRights && <div>Rechte am Arrangement{song.arrangementName!==DEFAULT_NAME ? ` „${song.arrangementName}“` : ''}: {rightsText(song.arrangementRights)}</div>}
+        </div>}
         {song.updated && <div className="text-stamp">Textstand {formatStamp(song.updated)}</div>}
       </div>
       {showScores && <ScoreViewer scores={song.scores} title={song.title} onClose={()=>setShowScores(false)} />}

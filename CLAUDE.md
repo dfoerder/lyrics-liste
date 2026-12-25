@@ -66,6 +66,13 @@ und die Lieder sind nummeriert (`songNumbers`: Liste, Suche in der Liste, Liedti
 `songIds` behält die eigene Reihenfolge auch bei ausgeschalteter Option – wieder einschalten holt sie zurück. `custom` reist
 mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge nur bei eigener Sortierung.
 
+**Rechte** (Entscheid 25.12.2026): `rights = {status?, note?}` am Lied (Text und Melodie) und getrennt an jedem Arrangement;
+`status` aus `RIGHTS` (gemeinfrei, geschuetzt, eigen, erlaubnis, frei, unklar; gleich in `lieder.py`), `note` frei (© …, CCLI-Nr.).
+Eingabe im `SongEditor` (`RightsField`), Anzeige klein unter dem Liedtext. Nur eine Notiz: Weitergeben und Liederheft richten
+sich nicht danach. Reist mit Lieder-Datei und Backup mit, zählt beim Import-Vergleich; ein Arrangement nur mit Rechten bleibt
+erhalten. `lieder.py`: flach `rights`/`arrangementRights`, `uebersicht` zeigt sie, `uebernehmen` übernimmt sie (nur wenn die
+Datei sie hat).
+
 **Tags** (Entscheid 22.11.2026): Lieder können Tags haben, jeder Tag gehört zu einer
 Tag-Kategorie. `collection.tagCategories = [{id, name}]` (id `kat-<slug>`), `collection.tags =
 [{id, name, categoryId}]` (id `tag-<kategorie>-<name>`), `song.tags = [Tag-id]`. Startseite:
@@ -119,8 +126,8 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
 - `manifest.webmanifest` + `icons/` — Installierbarkeit (Homescreen)
 
 **Aufbau eines Liedes** (Entscheid 15.12.2026, hierarchisch):
-Lied `{id, title, writers, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
-→ Arrangement `{name, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen) → Akkord-Variante
+Lied `{id, title, writers, rights?, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
+→ Arrangement `{name, rights?, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen) → Akkord-Variante
 `{name, chords, capo?}` (verschiedene Griffschemas; ChordPro, ohne `[..]` genau gleich `lyrics` der Version). Namen je
 Ebene eindeutig, fehlt einer = „Standard“ (`DEFAULT_NAME`). So speichert die App (IndexedDB) und so schreibt sie Dateien:
 `type: "lyrics-liste-sammlung-v3"`, `version: 3`, `songs:[{id, title, writers, updated?, tags?, versions}]`. Der neue
@@ -378,7 +385,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `SongEditor` (beginnt bei der angezeigten Auswahl, `start`): Titel, Songwriter; Abschnitt „Version“ (Chips + „+ Version“,
   neue übernimmt den Text als Ausgangspunkt; Name, Interpret, Jahr, Liedtext, Link; entfernen), darin „Arrangement“
   (Chips + „+ Arrangement“; Bezeichnung, Notenbild, MusicXML, MIDI) und darin „Gitarrenakkorde“ (Chips + „+ Variante“,
-  neue = Kopie der gewählten; Bezeichnung, `ChordEditor`). Leere Arrangements (ohne Noten, Stimmen, Akkorde) fallen
+  neue = Kopie der gewählten; Bezeichnung, `ChordEditor`). Leere Arrangements (ohne Noten, Stimmen, Akkorde, Rechte) fallen
   beim Speichern weg, Akkorde, die nicht mehr zum Text passen, ebenso (`reconcileChords`). Auf dem Mac:
   `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`
   (weiteres Arrangement der ersten Version; übernimmt die Akkorde); Neu-Einlesen behält Arrangements, weitere Versionen
