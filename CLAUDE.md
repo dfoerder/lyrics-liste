@@ -348,7 +348,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `navigator.share`; ohne Teilen-Funktion Download. `mergeCollection` beim Import
 - `ActionMenu` — Menü „⋯“ oben rechts. Startseite: Neues Lied, Lieder importieren, weitergeben, alle
   entfernen, Darstellung. Listenansicht: Neues Lied und Alle Lieder entfernen (Alle Lieder), Lieder hinzufügen (eigene
-  Listen, Favoriten), Drucken / Anzeigen, Liste weitergeben (alle Listen), Liste umbenennen
+  Listen, Favoriten), Drucken / Anzeigen, Liste weitergeben (alle Listen), Liste duplizieren (`duplicateList`,
+  Entscheid 25.12.2026: fragt den Namen, Kopie ist immer eine eigene Liste; auch Favoriten und mitgeschickte), Liste umbenennen
   (eigene), Liste löschen (alle außer „Alle Lieder“ und Favoriten; `deleteList(withSongs)`:
   nur die Liste oder auch ihre Lieder, die dann aus allen Listen verschwinden; eine
   mitgeschickte Liste kommt mit dem nächsten Import zurück). Ohne
