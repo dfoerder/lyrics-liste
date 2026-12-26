@@ -29,6 +29,10 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   gewählte Datei geteilt.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
+- **Teilen in Chrome/Android** (26.12.2026): Chrome teilt nur bestimmte Dateiarten; bei `.json`, `.mid`, `.musicxml` sagt
+  `canShare` Ja, `share()` scheitert mit `NotAllowedError`. `shareBlocked` erkennt das → `downloadFiles` und Hinweis
+  `savedNotice` (Backup, „Als Dateien sichern“). Lieder-Dateien heissen auf Android `.txt` (gleicher Inhalt), damit das
+  Teilen-Fenster geht; die Dateiauswahl nimmt `.json` und `.txt`, auf Android ohne Filter.
 - Ein **Import führt zusammen**: neue Lieder kommen dazu, gleiche ids werden durch die
   Fassung aus der Datei ersetzt, alles andere bleibt. Jede Textfassung hat einen Zeitstempel
   `updated` (UTC `JJJJ-MM-TTThh:mm:ssZ`, unter dem Text als „Textstand …“). Ist die Fassung
