@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-25-9';
+const APP_VERSION = '2026-12-26';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1481,8 +1481,28 @@ async function saveSongFiles(song, mxl, chordSheet){
   const files = await songFiles(song, mxl, chordSheet);
   return shareFiles(files, song.title);
 }
+// Chrome (Android und Computer, auch Edge, Samsung Internet …) teilt nur bestimmte Dateiarten. Bei .json, .mid und
+// .musicxml sagt canShare trotzdem Ja, erst share() scheitert mit NotAllowedError. Solche Dateien werden dort
+// heruntergeladen. Liste (die Endungen, die die App erzeugt): Chromium, ShareServiceImpl PERMITTED_EXTENSIONS.
+const IS_ANDROID = /Android/.test(navigator.userAgent);
+function shareBlocked(files){
+  return /Chrome\//.test(navigator.userAgent) && files.some(f=>!/\.(txt|pdf|html|png|jpe?g|gif)$/i.test(f.name));
+}
+function downloadFiles(files){
+  for(const f of files){
+    const url = URL.createObjectURL(f), a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 60000);   // Android fragt evtl. erst nach dem Speicherort
+  }
+}
+// Hinweis nach dem Herunterladen (es gibt kein Teilen-Fenster, das zeigt, was passiert ist)
+function savedNotice(files){
+  return {title: 'Wird heruntergeladen', message: (files.length===1 ? `„${files[0].name}“ kommt` : `${files.length} Dateien kommen`)
+    + ' in den Ordner „Downloads“' + (IS_ANDROID ? ' (App „Files“ oder „Eigene Dateien“).' : '.')};
+}
+// Ergebnis: null = geteilt oder abgebrochen, {retry} siehe oben, {saved} = heruntergeladen
 async function shareFiles(files, title){
-  if(navigator.canShare && navigator.canShare({files})){
+  if(!shareBlocked(files) && navigator.canShare && navigator.canShare({files})){
     try{ await navigator.share({files, title}); }
     catch(e){
       if(e.name==='NotAllowedError') return {retry: files};
@@ -1490,12 +1510,8 @@ async function shareFiles(files, title){
     }
     return null;
   }
-  for(const f of files){
-    const url = URL.createObjectURL(f), a = document.createElement('a');
-    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  }
-  return null;
+  downloadFiles(files);
+  return {saved: files};
 }
 
 function shareData({songs, lists, collection}){
@@ -1516,20 +1532,20 @@ function shareData({songs, lists, collection}){
 async function shareSongs({name, songs, lists, collection}){
   const data = shareData({songs, lists, collection}), clean = data.songs;
   const slug = slugify(name) || 'lieder';
-  const file = new File([JSON.stringify(data)], `lieder-${slug}-${data.created}.json`, {type: 'application/json'});
+  // Chrome auf Android teilt keine .json-Dateien (shareBlocked), dort heisst dieselbe Datei deshalb .txt
+  const asTxt = IS_ANDROID && /Chrome\//.test(navigator.userAgent);
+  const file = new File([JSON.stringify(data)], `lieder-${slug}-${data.created}.${asTxt ? 'txt' : 'json'}`,
+    {type: asTxt ? 'text/plain' : 'application/json'});
   const text = `Lieder für die Lyrics-Liste: ${name} (${lieder(clean.length)}). `
     + 'Datei antippen → „In Dateien sichern“, dann in der Lyrics-Liste oben rechts ⋯ → „Lieder importieren“. '
     + 'App: https://dfoerder.github.io/lyrics-liste/';
-  if(navigator.canShare && navigator.canShare({files: [file]})){
+  if(!shareBlocked([file]) && navigator.canShare && navigator.canShare({files: [file]})){
     try{ await navigator.share({files: [file], title: `Lieder: ${name}`, text}); }
     catch(e){ if(e.name!=='AbortError') throw e; }
-    return;
+    return null;
   }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url; a.download = file.name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  downloadFiles([file]);
+  return {saved: [file]};
 }
 
 
@@ -1848,14 +1864,14 @@ function ImportDialog({collection, pending, onImport, onCancel}){
   );
 }
 
-function Confirm({title, message, confirmLabel, danger, onConfirm, onCancel}){
+function Confirm({title, message, confirmLabel, danger, infoOnly, onConfirm, onCancel}){
   return (
     <div className="overlay" onClick={onCancel}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
         <h3>{title}</h3>
         <p>{message}</p>
         <div className="dialog-actions">
-          <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
+          {!infoOnly && <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>}
           <button className={"btn "+(danger?"btn-danger":"btn-primary")} onClick={onConfirm}>{confirmLabel||'OK'}</button>
         </div>
       </div>
@@ -2157,7 +2173,8 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
           }}
         ]} />
       } />
-      <input ref={fileRef} type="file" accept="application/json,.json" style={{display:'none'}}
+      {/* .txt: von Android weitergegebene Lieder-Dateien. Android graut Dateien je nach gemeldetem Typ aus, dort ohne Filter. */}
+      <input ref={fileRef} type="file" accept={IS_ANDROID ? undefined : 'application/json,.json,text/plain,.txt'} style={{display:'none'}}
         onChange={e=>{ const f=e.target.files[0]; if(f) onImportFile(f); e.target.value=''; }} />
       <div className="main">
         {songCount===0 &&
@@ -4139,7 +4156,7 @@ function selectionMediaKey(base, flat){
   return base.id + '#' + flat.versionName + '#' + (flat.arrangementName || '');
 }
 
-function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, onNotice, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
   // Auswahl Version / Arrangement / Akkorde (nach Namen, je Lied auf dem Gerät gemerkt)
   const [sel,setSel] = useState(()=>loadSelection(baseSong.id));
   const song = useMemo(()=>flatSong(baseSong, sel), [baseSong, sel]);
@@ -4273,6 +4290,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
       const parts = [versions.length>1 && song.versionName, arrList.length>1 && song.arrangementName, withChordSheet && chordList.length>1 && song.chordsName].filter(Boolean);
       const r = await saveSongFiles(parts.length ? {...song, title: song.title + ' (' + parts.join(', ') + ')'} : song, mxl, sheet);
       if(r && r.retry) setShareRetry(r.retry);
+      if(r && r.saved) onNotice(savedNotice(r.saved));
     }catch(e){ onError('Sichern hat nicht geklappt: ' + (e.message || e)); }
     finally{ setSaving(false); }
   }
@@ -4352,7 +4370,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         message="Das Vorbereiten hat etwas gedauert. Tippe auf „Teilen“, um die Dateien zu sichern oder zu senden."
         confirmLabel="Teilen"
         onConfirm={()=>{ const f = shareRetry; setShareRetry(null);
-          shareFiles(f, song.title).catch(e=>onError('Sichern hat nicht geklappt: ' + (e.message || e))); }}
+          shareFiles(f, song.title).then(r=>{ if(r && r.saved) onNotice(savedNotice(r.saved)); }).catch(e=>onError('Sichern hat nicht geklappt: ' + (e.message || e))); }}
         onCancel={()=>setShareRetry(null)} />}
       {showTags && <TagChooser collection={collection} song={song}
         onToggle={tagId=>tagActions.toggle(song.id, tagId)}
@@ -4586,7 +4604,7 @@ function App(){
   const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
   const [backupRetry,setBackupRetry] = useState(null);   // Dateien, wenn iOS das Teilen erst nach neuem Tipp erlaubt
-  const [notice,setNotice] = useState('');
+  const [notice,setNotice] = useState(null);   // {title, message}
   const [importError,setImportError] = useState('');
   const [saveError,setSaveError] = useState('');
 
@@ -4715,6 +4733,7 @@ function App(){
     try{
       const r = await shareFiles(files || [backupFile({collection, myLists, favorites})], 'Backup Lyrics-Liste');
       if(r && r.retry) setBackupRetry(r.retry);
+      if(r && r.saved) setNotice(savedNotice(r.saved));
     }catch(e){ setSaveError('Das Backup konnte nicht erstellt werden: ' + (e.message || e)); }
   }
   // Backup einlesen: reset = genau der Stand aus dem Backup, sonst nur Fehlendes ergänzen
@@ -4740,8 +4759,8 @@ function App(){
     requestPersistentStorage();
     setSearchQuery('');
     goHome();
-    setNotice(reset ? `Der Stand vom ${formatStamp(b.created)} ist wieder da: ${lieder(Object.keys(next.collection.songs).length)}.`
-      : `${lieder(next.added)} und ${next.addedLists} ${next.addedLists===1 ? 'Liste' : 'Listen'} ergänzt.`);
+    setNotice({title: 'Backup eingelesen', message: reset ? `Der Stand vom ${formatStamp(b.created)} ist wieder da: ${lieder(Object.keys(next.collection.songs).length)}.`
+      : `${lieder(next.added)} und ${next.addedLists} ${next.addedLists===1 ? 'Liste' : 'Listen'} ergänzt.`});
   }
   async function clearAll(){
     // Lieder kommen in den Papierkorb (wiederherstellbar); eigene Listen bleiben bewusst erhalten
@@ -4825,7 +4844,10 @@ function App(){
         try{ setSongbook(await songbookPdf(sel)); }
         catch(e){ setSongbook(null); throw e; }
       }
-      else await shareSongs({...sel, collection});
+      else{
+        const r = await shareSongs({...sel, collection});
+        if(r && r.saved) setNotice(savedNotice(r.saved));
+      }
     }
     catch(e){ setSaveError('Weitergeben hat nicht geklappt: ' + (e.message || e)); }
   }
@@ -4907,7 +4929,7 @@ function App(){
   else if(phase==='song' && activeSong){
     view = <SongView key={activeSong.id} song={activeSong} number={(songNumbers(activeList, songs) || {})[activeSong.id]} collection={collection}
       tagActions={{toggle: toggleSongTag, createCategory, createTag}} myLists={allLists} onSaveSong={saveSong}
-      onDeleteSong={()=>deleteSong(activeSong.id)} onShare={share} onError={setSaveError}
+      onDeleteSong={()=>deleteSong(activeSong.id)} onShare={share} onError={setSaveError} onNotice={setNotice}
       isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
       onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : 'home'); }}
       fontIndex={fontIndex} onFontChange={changeFont}
@@ -4951,8 +4973,8 @@ function App(){
       {backupRetry && <Confirm title="Backup ist bereit" message="Tippe auf „Sichern“ und wähle dann „In Dateien sichern“."
         confirmLabel="Sichern" onConfirm={()=>{ const f = backupRetry; setBackupRetry(null); createBackup(f); }}
         onCancel={()=>setBackupRetry(null)} />}
-      {notice && <Confirm title="Backup eingelesen" message={notice} confirmLabel="OK"
-        onConfirm={()=>setNotice('')} onCancel={()=>setNotice('')} />}
+      {notice && <Confirm title={notice.title} message={notice.message} infoOnly confirmLabel="OK"
+        onConfirm={()=>setNotice(null)} onCancel={()=>setNotice(null)} />}
       {shareSel && <ShareRights sel={shareSel} onShare={shareChosen} onClose={()=>setShareSel(null)} />}
       {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
       {saveError && <Confirm title="Hat nicht geklappt" message={saveError}
