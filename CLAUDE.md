@@ -260,7 +260,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
 - `App` — verwaltet `phase` (`home`, `list`, `song`, `print`), `collection`, Import
 - `HomeView` — Suchfeld (Volltextsuche nur auf dem Gerät: `buildSearchIndex`/`searchSongs`,
   fehlertolerant, ohne Netz und ohne KI-Dienst – Texte dürfen das Gerät nicht verlassen; Treffer
-  mit Fundstelle, Suchbegriff bleibt in `App` erhalten), „Favoriten", „Alle Lieder", unter „Listen" alle Listen (mitgeschickte und eigene) + „Neue Liste",
+  mit Fundstelle, Suchbegriff bleibt in `App` erhalten), „Favoriten", „Alle Lieder", unter „Listen" alle Listen (mitgeschickte und eigene gemeinsam alphabetisch, Entscheid 27.12.2026) + „Neue Liste",
   Menü ⋯ (importieren, weitergeben, alles entfernen), Stand-Datum
 - `ListView` — oben ein Suchfeld, das nur in den Liedern dieser Liste sucht (`SearchField`/
   `SearchResults`, gleiche Suche wie auf der Startseite; Begriff in `App` `listQuery`, beim
