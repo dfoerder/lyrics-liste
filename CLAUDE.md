@@ -41,6 +41,15 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `updated` beim Aufnehmen und bei geändertem Text/Angaben; `uebernehmen` übergeht bei
   `--alle` Lieder, deren Mac-Fassung neuer ist. Der Export-Vergleich ignoriert `updated`. Gelöschtes verschwindet deshalb
   nicht durch einen Import, nur über ⋯ → „Alle Lieder entfernen“ oder „Lied löschen“.
+- **Import mit gleichem Titel** (Entscheid 28.12.2026): Hat ein Lied der Datei eine unbekannte id, aber denselben Titel wie
+  ein Lied auf dem Gerät (`titleKey`: ohne Gross/klein, Satzzeichen), wird es kein zweites Lied, sondern eine neue Version
+  des vorhandenen (`matchByTitle` → `splitImport` → `addVersions`). `ImportDialog` zeigt es je Lied, umstellbar auf „Eigenes
+  Lied“ (`separate`). Stehen beide ids in der Datei, bleiben es zwei Lieder. Die Version trägt `from: {id, name, updated}`:
+  nochmals importieren verdoppelt nichts, eine neuere Datei erneuert sie, und ein Import des Hauptliedes ohne sie lässt sie
+  stehen (`completePartial`). Dazu eigene `rights` (ohne Angabe `unklar`, wenn das Hauptlied Rechte hat) und `writers`, wenn
+  anders; `versionRights` = Rechte der Version, sonst des Liedes (Weitergeben filtert je Version, Editor zeigt die Felder nur
+  dort). Listen der Datei zeigen auf das vorhandene Lied. `lieder.py` behält diese Felder bei weiteren Versionen (`_rest`),
+  kennt sie an der ersten Version aber noch nicht.
 - **Papierkorb:** Löschen (Lied, Liste mit Liedern, Alle Lieder entfernen) verschiebt Lieder nach
   `collection.trash` (`trashSongs`, merkt Listen-Zugehörigkeit). Startseite ⋯: „Gelöschte
   wiederherstellen“ (`RestoreDialog`/`restoreSongs`, setzt Lieder an ihre Stelle zurück, legt

@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-27';
+const APP_VERSION = '2026-12-28';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -648,15 +648,18 @@ const RIGHTS_ARR_HELP = [
 const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'ki', 'frei'];
 function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
 function rightsKey(r){ return (r && r.status) || ''; }
+// Eine importierte Version (addVersions) kann eigene Rechte haben, sonst gelten die des Liedes
+function versionRights(song, v){ return v.rights || song.rights; }
 function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }
 // Beim Weitergeben nur Lieder und Arrangements der gewählten Kategorien mitgeben (allowed = Statusliste).
 // partial: true an Lied/Liste = es fehlt etwas; der Import nimmt Vorhandenes auf dem Gerät dann nicht weg.
 function filterByRights(songs, lists, allowed, has = hasContent){
   const ok = r=>allowed.includes(rightsKey(r)), out = [], without = [], reduced = [];
   songs.forEach(s=>{
-    if(!ok(s.rights)){ without.push(s); return; }
-    let cut = false;
-    const versions = s.versions.map(v=>{
+    const vs = s.versions.filter(v=>ok(versionRights(s, v)));
+    if(!vs.length){ without.push(s); return; }
+    let cut = vs.length<s.versions.length;
+    const versions = vs.map(v=>{
       if(!v.arrangements) return v;
       const {arrangements, ...rest} = v, stay = arrangements.filter(a=>ok(a.rights));
       if(arrangements.some(a=>!ok(a.rights) && has(a))) cut = true;
@@ -692,7 +695,8 @@ function parseMedia(s){
 }
 // ---------- Aufbau eines Liedes (Entscheid 15.12.2026):
 // Lied {id, title, writers, rights?, tags, updated, edited, versions}
-//   Version {name, performer, year, lyrics, link?, arrangements?}
+//   Version {name, performer, year, lyrics, link?, arrangements?, writers?, rights?, from?}
+//     (writers, rights, from nur bei Versionen, die ein Import mit gleichem Titel gebracht hat, siehe addVersions)
 //     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
 //       Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
 // Alte Dateien/Stände (flach, mit arrangements/arrangementName) werden beim Lesen umgerechnet (songFromFlat).
@@ -728,6 +732,10 @@ function parseVersion(v){
   if(!v) return null;
   const out = {name: str(v.name) || DEFAULT_NAME, performer: str(v.performer), year: str(v.year), lyrics: cleanLyrics(str(v.lyrics))};
   if(/^https:\/\/\S+$/.test(str(v.link))) out.link = str(v.link);
+  if(str(v.writers)) out.writers = str(v.writers);
+  const rights = parseRights(v.rights);
+  if(rights) out.rights = rights;
+  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
   const arrs = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
   if(arrs.length) out.arrangements = arrs;
   return out;
@@ -780,13 +788,14 @@ function flatSong(song, sel){
   const v = pickByName(vs, sel.v) || {name: DEFAULT_NAME, performer: '', year: '', lyrics: ''};
   const a = pickByName(v.arrangements, sel.a);
   const c = a ? pickByName(a.chords, sel.c) : null;
-  const out = {id: song.id, title: song.title, writers: song.writers || '', performer: v.performer || '', year: v.year || '',
+  const out = {id: song.id, title: song.title, writers: v.writers || song.writers || '', performer: v.performer || '', year: v.year || '',
     lyrics: v.lyrics || '', versionName: v.name, arrangementName: a ? a.name : null, chordsName: c ? c.name : null,
-    searchLyrics: vs.map(x=>x.lyrics || '').join('\n'), searchPeople: vs.map(x=>x.performer || '').join(' '),
+    searchLyrics: vs.map(x=>x.lyrics || '').join('\n'), searchPeople: vs.map(x=>[x.performer, x.writers].filter(Boolean).join(' ')).join(' '),
     nVersions: vs.length, nArrangements: (v.arrangements || []).length,
     anyScores: vs.some(x=>(x.arrangements || []).some(y=>(y.scores && y.scores.length) || y.musicxml)),
     anyVoices: vs.some(x=>(x.arrangements || []).some(y=>y.voices && y.voices.length))};
   ['tags','updated','edited','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  if(v.rights) out.rights = v.rights;
   if(a && a.rights) out.arrangementRights = a.rights;
   if(v.link) out.link = v.link;
   if(a){ ['scores','voices','musicxml'].forEach(k=>{ if(a[k]) out[k] = a[k]; }); }
@@ -832,27 +841,33 @@ function formatStamp(s){
   return new Date(t).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 }
 function sameContent(a, b){
-  const key = s=>JSON.stringify([s.title || '', s.writers || '', s.versions || [], rightsText(s.rights)]);
+  const plain = ({from, ...v})=>v;   // Herkunft einer Version zählt nicht
+  const key = s=>JSON.stringify([s.title || '', s.writers || '', (s.versions || []).map(plain), rightsText(s.rights)]);
   return key(a)===key(b);
 }
 
 // Eine nach Rechten ausgewählte Datei ist unvollständig (partial): Arrangements und Listen-Einträge, die
-// auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten.
+// auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten. Versionen, die über den gleichen Titel
+// dazugekommen sind (from), bleiben immer, auch wenn die Datei das Lied ohne sie bringt.
+function completeArrangements(v, dv){
+  const mine = v.arrangements || [], old = (dv && dv.arrangements) || [];
+  const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
+    ...mine.filter(a=>!old.some(x=>x.name===a.name))];
+  return all.length ? {...v, arrangements: all} : v;
+}
+function sameFrom(a, b){ return !!(a && b) && a.id===b.id && a.name===b.name; }
 function completePartial(current, incoming){
   if(!current) return incoming;
   const mark = (x, d)=>{ const {partial, ...rest} = x; return d.partial ? {...rest, partial: true} : rest; };
   const songs = {};
   Object.values(incoming.songs).forEach(f=>{
     const d = current.songs[f.id];
-    if(!f.partial || !d){ songs[f.id] = f; return; }
-    const versions = f.versions.map(v=>{
-      const dv = (d.versions || []).find(x=>x.name===v.name);
-      const mine = v.arrangements || [], old = (dv && dv.arrangements) || [];
-      const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
-        ...mine.filter(a=>!old.some(x=>x.name===a.name))];
-      return all.length ? {...v, arrangements: all} : v;
-    });
-    songs[f.id] = mark({...f, versions}, d);
+    if(!d){ songs[f.id] = f; return; }
+    const dvs = d.versions || [];
+    const extra = dvs.filter(x=>(f.partial || x.from) && !f.versions.some(v=>v.name===x.name || sameFrom(v.from, x.from)));
+    if(!f.partial){ songs[f.id] = extra.length ? {...f, versions: [...f.versions, ...extra]} : f; return; }
+    const versions = f.versions.map(v=>completeArrangements(v, dvs.find(x=>x.name===v.name)));
+    songs[f.id] = mark({...f, versions: [...versions, ...extra]}, d);
   });
   const lists = (incoming.lists || []).map(f=>{
     const d = f.partial && current.lists.find(x=>x.id===f.id);
@@ -861,11 +876,73 @@ function completePartial(current, incoming){
   return {...incoming, songs, lists};
 }
 
+// ---------- Import mit gleichem Titel (Entscheid 28.12.2026): Bringt die Datei ein Lied mit anderer id, dessen Titel
+// es auf dem Gerät schon gibt, entsteht kein zweites Lied, sondern eine neue Version des vorhandenen.
+function titleKey(t){ return slugify(t) || str(t).toLowerCase(); }
+// → {id in der Datei: id auf dem Gerät}. Stehen beide ids in der Datei, sind es dort bewusst zwei Lieder.
+function matchByTitle(current, incoming){
+  const out = {}, device = Object.values((current && current.songs) || {});
+  Object.values(incoming.songs).forEach(f=>{
+    if(current && current.songs[f.id]) return;
+    const known = device.find(d=>(d.versions || []).some(v=>v.from && v.from.id===f.id));
+    if(known){ out[f.id] = known.id; return; }
+    const same = device.filter(d=>!incoming.songs[d.id] && titleKey(d.title)===titleKey(f.title));
+    const d = same.find(x=>titleKey(x.writers)===titleKey(f.writers)) || same[0];
+    if(d) out[f.id] = d.id;
+  });
+  return out;
+}
+// Datei aufteilen: rest = normal nach id einlesen, merges = [Lied, id auf dem Gerät] als Versionen anfügen.
+// separate = Datei-ids, die trotz gleichem Titel ein eigenes Lied werden sollen.
+function splitImport(current, incoming, separate){
+  const match = matchByTitle(current, incoming), songs = {}, merges = [];
+  (separate || []).forEach(id=>{ delete match[id]; });
+  Object.values(incoming.songs).forEach(f=>{ if(match[f.id]) merges.push([f, match[f.id]]); else songs[f.id] = f; });
+  if(!merges.length) return {rest: incoming, merges};
+  const lists = (incoming.lists || []).map(l=>({...l, songIds: [...new Set(l.songIds.map(id=>match[id] || id))]}));
+  return {rest: {...incoming, songs, lists}, merges};
+}
+// Versionen von f an das Lied d anfügen. Kam dieselbe Version schon früher so dazu (from), wird sie erneuert, wenn die
+// Datei neuer ist und das Lied hier nicht seither bearbeitet wurde. → {song, added, updated}
+function addVersions(d, f){
+  const versions = [...d.versions];
+  const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.arrangements || []]);
+  let added = 0, updated = 0;
+  f.versions.forEach(v=>{
+    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {})};
+    const nv = {...v, from};
+    const rights = v.rights || f.rights || (d.rights ? {status: 'unklar'} : null);
+    if(rights) nv.rights = rights;
+    const writers = v.writers || f.writers;
+    if(writers && writers!==d.writers) nv.writers = writers;
+    const i = versions.findIndex(x=>sameFrom(x.from, from));
+    if(i>=0){
+      const old = versions[i];
+      if(stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated))) return;
+      versions[i] = {...(f.partial ? completeArrangements(nv, old) : nv), name: old.name};
+      updated++;
+      return;
+    }
+    if(versions.some(x=>content(x)===content(v))) return;
+    const taken = n=>versions.some(x=>x.name.toLowerCase()===n.toLowerCase());
+    if(v.name===DEFAULT_NAME || taken(v.name)) nv.name = v.performer && !taken(v.performer) ? v.performer : nextName(versions, 'Version');
+    versions.push(nv);
+    added++;
+  });
+  const tags = [...new Set([...(d.tags || []), ...(f.tags || [])])];
+  return {song: {...d, versions, ...(tags.length ? {tags} : {})}, added, updated};
+}
+
 // Vergleicht eine Import-Datei mit dem Gerät: neu, wird ersetzt, gleich, oder Konflikt
 // (auf dem Gerät gibt es eine neuere bzw. selbst bearbeitete Fassung ohne Zeitstempel).
-function analyzeImport(current, incoming){
-  incoming = completePartial(current, incoming);
-  const r = {added: [], updated: [], same: [], conflicts: []};
+function analyzeImport(current, incoming, separate){
+  const {rest, merges} = splitImport(current, incoming, separate);
+  incoming = completePartial(current, rest);
+  const r = {added: [], updated: [], same: [], conflicts: [], versions: []};   // versions = [[Datei-id, Geräte-id]]
+  merges.forEach(([f, id])=>{
+    const m = addVersions(current.songs[id], f);
+    if(m.added) r.versions.push([f.id, id]); else (m.updated ? r.updated : r.same).push(f.id);
+  });
   Object.values(incoming.songs).forEach(f=>{
     const d = current && current.songs[f.id];
     if(!d) r.added.push(f.id);
@@ -889,8 +966,9 @@ function sameList(a, b){
 
 // Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
 // aus der Datei ersetzt, alles andere auf dem Gerät bleibt. Listen ebenso nach id.
-function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
-  incoming = completePartial(current, incoming);
+function mergeCollection(current, incoming, keepDeviceIds, keepListIds, separate){
+  const {rest, merges} = splitImport(current, incoming, separate);
+  incoming = completePartial(current, rest);
   const keep = new Set(keepDeviceIds||[]);
   const keepLists = new Set(keepListIds||[]);
   const songs = {...(current ? current.songs : {})};
@@ -907,6 +985,7 @@ function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
   // Ein Lied, das mit der Datei (wieder) kommt, ist nicht mehr gelöscht
   const trash = {...((current && current.trash) || {})};
   Object.keys(incoming.songs).forEach(id=>{ if(!keep.has(id)) delete trash[id]; });
+  merges.forEach(([f, id])=>{ songs[id] = addVersions(songs[id], f).song; delete trash[f.id]; });
   // Tag-Kategorien und Tags nach id zusammenführen; vorhandene (evtl. umbenannte) bleiben
   const tagCategories = [...((current && current.tagCategories) || [])];
   (incoming.tagCategories || []).forEach(c=>{ if(!tagCategories.some(x=>x.id===c.id)) tagCategories.push(c); });
@@ -1753,7 +1832,7 @@ function ShareRights({sel, onShare, onClose}){
     const c = {};
     const add = (r, what)=>{ const k = rightsKey(r); c[k] = c[k] || {songs: 0, arrs: 0}; c[k][what]++; };
     sel.songs.forEach(s=>{
-      add(s.rights, 'songs');
+      new Set(s.versions.map(v=>rightsKey(versionRights(s, v)))).forEach(k=>add({status: k}, 'songs'));
       s.versions.forEach(v=>(v.arrangements || []).filter(has).forEach(a=>add(a.rights, 'arrs')));
     });
     return c;
@@ -1789,7 +1868,7 @@ function ShareRights({sel, onShare, onClose}){
           <div className="share-sum">
             <div><b>{r.songs.length ? `${lieder(r.songs.length)} ${book ? 'im Liederheft' : 'in der Datei'}.` : 'Mit dieser Auswahl bleibt kein Lied übrig.'}</b></div>
             {r.without.length>0 && r.songs.length>0 && <div>Nicht dabei: {names(r.without)}.</div>}
-            {r.reduced.length>0 && <div>Text dabei, aber nicht alle {book ? 'Noten und Akkorde' : 'Noten, Stimmen und Akkorde'} (Rechte am Arrangement): {names(r.reduced)}.</div>}
+            {r.reduced.length>0 && <div>Text dabei, aber nicht alle {book ? 'Noten und Akkorde' : 'Noten, Stimmen und Akkorde'} oder Versionen (Rechte): {names(r.reduced)}.</div>}
           </div>
         </React.Fragment>}
         <div className="dialog-actions" style={{marginTop:'1rem'}}>
@@ -1804,7 +1883,10 @@ function ShareRights({sel, onShare, onClose}){
 }
 
 function ImportDialog({collection, pending, onImport, onCancel}){
-  const a = useMemo(()=>analyzeImport(collection, pending), [collection, pending]);
+  const [own,setOwn] = useState({});                  // Datei-id -> true = trotz gleichem Titel ein eigenes Lied
+  const separate = Object.keys(own).filter(id=>own[id]);
+  const sameTitle = useMemo(()=>analyzeImport(collection, pending).versions, [collection, pending]);
+  const a = useMemo(()=>analyzeImport(collection, pending, separate), [collection, pending, own]);
   const [useFile,setUseFile] = useState({});          // id -> true = Fassung aus der Datei
   const [useFileList,setUseFileList] = useState({});  // Listen-id -> true = Liste aus der Datei
   const lists = pending.lists.length;
@@ -1815,8 +1897,28 @@ function ImportDialog({collection, pending, onImport, onCancel}){
         <h3>Lieder importieren?</h3>
         <p>{lieder(n)}{lists ? ` in ${lists} ${lists===1?'Liste':'Listen'}` : ''}
           {pending.created ? ` (Stand ${formatDate(pending.created)})` : ''}.
-          {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert.`
+          {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert${a.versions.length ? `, ${a.versions.length} als neue Version` : ''}.`
             + ' Alle anderen Lieder und Listen bleiben erhalten.'}</p>
+        {sameTitle.length>0 && <React.Fragment>
+          <p><strong>{sameTitle.length===1 ? 'Ein Lied gibt' : `${sameTitle.length} Lieder gibt`} es hier schon mit gleichem Titel.</strong> Aus der
+            Datei kommt {sameTitle.length===1 ? 'es' : 'je Lied'} als neue Version dazu, dein Lied bleibt unverändert.</p>
+          <div className="conflicts">
+            {sameTitle.map(([id, dev])=>{
+              const d = collection.songs[dev], f = pending.songs[id];
+              const who = x=>{ const v = flatSong(x); return songSubline(v) || 'ohne Angaben'; };
+              return (
+                <div className="conflict" key={id}>
+                  <div className="name">{f.title}</div>
+                  <div className="artist">Hier: {who(d)}<br/>Datei: {who(f)}</div>
+                  <div className="choice" style={{marginTop:'.4rem'}}>
+                    <button className={'btn btn-secondary' + (!own[id] ? ' on' : '')} onClick={()=>setOwn({...own, [id]: false})}>Neue Version</button>
+                    <button className={'btn btn-secondary' + (own[id] ? ' on' : '')} onClick={()=>setOwn({...own, [id]: true})}>Eigenes Lied</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </React.Fragment>}
         {a.conflicts.length>0 && <React.Fragment>
           <p><strong>Auf diesem Gerät gibt es neuere Fassungen.</strong> Welche möchtest du behalten?</p>
           <div className="conflicts">
@@ -1857,7 +1959,7 @@ function ImportDialog({collection, pending, onImport, onCancel}){
         </React.Fragment>}
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
-          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]))}>Importieren</button>
+          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]), separate)}>Importieren</button>
         </div>
       </div>
     </div>
@@ -3755,7 +3857,7 @@ function blankArrangement(name){ return {name, chords: []}; }
 function editorDraft(song){
   const vs = song.versions && song.versions.length ? song.versions : [{name: DEFAULT_NAME, performer: '', year: '', lyrics: ''}];
   return {title: song.title || '', writers: song.writers || '', rights: song.rights || null, versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
-    lyrics: v.lyrics || '', link: v.link || '',
+    lyrics: v.lyrics || '', link: v.link || '', ...(v.writers ? {writers: v.writers} : {}), ...(v.rights ? {rights: v.rights} : {}), ...(v.from ? {from: v.from} : {}),
     arrangements: (v.arrangements && v.arrangements.length ? v.arrangements : [blankArrangement(DEFAULT_NAME)])
       .map(a=>({...a, chords: (a.chords || []).map(c=>({...c}))}))}))};
 }
@@ -3931,6 +4033,10 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
       }).filter(Boolean);
       const out = {name: v.name.trim() || DEFAULT_NAME, performer: v.performer.trim(), year: v.year.trim(), lyrics};
       if(v.link.trim()) out.link = v.link.trim();
+      if((v.writers || '').trim()) out.writers = v.writers.trim();
+      const vRights = parseRights(v.rights);
+      if(vRights) out.rights = vRights;
+      if(v.from) out.from = v.from;
       if(arrangements.length) out.arrangements = arrangements;
       return out;
     });
@@ -3976,6 +4082,8 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             <div className="field"><label>Interpret</label><input value={V.performer} onChange={setV('performer')} /></div>
             <div className="field year"><label>Jahr</label><input value={V.year} inputMode="numeric" onChange={setV('year')} /></div>
           </div>
+          {V.writers!==undefined && <div className="field"><label>Songwriter dieser Version</label><input value={V.writers} onChange={setV('writers')} /></div>}
+          {V.rights!==undefined && <RightsField label="Rechte an dieser Version" value={V.rights} onChange={x=>updV(v=>({...v, rights: x}))} />}
           <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
             <div className="lyrics-clip">
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
@@ -4712,8 +4820,8 @@ function App(){
       setImportError(e.message || 'Import fehlgeschlagen.');
     }
   }
-  async function confirmImport(keepDeviceIds, keepListIds){
-    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds), importedAt: new Date().toISOString()};
+  async function confirmImport(keepDeviceIds, keepListIds, separate){
+    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds, separate), importedAt: new Date().toISOString()};
     setPendingImport(null);
     try{
       await saveCollection(next);   // erst speichern, dann anzeigen – bei vollem Speicher bleibt der alte Stand
