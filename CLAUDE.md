@@ -42,9 +42,10 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `--alle` Lieder, deren Mac-Fassung neuer ist. Der Export-Vergleich ignoriert `updated`. Gelöschtes verschwindet deshalb
   nicht durch einen Import, nur über ⋯ → „Alle Lieder entfernen“ oder „Lied löschen“.
 - **Import mit gleichem Titel** (Entscheid 28.12.2026): Hat ein Lied der Datei eine unbekannte id, aber denselben Titel wie
-  ein Lied auf dem Gerät (`titleKey`: ohne Gross/klein, Satzzeichen), wird es kein zweites Lied, sondern eine neue Version
+  ein Lied auf dem Gerät (`titleKey`: ohne Gross/klein, Satzzeichen, Apostroph), wird es kein zweites Lied, sondern eine neue Version
   des vorhandenen (`matchByTitle` → `splitImport` → `addVersions`). `ImportDialog` zeigt es je Lied, umstellbar auf „Eigenes
-  Lied“ (`separate`). Stehen beide ids in der Datei, bleiben es zwei Lieder. Die Version trägt `from: {id, name, updated}`:
+  Lied“ (`choice`). **Ähnliche** Lieder (Tippfehler, Zusatz, verlängerter Titel: `similarTitle`; gleicher Textanfang:
+  `similarStart`) bleiben ohne Wahl eigene Lieder, der Dialog fragt aber nach. Stehen beide ids in der Datei, bleiben es zwei Lieder. Die Version trägt `from: {id, name, updated}`:
   nochmals importieren verdoppelt nichts, eine neuere Datei erneuert sie, und ein Import des Hauptliedes ohne sie lässt sie
   stehen (`completePartial`). Dazu eigene `rights` (ohne Angabe `unklar`, wenn das Hauptlied Rechte hat) und `writers`, wenn
   anders; `versionRights` = Rechte der Version, sonst des Liedes (Weitergeben filtert je Version, Editor zeigt die Felder nur

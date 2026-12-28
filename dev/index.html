@@ -394,7 +394,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-28';
+const APP_VERSION = '2026-12-28-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -878,25 +878,50 @@ function completePartial(current, incoming){
 
 // ---------- Import mit gleichem Titel (Entscheid 28.12.2026): Bringt die Datei ein Lied mit anderer id, dessen Titel
 // es auf dem Gerät schon gibt, entsteht kein zweites Lied, sondern eine neue Version des vorhandenen.
-function titleKey(t){ return slugify(t) || str(t).toLowerCase(); }
-// → {id in der Datei: id auf dem Gerät}. Stehen beide ids in der Datei, sind es dort bewusst zwei Lieder.
+function titleKey(t){ t = str(t).replace(/['’‘`´]/g, ''); return slugify(t) || t.toLowerCase(); }
+// Ähnlich, aber nicht gleich (der Dialog fragt dann nach): kleiner Tippfehler, Zusatz in Klammern oder ein Titel,
+// der den anderen verlängert – oder derselbe Textanfang bei ganz anderem Titel. Zahlen müssen gleich sein (Psalm 23/24).
+function matchFeatures(song){
+  const t = str(song.title).replace(/['’‘`´]/g, ''), words = searchWords(t);
+  const starts = song.versions.map(v=>searchWords((v.lyrics || '').split('\n').filter(l=>!SECTION_LABEL.test(l.trim())).slice(0, 4).join(' ')).join('').slice(0, 32));
+  return {words, plain: words.join(''), bare: searchWords(t.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')).join(''),
+    digits: (t.match(/\d+/g) || []).join(), starts: starts.filter(x=>x.length>=20)};
+}
+function similarTitle(a, b){
+  if(a.bare && a.bare===b.bare) return true;
+  const [x, y] = a.words.length<=b.words.length ? [a, b] : [b, a];
+  if(x.words.length>=2 && x.plain.length>=9 && x.words.every((w,i)=>w===y.words[i])) return true;
+  const len = Math.min(a.plain.length, b.plain.length), max = len>=12 ? 2 : len>=6 ? 1 : 0;
+  return max>0 && a.digits===b.digits && editDistance(a.plain, b.plain, max)<=max;
+}
+function similarStart(a, b){
+  return a.starts.some(x=>b.starts.some(y=>{ const n = Math.min(x.length, y.length); return editDistance(x.slice(0, n), y.slice(0, n), 3)<=3; }));
+}
+// → {id in der Datei: {id: id auf dem Gerät, why: 'known' | 'title' | 'similar' | 'start'}}. Stehen beide ids in der Datei, sind es dort bewusst zwei Lieder.
 function matchByTitle(current, incoming){
-  const out = {}, device = Object.values((current && current.songs) || {});
+  const out = {}, device = Object.values((current && current.songs) || {}), free = device.filter(d=>!incoming.songs[d.id]);
+  const cache = new Map(), featuresOf = d=>{ if(!cache.has(d.id)) cache.set(d.id, matchFeatures(d)); return cache.get(d.id); };
   Object.values(incoming.songs).forEach(f=>{
     if(current && current.songs[f.id]) return;
     const known = device.find(d=>(d.versions || []).some(v=>v.from && v.from.id===f.id));
-    if(known){ out[f.id] = known.id; return; }
-    const same = device.filter(d=>!incoming.songs[d.id] && titleKey(d.title)===titleKey(f.title));
+    if(known){ out[f.id] = {id: known.id, why: 'known'}; return; }
+    const same = free.filter(d=>titleKey(d.title)===titleKey(f.title));
     const d = same.find(x=>titleKey(x.writers)===titleKey(f.writers)) || same[0];
-    if(d) out[f.id] = d.id;
+    if(d){ out[f.id] = {id: d.id, why: 'title'}; return; }
+    const ff = matchFeatures(f), title = free.filter(x=>similarTitle(ff, featuresOf(x))), start = free.filter(x=>similarStart(ff, featuresOf(x)));
+    const best = title.find(x=>start.includes(x)) || title[0] || start[0];
+    if(best) out[f.id] = {id: best.id, why: title.includes(best) ? 'similar' : 'start'};
   });
   return out;
 }
+function matchDefault(why){ return why==='known' || why==='title' ? 'version' : 'song'; }
 // Datei aufteilen: rest = normal nach id einlesen, merges = [Lied, id auf dem Gerät] als Versionen anfügen.
-// separate = Datei-ids, die trotz gleichem Titel ein eigenes Lied werden sollen.
-function splitImport(current, incoming, separate){
-  const match = matchByTitle(current, incoming), songs = {}, merges = [];
-  (separate || []).forEach(id=>{ delete match[id]; });
+// choice = {Datei-id: 'version' | 'song'}; ohne Wahl: gleicher Titel → Version, nur ähnlich → eigenes Lied.
+function splitImport(current, incoming, choice){
+  const match = {}, songs = {}, merges = [];
+  Object.entries(matchByTitle(current, incoming)).forEach(([id, m])=>{
+    if(((choice || {})[id] || matchDefault(m.why))==='version') match[id] = m.id;
+  });
   Object.values(incoming.songs).forEach(f=>{ if(match[f.id]) merges.push([f, match[f.id]]); else songs[f.id] = f; });
   if(!merges.length) return {rest: incoming, merges};
   const lists = (incoming.lists || []).map(l=>({...l, songIds: [...new Set(l.songIds.map(id=>match[id] || id))]}));
@@ -935,8 +960,8 @@ function addVersions(d, f){
 
 // Vergleicht eine Import-Datei mit dem Gerät: neu, wird ersetzt, gleich, oder Konflikt
 // (auf dem Gerät gibt es eine neuere bzw. selbst bearbeitete Fassung ohne Zeitstempel).
-function analyzeImport(current, incoming, separate){
-  const {rest, merges} = splitImport(current, incoming, separate);
+function analyzeImport(current, incoming, choice){
+  const {rest, merges} = splitImport(current, incoming, choice);
   incoming = completePartial(current, rest);
   const r = {added: [], updated: [], same: [], conflicts: [], versions: []};   // versions = [[Datei-id, Geräte-id]]
   merges.forEach(([f, id])=>{
@@ -966,8 +991,8 @@ function sameList(a, b){
 
 // Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
 // aus der Datei ersetzt, alles andere auf dem Gerät bleibt. Listen ebenso nach id.
-function mergeCollection(current, incoming, keepDeviceIds, keepListIds, separate){
-  const {rest, merges} = splitImport(current, incoming, separate);
+function mergeCollection(current, incoming, keepDeviceIds, keepListIds, choice){
+  const {rest, merges} = splitImport(current, incoming, choice);
   incoming = completePartial(current, rest);
   const keep = new Set(keepDeviceIds||[]);
   const keepLists = new Set(keepListIds||[]);
@@ -1883,17 +1908,35 @@ function ShareRights({sel, onShare, onClose}){
 }
 
 function ImportDialog({collection, pending, onImport, onCancel}){
-  const [own,setOwn] = useState({});                  // Datei-id -> true = trotz gleichem Titel ein eigenes Lied
-  const separate = Object.keys(own).filter(id=>own[id]);
-  const sameTitle = useMemo(()=>analyzeImport(collection, pending).versions, [collection, pending]);
-  const a = useMemo(()=>analyzeImport(collection, pending, separate), [collection, pending, own]);
+  const [choice,setChoice] = useState({});            // Datei-id -> 'version' | 'song' (gleicher oder ähnlicher Titel)
+  const matches = useMemo(()=>{
+    const fresh = new Set(analyzeImport(collection, pending).versions.map(x=>x[0]));   // gleicher Titel, aber alles schon da: nicht fragen
+    return Object.entries(matchByTitle(collection, pending)).map(([id, m])=>({id, dev: m.id, why: m.why}))
+      .filter(m=>matchDefault(m.why)==='song' || fresh.has(m.id));
+  }, [collection, pending]);
+  const sameTitle = matches.filter(m=>matchDefault(m.why)==='version'), similar = matches.filter(m=>matchDefault(m.why)==='song');
+  const a = useMemo(()=>analyzeImport(collection, pending, choice), [collection, pending, choice]);
   const [useFile,setUseFile] = useState({});          // id -> true = Fassung aus der Datei
   const [useFileList,setUseFileList] = useState({});  // Listen-id -> true = Liste aus der Datei
   const lists = pending.lists.length;
   const n = Object.keys(pending.songs).length;
+  function matchRow({id, dev, why}){
+    const d = collection.songs[dev], f = pending.songs[id], pick = choice[id] || matchDefault(why), alike = matchDefault(why)==='song';
+    const who = x=>[alike ? `„${x.title}“` : '', songSubline(flatSong(x))].filter(Boolean).join(', ') || 'ohne Angaben';
+    const button = (k, label)=><button className={'btn btn-secondary' + (pick===k ? ' on' : '')} aria-pressed={pick===k}
+      onClick={()=>setChoice({...choice, [id]: k})}>{label}</button>;
+    return (
+      <div className="conflict" key={id}>
+        <div className="name">{f.title}</div>
+        <div style={{fontSize:'.85rem',color:'var(--text2)',lineHeight:1.4}}>Hier: {who(d)}<br/>Datei: {who(f)}
+          {alike && <div style={{color:'var(--muted)'}}>{why==='start' ? 'Gleicher Textanfang' : 'Ähnlicher Titel'}</div>}</div>
+        <div className="choice" style={{marginTop:'.4rem'}}>{button('version', 'Neue Version')}{button('song', 'Eigenes Lied')}</div>
+      </div>
+    );
+  }
   return (
     <div className="overlay" onClick={onCancel}>
-      <div className="dialog" onClick={e=>e.stopPropagation()}>
+      <div className="dialog tall" onClick={e=>e.stopPropagation()}>
         <h3>Lieder importieren?</h3>
         <p>{lieder(n)}{lists ? ` in ${lists} ${lists===1?'Liste':'Listen'}` : ''}
           {pending.created ? ` (Stand ${formatDate(pending.created)})` : ''}.
@@ -1902,22 +1945,12 @@ function ImportDialog({collection, pending, onImport, onCancel}){
         {sameTitle.length>0 && <React.Fragment>
           <p><strong>{sameTitle.length===1 ? 'Ein Lied gibt' : `${sameTitle.length} Lieder gibt`} es hier schon mit gleichem Titel.</strong> Aus der
             Datei kommt {sameTitle.length===1 ? 'es' : 'je Lied'} als neue Version dazu, dein Lied bleibt unverändert.</p>
-          <div className="conflicts">
-            {sameTitle.map(([id, dev])=>{
-              const d = collection.songs[dev], f = pending.songs[id];
-              const who = x=>{ const v = flatSong(x); return songSubline(v) || 'ohne Angaben'; };
-              return (
-                <div className="conflict" key={id}>
-                  <div className="name">{f.title}</div>
-                  <div className="artist">Hier: {who(d)}<br/>Datei: {who(f)}</div>
-                  <div className="choice" style={{marginTop:'.4rem'}}>
-                    <button className={'btn btn-secondary' + (!own[id] ? ' on' : '')} onClick={()=>setOwn({...own, [id]: false})}>Neue Version</button>
-                    <button className={'btn btn-secondary' + (own[id] ? ' on' : '')} onClick={()=>setOwn({...own, [id]: true})}>Eigenes Lied</button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <div className="conflicts">{sameTitle.map(matchRow)}</div>
+        </React.Fragment>}
+        {similar.length>0 && <React.Fragment>
+          <p><strong>{similar.length===1 ? 'Ein Lied ist' : `${similar.length} Lieder sind`} ähnlich wie eines auf diesem Gerät.</strong> Ist es
+            dasselbe Lied? Dann wähle „Neue Version“.</p>
+          <div className="conflicts">{similar.map(matchRow)}</div>
         </React.Fragment>}
         {a.conflicts.length>0 && <React.Fragment>
           <p><strong>Auf diesem Gerät gibt es neuere Fassungen.</strong> Welche möchtest du behalten?</p>
@@ -1959,7 +1992,7 @@ function ImportDialog({collection, pending, onImport, onCancel}){
         </React.Fragment>}
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
-          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]), separate)}>Importieren</button>
+          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]), choice)}>Importieren</button>
         </div>
       </div>
     </div>
@@ -4820,8 +4853,8 @@ function App(){
       setImportError(e.message || 'Import fehlgeschlagen.');
     }
   }
-  async function confirmImport(keepDeviceIds, keepListIds, separate){
-    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds, separate), importedAt: new Date().toISOString()};
+  async function confirmImport(keepDeviceIds, keepListIds, choice){
+    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds, choice), importedAt: new Date().toISOString()};
     setPendingImport(null);
     try{
       await saveCollection(next);   // erst speichern, dann anzeigen – bei vollem Speicher bleibt der alte Stand
