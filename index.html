@@ -341,6 +341,21 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-value{font-size:.85rem;color:var(--text2);width:2.8rem;text-align:right;font-variant-numeric:tabular-nums}
 .vp-loop{display:flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.85rem;color:var(--text2)}
 
+/* Gemeinfreie Lieder */
+.lib-card{width:100%;text-align:left;font-size:1rem}
+.lib-all{width:100%;margin-bottom:.8rem}
+.lib-get{flex:none;font-size:.8rem;padding:.45rem .7rem}
+.lib-have{flex:none;color:var(--accent-dark);font-weight:700;padding:.3rem .7rem}
+.lib-msg{font-size:.9rem;line-height:1.4;color:var(--accent-dark);background:var(--accent-bg);border-radius:.5rem;padding:.6rem .8rem;margin:0 0 .8rem}
+.lib-msg.danger-text{color:var(--danger);background:var(--danger-bg)}
+.lib-info{font-size:.82rem;line-height:1.45;color:var(--text2);margin-bottom:.8rem;overflow-wrap:anywhere}
+.lib-info div+div{margin-top:.25rem}
+.lib-info a{color:var(--accent-dark)}
+.lib-dialog .dialog-actions{position:sticky;bottom:-1.3rem;background:var(--bg-card);padding:.8rem 0 1.3rem;margin-bottom:-1.3rem}
+.lib-text{max-height:32vh;overflow-y:auto;border:1px solid var(--border);border-radius:.5rem;padding:.6rem .8rem;margin-bottom:.8rem}
+.lib-text .lyrics-view{font-size:.95rem}
+.lib-progress{width:100%;margin-bottom:.4rem;accent-color:var(--accent)}
+
 @media print{
   .header,.toolbar,.no-print{display:none!important}
   .main{max-width:none;padding:0}
@@ -394,7 +409,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-26';
+const APP_VERSION = '2026-12-29-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -648,19 +663,29 @@ const RIGHTS_ARR_HELP = [
 const RIGHTS_ALL = Object.keys(RIGHTS_HELP), RIGHTS_OTHERS = ['gemeinfrei', 'eigen', 'ki', 'frei'];
 function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
 function rightsKey(r){ return (r && r.status) || ''; }
-function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }
+// Eine importierte Version (addVersions) kann eigene Rechte haben, sonst gelten die des Liedes
+function versionRights(song, v){ return v.rights || song.rights; }
+function hasContent(a, v){ return !!(a.musicxml || a.voices || a.scores || chordVariantsOf(v, a).length); }
+// Arrangements einer Version für die Rechte. Akkorde der Version zählen zu den Arrangements, die sie benutzen; benutzt sie
+// keines, zählen sie als eigener Eintrag ohne Angabe ({shared: true}).
+function rightsUnits(v){
+  const arrs = v.arrangements || [];
+  return v.chords && v.chords.length && arrs.every(a=>a.chords) ? [...arrs, {shared: true}] : arrs;
+}
 // Beim Weitergeben nur Lieder und Arrangements der gewählten Kategorien mitgeben (allowed = Statusliste).
 // partial: true an Lied/Liste = es fehlt etwas; der Import nimmt Vorhandenes auf dem Gerät dann nicht weg.
 function filterByRights(songs, lists, allowed, has = hasContent){
   const ok = r=>allowed.includes(rightsKey(r)), out = [], without = [], reduced = [];
   songs.forEach(s=>{
-    if(!ok(s.rights)){ without.push(s); return; }
-    let cut = false;
-    const versions = s.versions.map(v=>{
-      if(!v.arrangements) return v;
-      const {arrangements, ...rest} = v, stay = arrangements.filter(a=>ok(a.rights));
-      if(arrangements.some(a=>!ok(a.rights) && has(a))) cut = true;
-      return stay.length ? {...rest, arrangements: stay} : rest;
+    const vs = s.versions.filter(v=>ok(versionRights(s, v)));
+    if(!vs.length){ without.push(s); return; }
+    let cut = vs.length<s.versions.length;
+    const versions = vs.map(v=>{
+      const units = rightsUnits(v), stay = units.filter(a=>ok(a.rights));
+      if(stay.length===units.length) return v;
+      if(units.some(a=>!ok(a.rights) && has(a, v))) cut = true;
+      // Die Akkorde der Version gehen mit, solange ein erlaubtes Arrangement sie benutzt
+      return shareChords({...v, chords: stay.some(a=>!a.chords) ? v.chords || [] : [], arrangements: stay.filter(a=>!a.shared)});
     });
     if(cut) reduced.push(s);
     out.push(cut ? {...s, versions, partial: true} : {...s, versions});
@@ -677,6 +702,26 @@ function parseRights(r){
 }
 function rightsText(r){ return r ? [RIGHTS[r.status], r.note].filter(Boolean).join(' · ') : ''; }
 
+// Urheberangaben (Entscheid 29.12.2026): an der Version Text und Melodie, am Arrangement der Satz, je mit Erscheinungsjahr.
+// Alles freier Text, weil oft nur „um 1530“ oder „unbekannt“ bekannt ist. Feste Reihenfolge der Felder (Import-Vergleich).
+const CREDIT_KEYS = ['text', 'textYear', 'melody', 'melodyYear'], ARR_CREDIT_KEYS = ['arranger', 'year'];
+function parseCredits(c, keys){
+  const out = {};
+  if(c && typeof c==='object') keys.forEach(k=>{ if(str(c[k])) out[k] = str(c[k]); });
+  return Object.keys(out).length ? out : null;
+}
+function creditText(who, year){
+  const y = !year ? '' : /^unbekannt$/i.test(year) ? 'Jahr unbekannt' : year;
+  return who && y ? (/\)$/.test(who) ? `${who}, ${y}` : `${who} (${y})`) : who || y;
+}
+// [Beschriftung, Angabe] zum Anzeigen; gleiche Angaben für Text und Melodie stehen in einer Zeile
+function creditLines(c){
+  if(!c) return [];
+  const t = creditText(c.text, c.textYear), m = creditText(c.melody, c.melodyYear);
+  return t && t===m ? [['Text und Melodie', t]] : [['Text', t], ['Melodie', m]].filter(x=>x[1]);
+}
+function arrangementCreditText(c){ return c ? creditText(c.arranger, c.year) : ''; }
+
 // Noten und Übungsstimmen eines Liedes oder einer Fassung prüfen und übernehmen
 function parseMedia(s){
   const out = {};
@@ -692,9 +737,13 @@ function parseMedia(s){
 }
 // ---------- Aufbau eines Liedes (Entscheid 15.12.2026):
 // Lied {id, title, writers, rights?, tags, updated, edited, versions}
-//   Version {name, performer, year, lyrics, link?, arrangements?}
-//     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
-//       Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
+//   Version {name, performer, year, lyrics, link?, chords?, arrangements?, writers?, rights?, from?, credits? {text, textYear, melody, melodyYear}}
+//     (writers, rights, from nur bei Versionen, die ein Import mit gleichem Titel gebracht hat, siehe addVersions)
+//     Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
+//     Arrangement {name, rights?, credits? {arranger, year}, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
+// Akkorde gehören zur Version und gelten für alle ihre Arrangements (Entscheid 29.12.2026). Nur ein Arrangement mit anderen
+// Harmonien hat eigene (chords am Arrangement), sie ersetzen dort die der Version. Bis dahin hingen sie an jedem Arrangement:
+// shareChords fasst sie beim Lesen zusammen, expandChords schreibt sie in Dateien zusätzlich an jedes Arrangement.
 // Alte Dateien/Stände (flach, mit arrangements/arrangementName) werden beim Lesen umgerechnet (songFromFlat).
 const DEFAULT_NAME = 'Standard';
 function uniqueNamed(list){
@@ -715,6 +764,42 @@ function parseChordVariants(list, lyrics){
     return out;
   }).filter(Boolean));
 }
+// Akkord-Varianten, die für ein Arrangement (oder ohne Arrangement) gelten
+function chordVariantsOf(v, a){ return (a && a.chords && a.chords.length ? a.chords : v && v.chords) || []; }
+function arrangementFilled(a){ return !!(a.musicxml || a.voices || a.scores || a.rights || a.credits || (a.chords && a.chords.length)); }
+// Version in die gespeicherte Form bringen. Mit chords an der Version: Arrangements mit denselben Akkorden verlieren ihre Kopie.
+// Ohne (Stand vor dem 29.12.2026): Die Akkorde, die am meisten Arrangements abdecken, kommen an die Version, abweichende bleiben
+// als eigene am Arrangement – verloren geht nichts. chords: [] = die Version hat keine, nur einzelne Arrangements.
+function shareChords(v){
+  const {chords: given, arrangements, ...rest} = v;
+  const key = c=>JSON.stringify([c.name, c.chords, c.capo || 0]), keys = l=>l.map(key);
+  let arrs = (arrangements || []).map(({chords, ...a})=>chords && chords.length ? {...a, chords} : a), shared = given;
+  let same = (own, base)=>own.length===base.length && keys(own).every((k,i)=>k===key(base[i]));
+  if(!Array.isArray(given)){
+    same = (own, base)=>{ const b = keys(base); return keys(own).every(k=>b.includes(k)); };
+    const withChords = arrs.filter(a=>a.chords), withNotes = withChords.filter(({chords, ...a})=>arrangementFilled(a));
+    let best = 0; shared = [];
+    (withNotes.length ? withNotes : withChords).forEach(a=>{
+      const n = withChords.filter(x=>same(x.chords, a.chords)).length;
+      if(n>best){ best = n; shared = a.chords; }
+    });
+  }
+  arrs = arrs.map(a=>{ if(!a.chords || !same(a.chords, shared)) return a; const {chords, ...x} = a; return x; });
+  // Leere Arrangements fallen weg – ausser es braucht eines, damit die Akkorde der Version erreichbar bleiben
+  const filled = arrs.filter(arrangementFilled), needed = shared.length && filled.length && filled.every(a=>a.chords)
+    ? arrs.find(a=>!arrangementFilled(a)) : null;
+  arrs = arrs.filter(a=>arrangementFilled(a) || a===needed);
+  const out = {...rest};
+  if(shared.length || arrs.some(a=>a.chords)) out.chords = shared;
+  if(arrs.length) out.arrangements = arrs;
+  return out;
+}
+// Für Lieder-Dateien und Backups: Ältere App-Stände kennen nur Akkorde am Arrangement, deshalb stehen sie dort zusätzlich
+function expandChords(v){
+  if(!v.chords || !v.chords.length) return v;
+  const arrs = v.arrangements && v.arrangements.length ? v.arrangements : [{name: DEFAULT_NAME}];
+  return {...v, arrangements: arrs.map(a=>a.chords ? a : {...a, chords: v.chords})};
+}
 function parseArrangementV3(a, lyrics){
   if(!a) return null;
   const out = {name: str(a.name) || DEFAULT_NAME, ...parseMedia(a)};
@@ -722,28 +807,36 @@ function parseArrangementV3(a, lyrics){
   if(chords.length) out.chords = chords;
   const rights = parseRights(a.rights);
   if(rights) out.rights = rights;
-  return (out.musicxml || out.voices || out.scores || out.chords || out.rights) ? out : null;
+  const credits = parseCredits(a.credits, ARR_CREDIT_KEYS);
+  if(credits) out.credits = credits;
+  return out;
 }
 function parseVersion(v){
   if(!v) return null;
   const out = {name: str(v.name) || DEFAULT_NAME, performer: str(v.performer), year: str(v.year), lyrics: cleanLyrics(str(v.lyrics))};
   if(/^https:\/\/\S+$/.test(str(v.link))) out.link = str(v.link);
-  const arrs = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
-  if(arrs.length) out.arrangements = arrs;
-  return out;
+  if(str(v.writers)) out.writers = str(v.writers);
+  const rights = parseRights(v.rights);
+  if(rights) out.rights = rights;
+  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
+  const credits = parseCredits(v.credits, CREDIT_KEYS);
+  if(credits) out.credits = credits;
+  if(Array.isArray(v.chords)) out.chords = parseChordVariants(v.chords, out.lyrics);
+  out.arrangements = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
+  return shareChords(out);
 }
 // Altes flaches Lied → eine Version „Standard“; Hauptfassung + weitere Fassungen → Arrangements,
-// die Akkorde galten für alle Fassungen und kommen deshalb zu jedem Arrangement.
+// die Akkorde galten für alle Fassungen und kommen deshalb an die Version.
 function songFromFlat(s){
   const lyrics = cleanLyrics(str(s.lyrics));
   const chords = parseChordVariants(str(s.chords) ? [{name: DEFAULT_NAME, chords: s.chords, capo: s.capo}] : [], lyrics);
   const main = {name: str(s.arrangementName) || DEFAULT_NAME, ...parseMedia(s)};
   const extra = (Array.isArray(s.arrangements) ? s.arrangements : []).map(a=>a && str(a.name) ? {name: str(a.name), ...parseMedia(a)} : null)
     .filter(a=>a && (a.musicxml || a.voices || a.scores));
-  const arrs = uniqueNamed([main, ...extra].filter((a,i)=>i>0 || a.musicxml || a.voices || a.scores || chords.length)
-    .map(a=>chords.length ? {...a, chords} : a));
+  const arrs = uniqueNamed([main, ...extra].filter((a,i)=>i>0 || a.musicxml || a.voices || a.scores));
   const v = {name: DEFAULT_NAME, performer: str(s.performer), year: str(s.year), lyrics};
   if(/^https:\/\/\S+$/.test(str(s.link))) v.link = str(s.link);
+  if(chords.length) v.chords = chords;
   if(arrs.length) v.arrangements = arrs;
   return v;
 }
@@ -779,25 +872,28 @@ function flatSong(song, sel){
   const vs = song.versions || [];
   const v = pickByName(vs, sel.v) || {name: DEFAULT_NAME, performer: '', year: '', lyrics: ''};
   const a = pickByName(v.arrangements, sel.a);
-  const c = a ? pickByName(a.chords, sel.c) : null;
-  const out = {id: song.id, title: song.title, writers: song.writers || '', performer: v.performer || '', year: v.year || '',
+  const c = pickByName(chordVariantsOf(v, a), sel.c);
+  const out = {id: song.id, title: song.title, writers: v.writers || song.writers || '', performer: v.performer || '', year: v.year || '',
     lyrics: v.lyrics || '', versionName: v.name, arrangementName: a ? a.name : null, chordsName: c ? c.name : null,
-    searchLyrics: vs.map(x=>x.lyrics || '').join('\n'), searchPeople: vs.map(x=>x.performer || '').join(' '),
+    searchLyrics: vs.map(x=>x.lyrics || '').join('\n'), searchPeople: vs.map(x=>[x.performer, x.writers].filter(Boolean).join(' ')).join(' '),
     nVersions: vs.length, nArrangements: (v.arrangements || []).length,
     anyScores: vs.some(x=>(x.arrangements || []).some(y=>(y.scores && y.scores.length) || y.musicxml)),
     anyVoices: vs.some(x=>(x.arrangements || []).some(y=>y.voices && y.voices.length))};
   ['tags','updated','edited','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
+  if(v.rights) out.rights = v.rights;
   if(a && a.rights) out.arrangementRights = a.rights;
+  if(v.credits) out.credits = v.credits;
+  if(a && a.credits) out.arrangementCredits = a.credits;
   if(v.link) out.link = v.link;
   if(a){ ['scores','voices','musicxml'].forEach(k=>{ if(a[k]) out[k] = a[k]; }); }
   if(c){ out.chords = c.chords; if(c.capo) out.capo = c.capo; }
   return out;
 }
-// Für die Datei: nur der neue Aufbau (ohne edited)
+// Für die Datei: nur der neue Aufbau (ohne edited), Akkorde auch an jedem Arrangement (expandChords)
 function exportSong(song){
   const out = {id: song.id, title: song.title, writers: song.writers || ''};
   ['updated','tags','rights','partial'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
-  out.versions = song.versions;
+  out.versions = song.versions.map(expandChords);
   return out;
 }
 
@@ -832,27 +928,42 @@ function formatStamp(s){
   return new Date(t).toLocaleString('de-CH', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
 }
 function sameContent(a, b){
-  const key = s=>JSON.stringify([s.title || '', s.writers || '', s.versions || [], rightsText(s.rights)]);
+  const plain = ({from, ...v})=>v;   // Herkunft einer Version zählt nicht
+  const key = s=>JSON.stringify([s.title || '', s.writers || '', (s.versions || []).map(plain), rightsText(s.rights)]);
   return key(a)===key(b);
 }
 
 // Eine nach Rechten ausgewählte Datei ist unvollständig (partial): Arrangements und Listen-Einträge, die
-// auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten.
+// auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten. Versionen, die über den gleichen Titel
+// dazugekommen sind (from), bleiben immer, auch wenn die Datei das Lied ohne sie bringt.
+function completeArrangements(v, dv){
+  if(!dv) return v;
+  let mine = v.arrangements || [], chords = v.chords || [];
+  const old = dv.arrangements || [], dvChords = parseChordVariants(dv.chords, v.lyrics);
+  const own = a=>old.some(x=>x.name===a.name && x.chords), using = mine.filter(a=>!a.chords);
+  if(!chords.length) chords = dvChords;
+  else if(dvChords.length && using.length && using.every(own)){
+    // Datei eines älteren App-Stands: Was dort wie die Akkorde der Version aussieht, sind hier eigene dieser Arrangements
+    mine = mine.map(a=>a.chords ? a : {...a, chords: v.chords});
+    chords = dvChords;
+  }
+  const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
+    ...mine.filter(a=>!old.some(x=>x.name===a.name))];
+  return shareChords({...v, chords, arrangements: all});
+}
+function sameFrom(a, b){ return !!(a && b) && a.id===b.id && a.name===b.name; }
 function completePartial(current, incoming){
   if(!current) return incoming;
   const mark = (x, d)=>{ const {partial, ...rest} = x; return d.partial ? {...rest, partial: true} : rest; };
   const songs = {};
   Object.values(incoming.songs).forEach(f=>{
     const d = current.songs[f.id];
-    if(!f.partial || !d){ songs[f.id] = f; return; }
-    const versions = f.versions.map(v=>{
-      const dv = (d.versions || []).find(x=>x.name===v.name);
-      const mine = v.arrangements || [], old = (dv && dv.arrangements) || [];
-      const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
-        ...mine.filter(a=>!old.some(x=>x.name===a.name))];
-      return all.length ? {...v, arrangements: all} : v;
-    });
-    songs[f.id] = mark({...f, versions}, d);
+    if(!d){ songs[f.id] = f; return; }
+    const dvs = d.versions || [];
+    const extra = dvs.filter(x=>(f.partial || x.from) && !f.versions.some(v=>v.name===x.name || sameFrom(v.from, x.from)));
+    if(!f.partial){ songs[f.id] = extra.length ? {...f, versions: [...f.versions, ...extra]} : f; return; }
+    const versions = f.versions.map(v=>completeArrangements(v, dvs.find(x=>x.name===v.name)));
+    songs[f.id] = mark({...f, versions: [...versions, ...extra]}, d);
   });
   const lists = (incoming.lists || []).map(f=>{
     const d = f.partial && current.lists.find(x=>x.id===f.id);
@@ -861,11 +972,98 @@ function completePartial(current, incoming){
   return {...incoming, songs, lists};
 }
 
+// ---------- Import mit gleichem Titel (Entscheid 28.12.2026): Bringt die Datei ein Lied mit anderer id, dessen Titel
+// es auf dem Gerät schon gibt, entsteht kein zweites Lied, sondern eine neue Version des vorhandenen.
+function titleKey(t){ t = str(t).replace(/['’‘`´]/g, ''); return slugify(t) || t.toLowerCase(); }
+// Ähnlich, aber nicht gleich (der Dialog fragt dann nach): kleiner Tippfehler, Zusatz in Klammern oder ein Titel,
+// der den anderen verlängert – oder derselbe Textanfang bei ganz anderem Titel. Zahlen müssen gleich sein (Psalm 23/24).
+function matchFeatures(song){
+  const t = str(song.title).replace(/['’‘`´]/g, ''), words = searchWords(t);
+  const starts = song.versions.map(v=>searchWords((v.lyrics || '').split('\n').filter(l=>!SECTION_LABEL.test(l.trim())).slice(0, 4).join(' ')).join('').slice(0, 32));
+  return {words, plain: words.join(''), bare: searchWords(t.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')).join(''),
+    digits: (t.match(/\d+/g) || []).join(), starts: starts.filter(x=>x.length>=20)};
+}
+function similarTitle(a, b){
+  if(a.bare && a.bare===b.bare) return true;
+  const [x, y] = a.words.length<=b.words.length ? [a, b] : [b, a];
+  if(x.words.length>=2 && x.plain.length>=9 && x.words.every((w,i)=>w===y.words[i])) return true;
+  const len = Math.min(a.plain.length, b.plain.length), max = len>=12 ? 2 : len>=6 ? 1 : 0;
+  return max>0 && a.digits===b.digits && editDistance(a.plain, b.plain, max)<=max;
+}
+function similarStart(a, b){
+  return a.starts.some(x=>b.starts.some(y=>{ const n = Math.min(x.length, y.length); return editDistance(x.slice(0, n), y.slice(0, n), 3)<=3; }));
+}
+// → {id in der Datei: {id: id auf dem Gerät, why: 'known' | 'title' | 'similar' | 'start'}}. Stehen beide ids in der Datei, sind es dort bewusst zwei Lieder.
+function matchByTitle(current, incoming){
+  const out = {}, device = Object.values((current && current.songs) || {}), free = device.filter(d=>!incoming.songs[d.id] && !(incoming.catalogIds && incoming.catalogIds.has(d.id)));   // Lieder aus dem Verzeichnis (LibraryView) sind untereinander verschieden
+  const cache = new Map(), featuresOf = d=>{ if(!cache.has(d.id)) cache.set(d.id, matchFeatures(d)); return cache.get(d.id); };
+  Object.values(incoming.songs).forEach(f=>{
+    if(current && current.songs[f.id]) return;
+    const known = device.find(d=>(d.versions || []).some(v=>v.from && v.from.id===f.id));
+    if(known){ out[f.id] = {id: known.id, why: 'known'}; return; }
+    const same = free.filter(d=>titleKey(d.title)===titleKey(f.title));
+    const d = same.find(x=>titleKey(x.writers)===titleKey(f.writers)) || same[0];
+    if(d){ out[f.id] = {id: d.id, why: 'title'}; return; }
+    const ff = matchFeatures(f), title = free.filter(x=>similarTitle(ff, featuresOf(x))), start = free.filter(x=>similarStart(ff, featuresOf(x)));
+    const best = title.find(x=>start.includes(x)) || title[0] || start[0];
+    if(best) out[f.id] = {id: best.id, why: title.includes(best) ? 'similar' : 'start'};
+  });
+  return out;
+}
+function matchDefault(why){ return why==='known' || why==='title' ? 'version' : 'song'; }
+// Datei aufteilen: rest = normal nach id einlesen, merges = [Lied, id auf dem Gerät] als Versionen anfügen.
+// choice = {Datei-id: 'version' | 'song'}; ohne Wahl: gleicher Titel → Version, nur ähnlich → eigenes Lied.
+function splitImport(current, incoming, choice){
+  const match = {}, songs = {}, merges = [];
+  Object.entries(matchByTitle(current, incoming)).forEach(([id, m])=>{
+    if(((choice || {})[id] || matchDefault(m.why))==='version') match[id] = m.id;
+  });
+  Object.values(incoming.songs).forEach(f=>{ if(match[f.id]) merges.push([f, match[f.id]]); else songs[f.id] = f; });
+  if(!merges.length) return {rest: incoming, merges};
+  const lists = (incoming.lists || []).map(l=>({...l, songIds: [...new Set(l.songIds.map(id=>match[id] || id))]}));
+  return {rest: {...incoming, songs, lists}, merges};
+}
+// Versionen von f an das Lied d anfügen. Kam dieselbe Version schon früher so dazu (from), wird sie erneuert, wenn die
+// Datei neuer ist und das Lied hier nicht seither bearbeitet wurde. → {song, added, updated}
+function addVersions(d, f){
+  const versions = [...d.versions];
+  const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.chords || [], v.arrangements || []]);
+  let added = 0, updated = 0;
+  f.versions.forEach(v=>{
+    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {})};
+    const nv = {...v, from};
+    const rights = v.rights || f.rights || (d.rights ? {status: 'unklar'} : null);
+    if(rights) nv.rights = rights;
+    const writers = v.writers || f.writers;
+    if(writers && writers!==d.writers) nv.writers = writers;
+    const i = versions.findIndex(x=>sameFrom(x.from, from));
+    if(i>=0){
+      const old = versions[i];
+      if(stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated))) return;
+      versions[i] = {...(f.partial ? completeArrangements(nv, old) : nv), name: old.name};
+      updated++;
+      return;
+    }
+    if(versions.some(x=>content(x)===content(v))) return;
+    const taken = n=>versions.some(x=>x.name.toLowerCase()===n.toLowerCase());
+    if(v.name===DEFAULT_NAME || taken(v.name)) nv.name = v.performer && !taken(v.performer) ? v.performer : nextName(versions, 'Version');
+    versions.push(nv);
+    added++;
+  });
+  const tags = [...new Set([...(d.tags || []), ...(f.tags || [])])];
+  return {song: {...d, versions, ...(tags.length ? {tags} : {})}, added, updated};
+}
+
 // Vergleicht eine Import-Datei mit dem Gerät: neu, wird ersetzt, gleich, oder Konflikt
 // (auf dem Gerät gibt es eine neuere bzw. selbst bearbeitete Fassung ohne Zeitstempel).
-function analyzeImport(current, incoming){
-  incoming = completePartial(current, incoming);
-  const r = {added: [], updated: [], same: [], conflicts: []};
+function analyzeImport(current, incoming, choice){
+  const {rest, merges} = splitImport(current, incoming, choice);
+  incoming = completePartial(current, rest);
+  const r = {added: [], updated: [], same: [], conflicts: [], versions: []};   // versions = [[Datei-id, Geräte-id]]
+  merges.forEach(([f, id])=>{
+    const m = addVersions(current.songs[id], f);
+    if(m.added) r.versions.push([f.id, id]); else (m.updated ? r.updated : r.same).push(f.id);
+  });
   Object.values(incoming.songs).forEach(f=>{
     const d = current && current.songs[f.id];
     if(!d) r.added.push(f.id);
@@ -875,7 +1073,7 @@ function analyzeImport(current, incoming){
   });
   // Listen: Hat jemand eine mitgeschickte Liste auf dem Gerät geändert und kommt sie anders
   // wieder, wird gefragt, welche Fassung bleibt.
-  r.listConflicts = (incoming.lists||[]).filter(f=>{
+  r.listConflicts = incoming.library ? [] : (incoming.lists||[]).filter(f=>{   // LibraryView hängt nur an
     const d = current && current.lists.find(x=>x.id===f.id);
     return d && d.edited && !sameList(d, f);
   }).map(f=>f.id);
@@ -889,8 +1087,9 @@ function sameList(a, b){
 
 // Import führt zusammen: neue Lieder kommen dazu, gleiche ids werden durch die Fassung
 // aus der Datei ersetzt, alles andere auf dem Gerät bleibt. Listen ebenso nach id.
-function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
-  incoming = completePartial(current, incoming);
+function mergeCollection(current, incoming, keepDeviceIds, keepListIds, choice){
+  const {rest, merges} = splitImport(current, incoming, choice);
+  incoming = completePartial(current, rest);
   const keep = new Set(keepDeviceIds||[]);
   const keepLists = new Set(keepListIds||[]);
   const songs = {...(current ? current.songs : {})};
@@ -907,6 +1106,7 @@ function mergeCollection(current, incoming, keepDeviceIds, keepListIds){
   // Ein Lied, das mit der Datei (wieder) kommt, ist nicht mehr gelöscht
   const trash = {...((current && current.trash) || {})};
   Object.keys(incoming.songs).forEach(id=>{ if(!keep.has(id)) delete trash[id]; });
+  merges.forEach(([f, id])=>{ songs[id] = addVersions(songs[id], f).song; delete trash[f.id]; });
   // Tag-Kategorien und Tags nach id zusammenführen; vorhandene (evtl. umbenannte) bleiben
   const tagCategories = [...((current && current.tagCategories) || [])];
   (incoming.tagCategories || []).forEach(c=>{ if(!tagCategories.some(x=>x.id===c.id)) tagCategories.push(c); });
@@ -1564,8 +1764,10 @@ function backupFile({collection, myLists, favorites}){
   const settings = {};
   backupKeys().forEach(k=>{ const v = localStorage.getItem(k); if(v!==null) settings[k] = v; });
   const now = new Date(), p = n=>String(n).padStart(2,'0');
+  const c = collection || {created: '', lists: [], songs: {}}, full = s=>({...s, versions: s.versions.map(expandChords)});
+  const map = (o, fn)=>Object.fromEntries(Object.entries(o).map(([id, x])=>[id, fn(x)]));
   const data = {type: BACKUP_TYPE, version: BACKUP_VERSION, created: nowStamp(), app: APP_VERSION,
-    collection: collection || {created: '', lists: [], songs: {}}, myLists, favorites, settings};
+    collection: {...c, songs: map(c.songs, full), ...(c.trash ? {trash: map(c.trash, e=>({...e, song: full(e.song)}))} : {})}, myLists, favorites, settings};
   const name = `lieder-backup-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`;
   return new File([JSON.stringify(data)], name, {type: 'application/json'});
 }
@@ -1748,13 +1950,13 @@ function ShareRights({sel, onShare, onClose}){
   const [help,setHelp] = useState(false);
   const book = !!sel.book;
   const has = !book ? hasContent
-    : a=>!!((sel.withChords && a.chords && a.chords.length) || (sel.withNotes && (a.musicxml || a.scores)));
+    : (a, v)=>!!((sel.withChords && chordVariantsOf(v, a).length) || (sel.withNotes && (a.musicxml || a.scores)));
   const counts = useMemo(()=>{
     const c = {};
     const add = (r, what)=>{ const k = rightsKey(r); c[k] = c[k] || {songs: 0, arrs: 0}; c[k][what]++; };
     sel.songs.forEach(s=>{
-      add(s.rights, 'songs');
-      s.versions.forEach(v=>(v.arrangements || []).filter(has).forEach(a=>add(a.rights, 'arrs')));
+      new Set(s.versions.map(v=>rightsKey(versionRights(s, v)))).forEach(k=>add({status: k}, 'songs'));
+      s.versions.forEach(v=>rightsUnits(v).filter(a=>has(a, v)).forEach(a=>add(a.rights, 'arrs')));
     });
     return c;
   }, [sel]);
@@ -1789,7 +1991,7 @@ function ShareRights({sel, onShare, onClose}){
           <div className="share-sum">
             <div><b>{r.songs.length ? `${lieder(r.songs.length)} ${book ? 'im Liederheft' : 'in der Datei'}.` : 'Mit dieser Auswahl bleibt kein Lied übrig.'}</b></div>
             {r.without.length>0 && r.songs.length>0 && <div>Nicht dabei: {names(r.without)}.</div>}
-            {r.reduced.length>0 && <div>Text dabei, aber nicht alle {book ? 'Noten und Akkorde' : 'Noten, Stimmen und Akkorde'} (Rechte am Arrangement): {names(r.reduced)}.</div>}
+            {r.reduced.length>0 && <div>Text dabei, aber nicht alle {book ? 'Noten und Akkorde' : 'Noten, Stimmen und Akkorde'} oder Versionen (Rechte): {names(r.reduced)}.</div>}
           </div>
         </React.Fragment>}
         <div className="dialog-actions" style={{marginTop:'1rem'}}>
@@ -1804,19 +2006,50 @@ function ShareRights({sel, onShare, onClose}){
 }
 
 function ImportDialog({collection, pending, onImport, onCancel}){
-  const a = useMemo(()=>analyzeImport(collection, pending), [collection, pending]);
+  const [choice,setChoice] = useState({});            // Datei-id -> 'version' | 'song' (gleicher oder ähnlicher Titel)
+  const matches = useMemo(()=>{
+    const fresh = new Set(analyzeImport(collection, pending).versions.map(x=>x[0]));   // gleicher Titel, aber alles schon da: nicht fragen
+    return Object.entries(matchByTitle(collection, pending)).map(([id, m])=>({id, dev: m.id, why: m.why}))
+      .filter(m=>matchDefault(m.why)==='song' || fresh.has(m.id));
+  }, [collection, pending]);
+  const sameTitle = matches.filter(m=>matchDefault(m.why)==='version'), similar = matches.filter(m=>matchDefault(m.why)==='song');
+  const a = useMemo(()=>analyzeImport(collection, pending, choice), [collection, pending, choice]);
   const [useFile,setUseFile] = useState({});          // id -> true = Fassung aus der Datei
   const [useFileList,setUseFileList] = useState({});  // Listen-id -> true = Liste aus der Datei
   const lists = pending.lists.length;
   const n = Object.keys(pending.songs).length;
+  function matchRow({id, dev, why}){
+    const d = collection.songs[dev], f = pending.songs[id], pick = choice[id] || matchDefault(why), alike = matchDefault(why)==='song';
+    const who = x=>[alike ? `„${x.title}“` : '', songSubline(flatSong(x))].filter(Boolean).join(', ') || 'ohne Angaben';
+    const button = (k, label)=><button className={'btn btn-secondary' + (pick===k ? ' on' : '')} aria-pressed={pick===k}
+      onClick={()=>setChoice({...choice, [id]: k})}>{label}</button>;
+    return (
+      <div className="conflict" key={id}>
+        <div className="name">{f.title}</div>
+        <div style={{fontSize:'.85rem',color:'var(--text2)',lineHeight:1.4}}>Hier: {who(d)}<br/>Datei: {who(f)}
+          {alike && <div style={{color:'var(--muted)'}}>{why==='start' ? 'Gleicher Textanfang' : 'Ähnlicher Titel'}</div>}</div>
+        <div className="choice" style={{marginTop:'.4rem'}}>{button('version', 'Neue Version')}{button('song', 'Eigenes Lied')}</div>
+      </div>
+    );
+  }
   return (
     <div className="overlay" onClick={onCancel}>
-      <div className="dialog" onClick={e=>e.stopPropagation()}>
-        <h3>Lieder importieren?</h3>
+      <div className="dialog tall" onClick={e=>e.stopPropagation()}>
+        <h3>{pending.library ? 'Lieder laden?' : 'Lieder importieren?'}</h3>
         <p>{lieder(n)}{lists ? ` in ${lists} ${lists===1?'Liste':'Listen'}` : ''}
           {pending.created ? ` (Stand ${formatDate(pending.created)})` : ''}.
-          {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert.`
+          {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert${a.versions.length ? `, ${a.versions.length} als neue Version` : ''}.`
             + ' Alle anderen Lieder und Listen bleiben erhalten.'}</p>
+        {sameTitle.length>0 && <React.Fragment>
+          <p><strong>{sameTitle.length===1 ? 'Ein Lied gibt' : `${sameTitle.length} Lieder gibt`} es hier schon mit gleichem Titel.</strong> Aus der
+            Datei kommt {sameTitle.length===1 ? 'es' : 'je Lied'} als neue Version dazu, dein Lied bleibt unverändert.</p>
+          <div className="conflicts">{sameTitle.map(matchRow)}</div>
+        </React.Fragment>}
+        {similar.length>0 && <React.Fragment>
+          <p><strong>{similar.length===1 ? 'Ein Lied ist' : `${similar.length} Lieder sind`} ähnlich wie eines auf diesem Gerät.</strong> Ist es
+            dasselbe Lied? Dann wähle „Neue Version“.</p>
+          <div className="conflicts">{similar.map(matchRow)}</div>
+        </React.Fragment>}
         {a.conflicts.length>0 && <React.Fragment>
           <p><strong>Auf diesem Gerät gibt es neuere Fassungen.</strong> Welche möchtest du behalten?</p>
           <div className="conflicts">
@@ -1857,7 +2090,7 @@ function ImportDialog({collection, pending, onImport, onCancel}){
         </React.Fragment>}
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onCancel}>Abbrechen</button>
-          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]))}>Importieren</button>
+          <button className="btn btn-primary" onClick={()=>onImport(a.conflicts.filter(id=>!useFile[id]), a.listConflicts.filter(id=>!useFileList[id]), choice)}>Importieren</button>
         </div>
       </div>
     </div>
@@ -2138,7 +2371,7 @@ function ClearAllConfirm({hasOwnLists, onConfirm, onCancel}){
     confirmLabel="Entfernen" danger onConfirm={onConfirm} onCancel={onCancel} />;
 }
 
-function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
+function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory, onOpenLibrary}){
   const [showClear,setShowClear] = useState(false);
   const [showNewCat,setShowNewCat] = useState(false);
   const [showNewList,setShowNewList] = useState(false);
@@ -2159,6 +2392,7 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
       <Header title="Lyrics-Liste" right={
         <ActionMenu items={[
           {label: '+ Neues Lied', onClick: onNewSong},
+          {label: '🎵 Gemeinfreie Lieder laden', onClick: onOpenLibrary},
           {label: '📥 Lieder importieren', onClick: openFile},
           songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
           songCount>0 && {label: '📖 Liederheft für Gäste', onClick: ()=>setShowShare('book')},
@@ -2181,6 +2415,7 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
           <div className="empty">
             Noch keine Lieder auf diesem Gerät.<br/>Importiere die Lieder-Datei, die du bekommen hast.
             <div><button className="btn btn-primary" onClick={openFile}>Datei importieren</button></div>
+            <div><button className="btn btn-secondary" onClick={onOpenLibrary}>Gemeinfreie Lieder laden</button></div>
             <div><button className="btn btn-secondary" onClick={onNewSong}>+ Neues Lied anlegen</button></div>
           </div>}
         {songCount===0 && <VersionTap>App-Version: {formatVersion(APP_VERSION)}</VersionTap>}
@@ -2204,10 +2439,7 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
               </div>
             </div>
             <div className="section-label">Listen</div>
-            {collection.lists.map(l=>(
-              <ListCard key={l.id} list={l} count={l.songIds.length} onOpen={()=>onOpenList(l.id)} />
-            ))}
-            {myLists.map(l=>(
+            {[...collection.lists, ...myLists].sort(byName).map(l=>(
               <ListCard key={l.id} list={l} count={l.songIds.filter(id=>songs[id]).length}
                 onOpen={()=>onOpenList(l.id)} />
             ))}
@@ -3754,11 +3986,31 @@ function ChordEditor({lyrics, chords, capo, onDone}){
   );
 }
 
+// Akkord-Varianten im Editor: an der Version (gelten für alle Arrangements) oder eigene eines Arrangements
+function ChordFields({list, idx, lyrics, onPick, onAdd, onRename, onEdit, onRemove}){
+  const c = list[idx], text = c ? c.chords || '' : '', n = text ? chordCount(reconcileChords(text, lyrics)) : 0;
+  const brackets = /[\[\]]/.test(lyrics);
+  return (
+    <React.Fragment>
+      {list.length>0 && <ChipRow names={list.map(x=>x.name)} active={idx} onPick={onPick} addLabel="+ Variante" onAdd={onAdd} />}
+      {c && <div className="field"><label>Bezeichnung</label><input value={c.name} onChange={e=>onRename(e.target.value)} placeholder={DEFAULT_NAME} /></div>}
+      <div className="file-row">
+        <span>{text ? `${n} ${n===1 ? 'Akkord' : 'Akkorde'}` + (c.capo ? `, Kapo ${c.capo}` : '') : 'keine'}</span>
+        <button className="btn btn-secondary" disabled={!lyrics || brackets} onClick={onEdit}>{text ? 'Bearbeiten' : 'Eingeben'}</button>
+        {c && <button className="btn btn-secondary" onClick={onRemove}>Entfernen</button>}
+      </div>
+      {!lyrics && <div className="hint">Zuerst den Liedtext eintragen.</div>}
+      {brackets && <div className="hint" style={{color:'var(--danger)'}}>Der Text enthält eckige Klammern [ ]. Bitte zuerst entfernen, sonst gehen keine Akkorde.</div>}
+    </React.Fragment>
+  );
+}
+
 function blankArrangement(name){ return {name, chords: []}; }
 function editorDraft(song){
   const vs = song.versions && song.versions.length ? song.versions : [{name: DEFAULT_NAME, performer: '', year: '', lyrics: ''}];
   return {title: song.title || '', writers: song.writers || '', rights: song.rights || null, versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
-    lyrics: v.lyrics || '', link: v.link || '',
+    lyrics: v.lyrics || '', link: v.link || '', ...(v.writers ? {writers: v.writers} : {}), ...(v.rights ? {rights: v.rights} : {}), ...(v.from ? {from: v.from} : {}), credits: v.credits || {},
+    chords: (v.chords || []).map(c=>({...c})),
     arrangements: (v.arrangements && v.arrangements.length ? v.arrangements : [blankArrangement(DEFAULT_NAME)])
       .map(a=>({...a, chords: (a.chords || []).map(c=>({...c}))}))}))};
 }
@@ -3776,6 +4028,15 @@ function RightsField({label, value, onChange}){
       <input aria-label={label + ' – Angaben'} value={r.note || ''} onChange={e=>onChange({...r, note: e.target.value})}
         placeholder="Angaben, z.B. © 2005 Verlag, CCLI-Nr." />
       {help && <RightsHelp onClose={()=>setHelp(false)} />}</div>
+  );
+}
+// Wer und wann: ein Name und das Jahr der ersten Veröffentlichung
+function CreditField({label, yearLabel, who, year, onWho, onYear, placeholder}){
+  return (
+    <div className="editor-row">
+      <div className="field"><label>{label}</label><input aria-label={label} value={who || ''} onChange={e=>onWho(e.target.value)} placeholder={placeholder || ''} /></div>
+      <div className="field year"><label>Erschienen</label><input aria-label={yearLabel} value={year || ''} onChange={e=>onYear(e.target.value)} placeholder="Jahr" /></div>
+    </div>
   );
 }
 function nextName(list, base){
@@ -3804,27 +4065,43 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
   const startIdx = useMemo(()=>{
     const vi = Math.max(0, d.versions.findIndex(v=>start && v.name===start.versionName));
     const arrs = d.versions[vi].arrangements, ai = Math.max(0, arrs.findIndex(a=>start && a.name===start.arrangementName));
-    return [vi, ai, Math.max(0, arrs[ai].chords.findIndex(c=>start && c.name===start.chordsName))];
+    const at = list=>Math.max(0, list.findIndex(c=>start && c.name===start.chordsName));
+    return [vi, ai, at(d.versions[vi].chords), at(arrs[ai].chords)];
   }, []);
   const [vi,setVi] = useState(startIdx[0]);
   const [ai,setAi] = useState(startIdx[1]);
-  const [ci,setCi] = useState(startIdx[2]);
+  const [ci,setCi] = useState(startIdx[2]);          // Akkorde der Version
+  const [oi,setOi] = useState(startIdx[3]);          // eigene Akkorde des Arrangements
   const V = d.versions[Math.min(vi, d.versions.length-1)];
   const aIdx = Math.min(ai, V.arrangements.length-1);
   const A = V.arrangements[aIdx];
-  const cIdx = Math.min(ci, A.chords.length-1);
-  const C = cIdx>=0 ? A.chords[cIdx] : null;
+  // Akkord-Varianten je Ort: 'chords' = an der Version, 'own' = eigene am Arrangement
+  const chordsAt = {
+    chords: {list: V.chords, idx: Math.min(ci, V.chords.length-1), pick: setCi, upd: fn=>updV(v=>({...v, chords: fn(v.chords)}))},
+    own: {list: A.chords, idx: Math.min(oi, A.chords.length-1), pick: setOi, upd: fn=>updA(a=>({...a, chords: fn(a.chords)}))}
+  };
   function edit(fn){ setDirty(true); setD(fn); }
   const vIdx = Math.min(vi, d.versions.length-1);
   function updV(fn){ edit(x=>({...x, versions: x.versions.map((v,i)=>i===vIdx ? fn(v) : v)})); }
   function updA(fn){ updV(v=>({...v, arrangements: v.arrangements.map((a,i)=>i===aIdx ? fn(a) : a)})); }
-  function updC(fn){ updA(a=>({...a, chords: a.chords.map((c,i)=>i===cIdx ? fn(c) : c)})); }
+  function updC(at, fn){ at.upd(list=>list.map((c,i)=>i===at.idx ? fn(c) : c)); }
+  function chordFields(kind){
+    const at = chordsAt[kind];
+    return <ChordFields list={at.list} idx={at.idx} lyrics={cleaned} onPick={at.pick} onAdd={()=>setAdding(kind)}
+      onRename={name=>updC(at, c=>({...c, name}))} onEdit={()=>setChordEdit(kind)} onRemove={()=>setRemoving(kind)} />;
+  }
+  function startOwnChords(){
+    if(!V.chords.length){ setChordEdit('own'); return; }
+    updA(a=>({...a, chords: V.chords.map(c=>({...c}))}));   // Kopie als Ausgangspunkt
+    setOi(Math.max(0, chordsAt.chords.idx));
+  }
   const setSongField = k => e => { const val = e.target.value; edit(x=>({...x, [k]: val})); };
   const setV = k => e => { const val = e.target.value; updV(v=>({...v, [k]: val})); };
+  const setCredit = (k, val) => updV(v=>({...v, credits: {...v.credits, [k]: val}}));
   const setLyrics = t => updV(v=>({...v, lyrics: typeof t==='function' ? t(v.lyrics) : t}));
-  const [adding,setAdding] = useState(null);         // 'version' | 'arrangement' | 'chords'
-  const [removing,setRemoving] = useState(null);     // 'version' | 'arrangement'
-  const [chordEdit,setChordEdit] = useState(false);
+  const [adding,setAdding] = useState(null);         // 'version' | 'arrangement' | 'chords' | 'own'
+  const [removing,setRemoving] = useState(null);     // 'version' | 'arrangement' | 'chords' | 'own' | 'allOwn'
+  const [chordEdit,setChordEdit] = useState(null);   // 'chords' | 'own'
   const [busy,setBusy] = useState('');
   const [fileError,setFileError] = useState('');
   const [confirmDiscard,setConfirmDiscard] = useState(false);
@@ -3832,14 +4109,15 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
   const [saving,setSaving] = useState(false);
   const isNew = !song.id;
   const cleaned = cleanLyrics(V.lyrics);
-  const chordText = C ? C.chords || '' : '';
-  const keptChords = chordText ? chordCount(reconcileChords(chordText, cleaned)) : 0;
-  const bracketsInText = /[\[\]]/.test(cleaned);
+  // Akkorde aller Varianten dieser Version, die nach einer Textänderung nicht mehr passen
+  const chordTexts = [...V.chords, ...V.arrangements.flatMap(a=>a.chords)].map(c=>c.chords || '');
+  const allChords = chordTexts.reduce((n,t)=>n + chordCount(t), 0);
+  const lostChords = allChords - chordTexts.reduce((n,t)=>n + (t ? chordCount(reconcileChords(t, cleaned)) : 0), 0);
   const linksOk = d.versions.every(v=>!v.link.trim() || /^https:\/\/\S+$/.test(v.link.trim()));
   const linkOk = !V.link.trim() || /^https:\/\/\S+$/.test(V.link.trim());
   const dupError = dupNames(d.versions) ? 'Zwei Versionen haben den gleichen Namen.'
     : d.versions.some(v=>dupNames(v.arrangements)) ? 'Zwei Arrangements einer Version haben den gleichen Namen.'
-    : d.versions.some(v=>v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
+    : d.versions.some(v=>dupNames(v.chords) || v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
   const [pasteMsg,setPasteMsg] = useState('');
   // Kopieren / Einsetzen im Liedtext ohne das Menü des iPhones (Auswahl oder ganzer Text; Einsetzen an der Cursorstelle)
   const lyricsRef = useRef(null);
@@ -3893,23 +4171,24 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     const kind = adding; setAdding(null);
     if(kind==='version'){
       // neue Version mit dem Text der gewählten als Ausgangspunkt (meist ist er ähnlich)
-      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
-      setVi(d.versions.length); setAi(0); setCi(0);
+      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', credits: {}, chords: [], arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
+      setVi(d.versions.length); setAi(0); setCi(0); setOi(0);
     }else if(kind==='arrangement'){
       updV(v=>({...v, arrangements: [...v.arrangements, blankArrangement(name)]}));
-      setAi(V.arrangements.length); setCi(0);
-    }else if(kind==='chords'){
+      setAi(V.arrangements.length); setOi(0);
+    }else{
       // neue Akkord-Variante: Kopie der gewählten, damit nur die schwierigen Griffe zu ändern sind
-      updA(a=>({...a, chords: [...a.chords, {name, chords: C ? C.chords : '', ...(C && C.capo ? {capo: C.capo} : {})}]}));
-      setCi(A.chords.length);
-      if(!C) setChordEdit(true);
+      const at = chordsAt[kind], c = at.list[at.idx];
+      at.upd(list=>[...list, {name, chords: c ? c.chords : '', ...(c && c.capo ? {capo: c.capo} : {})}]);
+      at.pick(at.list.length);
     }
   }
   function removeItem(){
     const kind = removing; setRemoving(null);
-    if(kind==='version'){ edit(x=>({...x, versions: x.versions.filter((_,i)=>i!==vIdx)})); setVi(0); setAi(0); setCi(0); }
-    else if(kind==='arrangement'){ updV(v=>({...v, arrangements: v.arrangements.filter((_,i)=>i!==aIdx)})); setAi(0); setCi(0); }
-    else if(kind==='chords'){ updA(a=>({...a, chords: a.chords.filter((_,i)=>i!==cIdx)})); setCi(0); }
+    if(kind==='version'){ edit(x=>({...x, versions: x.versions.filter((_,i)=>i!==vIdx)})); setVi(0); setAi(0); setCi(0); setOi(0); }
+    else if(kind==='arrangement'){ updV(v=>({...v, arrangements: v.arrangements.filter((_,i)=>i!==aIdx)})); setAi(0); setOi(0); }
+    else if(kind==='allOwn'){ updA(a=>({...a, chords: []})); setOi(0); }
+    else{ const at = chordsAt[kind]; at.upd(list=>list.filter((_,i)=>i!==at.idx)); at.pick(0); }
   }
   function cancel(){ dirty ? setConfirmDiscard(true) : onCancel(); }
   async function save(){
@@ -3917,12 +4196,13 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     setSaving(true);
     const versions = d.versions.map(v=>{
       const lyrics = cleanLyrics(v.lyrics);
+      const cleanChords = list=>list.map(c=>{
+        const t = c.chords ? reconcileChords(c.chords, lyrics) : '';
+        if(!chordCount(t) || stripChords(t)!==lyrics) return null;
+        return {name: c.name.trim() || DEFAULT_NAME, chords: t, ...(c.capo ? {capo: c.capo} : {})};
+      }).filter(Boolean);
       const arrangements = v.arrangements.map(a=>{
-        const chords = a.chords.map(c=>{
-          const t = c.chords ? reconcileChords(c.chords, lyrics) : '';
-          if(!chordCount(t) || stripChords(t)!==lyrics) return null;
-          return {name: c.name.trim() || DEFAULT_NAME, chords: t, ...(c.capo ? {capo: c.capo} : {})};
-        }).filter(Boolean);
+        const chords = cleanChords(a.chords);
         const out = {name: a.name.trim() || DEFAULT_NAME};
         if(a.scores && a.scores.length) out.scores = a.scores;
         if(a.voices && a.voices.length) out.voices = a.voices;
@@ -3930,12 +4210,19 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
         if(chords.length) out.chords = chords;
         const rights = parseRights(a.rights);
         if(rights) out.rights = rights;
-        return (out.scores || out.voices || out.musicxml || out.chords || out.rights) ? out : null;
-      }).filter(Boolean);
+        const credits = parseCredits(a.credits, ARR_CREDIT_KEYS);
+        if(credits) out.credits = credits;
+        return out;
+      });
       const out = {name: v.name.trim() || DEFAULT_NAME, performer: v.performer.trim(), year: v.year.trim(), lyrics};
       if(v.link.trim()) out.link = v.link.trim();
-      if(arrangements.length) out.arrangements = arrangements;
-      return out;
+      if((v.writers || '').trim()) out.writers = v.writers.trim();
+      const vRights = parseRights(v.rights);
+      if(vRights) out.rights = vRights;
+      if(v.from) out.from = v.from;
+      const credits = parseCredits(v.credits, CREDIT_KEYS);
+      if(credits) out.credits = credits;
+      return shareChords({...out, chords: cleanChords(v.chords), arrangements});
     });
     const {versions: _v, title: _t, writers: _w, performer: _p, year: _y, lyrics: _l, link: _k, scores: _s, voices: _vo, musicxml: _m,
       chords: _c, capo: _ca, arrangements: _a, arrangementName: _an, rights: _r, ...rest} = song;
@@ -3946,19 +4233,27 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     if(!ok) setSaving(false);
   }
   if(chordEdit){
-    return <ChordEditor lyrics={cleaned} chords={chordText} capo={C ? C.capo || 0 : 0}
+    const at = chordsAt[chordEdit], cur = at.list[at.idx];
+    return <ChordEditor lyrics={cleaned} chords={cur ? cur.chords || '' : ''} capo={cur ? cur.capo || 0 : 0}
       onDone={(text, k)=>{
-        if(C) updC(c=>({...c, chords: text, capo: text ? k : 0}));
-        else if(text) updA(a=>({...a, chords: [{name: DEFAULT_NAME, chords: text, ...(k ? {capo: k} : {})}]}));
-        setChordEdit(false);
+        if(cur) updC(at, c=>({...c, chords: text, capo: text ? k : 0}));
+        else if(text) at.upd(()=>[{name: DEFAULT_NAME, chords: text, ...(k ? {capo: k} : {})}]);
+        setChordEdit(null);
       }} />;
   }
   const addTitles = {version: ['Neue Version', 'Name der Version', 'z.B. Original, Gesangbuch, Live', nextName(d.versions, 'Version')],
     arrangement: ['Neues Arrangement', 'Bezeichnung', 'z.B. SATB, 2-stimmig, Melodie', nextName(V.arrangements, 'Arrangement')],
-    chords: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(A.chords, 'Variante')]};
+    chords: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(V.chords, 'Variante')],
+    own: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(A.chords, 'Variante')]};
+  const removeChords = kind=>{
+    const c = chordsAt[kind].list[chordsAt[kind].idx];
+    return [`Akkorde „${c ? c.name || DEFAULT_NAME : ''}“ entfernen?`, kind==='chords'
+      ? 'Diese Akkord-Variante wird beim Speichern für alle Arrangements der Version entfernt.' : 'Diese Akkord-Variante wird beim Speichern entfernt.'];
+  };
   const removeTexts = {version: [`Version „${V.name || DEFAULT_NAME}“ entfernen?`, 'Text, Arrangements und Akkorde dieser Version werden beim Speichern entfernt.'],
-    arrangement: [`Arrangement „${A.name || DEFAULT_NAME}“ entfernen?`, 'Noten, Übungsstimmen und Akkorde dieses Arrangements werden beim Speichern entfernt.'],
-    chords: [`Akkorde „${C ? C.name || DEFAULT_NAME : ''}“ entfernen?`, 'Diese Akkord-Variante wird beim Speichern entfernt.']};
+    arrangement: [`Arrangement „${A.name || DEFAULT_NAME}“ entfernen?`, 'Noten, Übungsstimmen und eigene Akkorde dieses Arrangements werden beim Speichern entfernt.'],
+    chords: removeChords('chords'), own: removeChords('own'),
+    allOwn: ['Eigene Akkorde entfernen?', `Für „${A.name || DEFAULT_NAME}“ gelten dann wieder die Akkorde der Version.`]};
   return (
     <React.Fragment>
       <Header title={isNew ? 'Neues Lied' : 'Lied bearbeiten'} onBack={cancel}
@@ -3970,7 +4265,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
 
         <div className="editor-section">
           <h3>Version</h3>
-          <ChipRow names={d.versions.map(v=>v.name)} active={vIdx} onPick={i=>{ setVi(i); setAi(0); setCi(0); }}
+          <ChipRow names={d.versions.map(v=>v.name)} active={vIdx} onPick={i=>{ setVi(i); setAi(0); setCi(0); setOi(0); }}
             addLabel="+ Version" onAdd={()=>setAdding('version')} />
           <div className="editor-row">
             <div className="field"><label>Name der Version</label><input value={V.name} onChange={setV('name')} placeholder={DEFAULT_NAME} /></div>
@@ -3979,6 +4274,12 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             <div className="field"><label>Interpret</label><input value={V.performer} onChange={setV('performer')} /></div>
             <div className="field year"><label>Jahr</label><input value={V.year} inputMode="numeric" onChange={setV('year')} /></div>
           </div>
+          {V.writers!==undefined && <div className="field"><label>Songwriter dieser Version</label><input value={V.writers} onChange={setV('writers')} /></div>}
+          {V.rights!==undefined && <RightsField label="Rechte an dieser Version" value={V.rights} onChange={x=>updV(v=>({...v, rights: x}))} />}
+          <CreditField label="Autor des Textes" yearLabel="Text erschienen" who={V.credits.text} year={V.credits.textYear}
+            onWho={x=>setCredit('text', x)} onYear={x=>setCredit('textYear', x)} />
+          <CreditField label="Komponist der Melodie" yearLabel="Melodie erschienen" who={V.credits.melody} year={V.credits.melodyYear}
+            onWho={x=>setCredit('melody', x)} onYear={x=>setCredit('melodyYear', x)} />
           <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
             <div className="lyrics-clip">
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
@@ -3989,19 +4290,26 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             {pasteMsg && <div className="hint">{pasteMsg}</div>}
             <textarea ref={lyricsRef} value={V.lyrics} onChange={e=>setLyrics(e.target.value)}
               onSelect={rememberSel} onKeyUp={rememberSel} onClick={rememberSel} onBlur={rememberSel} />
-            {keptChords < chordCount(chordText) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chordText)-keptChords} von {chordCount(chordText)} fallen beim Speichern weg.</div>}</div>
+            {lostChords>0 && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {lostChords} von {allChords} fallen beim Speichern weg.</div>}</div>
           <div className="field"><label>Link zum Anhören (Spotify, YouTube …)</label>
             <input type="url" value={V.link} onChange={setV('link')} placeholder="https://open.spotify.com/…"
               autoCapitalize="off" autoCorrect="off" spellCheck={false} />
             {!linkOk && <div className="hint" style={{color:'var(--danger)'}}>Der Link muss mit https:// beginnen.</div>}</div>
+          <div className="editor-subsection">
+            <h3>Gitarrenakkorde <span className="sub">zur Version „{V.name || DEFAULT_NAME}“</span></h3>
+            {chordFields('chords')}
+            <div className="hint">Sie gelten für alle Arrangements dieser Version. Mehrere Varianten (z.B. mit einfacheren Griffen) über „+ Variante“.</div>
+          </div>
           {d.versions.length>1 && <button className="btn btn-secondary danger-text" onClick={()=>setRemoving('version')}>Diese Version entfernen</button>}
         </div>
 
         <div className="editor-section">
           <h3>Arrangement <span className="sub">zur Version „{V.name || DEFAULT_NAME}“</span></h3>
-          <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setCi(0); }}
+          <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setOi(0); }}
             addLabel="+ Arrangement" onAdd={()=>setAdding('arrangement')} />
           <div className="field"><label>Bezeichnung</label><input value={A.name} onChange={e=>{ const val = e.target.value; updA(a=>({...a, name: val})); }} placeholder={DEFAULT_NAME} /></div>
+          <CreditField label="Satz / Arrangement von" yearLabel="Arrangement erschienen" who={(A.credits || {}).arranger} year={(A.credits || {}).year}
+            onWho={x=>updA(a=>({...a, credits: {...a.credits, arranger: x}}))} onYear={x=>updA(a=>({...a, credits: {...a.credits, year: x}}))} />
           <RightsField label="Rechte am Arrangement" value={A.rights} onChange={r=>updA(a=>({...a, rights: r}))} />
           <div className="field"><label>Noten (PDF oder Bild)</label>
             <div className="file-row">
@@ -4027,20 +4335,20 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             </div>
             <div className="hint">Eine Datei mit allen Stimmen (eine Spur je Stimme) oder einzelne Dateien name-s/-a/-t/-b.mid.</div></div>
 
-          <div className="editor-subsection">
-            <h3>Gitarrenakkorde <span className="sub">zum Arrangement „{A.name || DEFAULT_NAME}“</span></h3>
-            {A.chords.length>0 && <ChipRow names={A.chords.map(c=>c.name)} active={cIdx} onPick={setCi}
-              addLabel="+ Variante" onAdd={()=>setAdding('chords')} />}
-            {C && <div className="field"><label>Bezeichnung</label><input value={C.name} onChange={e=>{ const val = e.target.value; updC(c=>({...c, name: val})); }} placeholder={DEFAULT_NAME} /></div>}
-            <div className="file-row">
-              <span>{chordText ? `${keptChords} ${keptChords===1 ? 'Akkord' : 'Akkorde'}` + (C && C.capo ? `, Kapo ${C.capo}` : '') : 'keine'}</span>
-              <button className="btn btn-secondary" disabled={!cleaned || bracketsInText} onClick={()=>setChordEdit(true)}>{chordText ? 'Bearbeiten' : 'Eingeben'}</button>
-              {C && <button className="btn btn-secondary" onClick={()=>setRemoving('chords')}>Entfernen</button>}
-            </div>
-            {!cleaned && <div className="hint">Zuerst den Liedtext eintragen.</div>}
-            {bracketsInText && <div className="hint" style={{color:'var(--danger)'}}>Der Text enthält eckige Klammern [ ]. Bitte zuerst entfernen, sonst gehen keine Akkorde.</div>}
-            <div className="hint">Mehrere Varianten (z.B. mit einfacheren Griffen) über „+ Variante“; sie gehören zu diesem Arrangement und zum Text der Version.</div>
-          </div>
+          {(V.arrangements.length>1 || A.chords.length>0) && <div className="editor-subsection">
+            <h3>Eigene Akkorde <span className="sub">zum Arrangement „{A.name || DEFAULT_NAME}“</span></h3>
+            {A.chords.length>0 ? <React.Fragment>
+              {chordFields('own')}
+              <div className="hint">Dieses Arrangement benutzt die Akkorde der Version nicht.</div>
+              <button className="btn btn-secondary" style={{marginTop:'.6rem'}} onClick={()=>setRemoving('allOwn')}>Wieder Akkorde der Version nehmen</button>
+            </React.Fragment> : <React.Fragment>
+              <div className="file-row">
+                <span>{V.chords.length ? 'wie Version' : 'keine'}</span>
+                <button className="btn btn-secondary" disabled={!cleaned || /[\[\]]/.test(cleaned)} onClick={startOwnChords}>Eigene Akkorde</button>
+              </div>
+              <div className="hint">Nur nötig, wenn dieses Arrangement andere Harmonien hat.</div>
+            </React.Fragment>}
+          </div>}
           {V.arrangements.length>1 && <button className="btn btn-secondary danger-text" onClick={()=>setRemoving('arrangement')}>Dieses Arrangement entfernen</button>}
         </div>
 
@@ -4163,7 +4471,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   const versions = baseSong.versions || [];
   const curVersion = versions.find(v=>v.name===song.versionName) || versions[0] || {};
   const arrList = curVersion.arrangements || [];
-  const chordList = ((arrList.find(a=>a.name===song.arrangementName) || {}).chords) || [];
+  const chordList = chordVariantsOf(curVersion, arrList.find(a=>a.name===song.arrangementName));
   // Einstellungen, die von den Stimmen abhängen, je Version/Arrangement getrennt merken
   const mediaKey = selectionMediaKey(baseSong, song);
   function choose(part, name){
@@ -4233,10 +4541,10 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   // Was die gewählte Version in irgendeinem Arrangement hat (Knöpfe ♪ 🎸 ♫ springen sonst zum passenden Arrangement)
   const arrHas = {
     scores: a=>!!((a.scores && a.scores.length) || a.musicxml),
-    chords: a=>!!(a.chords && a.chords.some(c=>c.chords)),
+    chords: a=>chordVariantsOf(curVersion, a).length>0,
     voices: a=>!!((a.voices && a.voices.length) || (a.musicxml && xmlVoices(a.musicxml)))
   };
-  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.some(arrHas.chords), voices: arrList.some(arrHas.voices)};
+  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.length ? arrList.some(arrHas.chords) : hasChords, voices: arrList.some(arrHas.voices)};
   function ensureArrangement(kind, current){
     if(current) return;
     const a = arrList.find(arrHas[kind]);
@@ -4257,7 +4565,8 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
     ensureArrangement('voices', hasVoices);
     setPractice(true);
   }
-  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && versionHas.chords)
+  // Bei den Akkorden nur, wenn ein Arrangement eigene hat – sonst sind sie überall gleich
+  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && arrList.some(a=>a.chords))
     || (practice && versionHas.voices));
   const showKeyBar = chordsShown || notesDrawn || practiceShown;
   const refKey = (chordsShown && keys.chords) || (notesDrawn && keys.notes) || (practiceShown && (keys.voices || keys.notes))
@@ -4358,6 +4667,10 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         {hasChords && chordsVisible
           ? <ChordSheet text={song.chords} shift={shiftChords} german={german} flat={chordFlat} />
           : (song.lyrics || !hasScores) && <Lyrics text={song.lyrics} />}
+        {(song.credits || song.arrangementCredits) && <div className="text-stamp">
+          {creditLines(song.credits).map(([k, t])=><div key={k}>{k}: {t}</div>)}
+          {song.arrangementCredits && <div>Satz{song.arrangementName!==DEFAULT_NAME ? ` „${song.arrangementName}“` : ''}: {arrangementCreditText(song.arrangementCredits)}</div>}
+        </div>}
         {(song.rights || song.arrangementRights) && <div className="text-stamp">
           {song.rights && <div>Rechte: {rightsText(song.rights)}</div>}
           {song.arrangementRights && <div>Rechte am Arrangement{song.arrangementName!==DEFAULT_NAME ? ` „${song.arrangementName}“` : ''}: {rightsText(song.arrangementRights)}</div>}
@@ -4560,6 +4873,257 @@ function BugReporter(){
   );
 }
 
+// ---------------------------------------------------------------- Gemeinfreie Lieder (Entscheid 29.12.2026)
+// Öffentlicher Ordner lieder/ neben der App: katalog.json (Angaben zum Stöbern, ohne Texte) und je Lied eine
+// Lieder-Datei <sammlung>/<id>.json, die erst beim Ansehen oder Laden geholt wird (tools/freie_lieder.py).
+const LIB_URL = './lieder/';
+const LIB_START = {s: '', g: '', l: '', th: '', zwei: false, chor: false, neu: false, q: ''};
+const LIB_LICENSES = {'CC BY 4.0': ['https://creativecommons.org/licenses/by/4.0/deed.de', 'Namen nennen, Änderungen angeben'],
+  'CC BY-NC 4.0': ['https://creativecommons.org/licenses/by-nc/4.0/deed.de', 'Namen nennen, nicht für kommerzielle Zwecke']};
+let libCatalog = null;                // einmal geladen, bleibt bis zum Neuladen der App
+const libTexts = new Map();           // schon geholte Lieder-Dateien, damit ein abgebrochenes Laden weitergeht
+async function libFetch(path, signal){
+  let res;
+  try{ res = await fetch(LIB_URL + path, {cache: 'no-cache', signal}); }
+  catch(e){ if(e.name==='AbortError') throw e; throw new Error('Keine Verbindung. Zum Laden braucht es Internet.'); }
+  if(!res.ok) throw new Error(`Die Lieder sind gerade nicht erreichbar (${res.status}).`);
+  return res.text();
+}
+async function loadLibCatalog(){
+  if(!libCatalog){
+    const c = JSON.parse(await libFetch('katalog.json'));
+    if(c.type!=='lyrics-liste-katalog') throw new Error('Das Liederverzeichnis konnte nicht gelesen werden.');
+    libCatalog = c;
+  }
+  return libCatalog;
+}
+async function loadLibSong(e, signal){
+  const key = e.id + '|' + e.u;
+  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${e.s}/${e.id}.json`, signal));
+  const song = parseCollection(libTexts.get(key)).songs[e.id];
+  if(!song) throw new Error(`„${e.t}“ konnte nicht gelesen werden.`);
+  return song;
+}
+async function loadLibSongs(entries, onProgress, signal){
+  const songs = {}, queue = entries.slice();
+  let done = 0;
+  await Promise.all(Array.from({length: 8}, async ()=>{
+    while(queue.length && !signal.aborted){
+      const e = queue.shift();
+      try{ songs[e.id] = await loadLibSong(e, signal); }
+      catch(err){ queue.length = 0; throw err; }
+      onProgress(++done);
+    }
+  }));
+  if(signal.aborted) throw new DOMException('abgebrochen', 'AbortError');
+  return songs;
+}
+// Lieder aus dem Verzeichnis als Import: je Sammlung eine Liste; gibt es sie schon, kommen die Lieder dort dazu
+function libImport(coll, catalog, entries, songs){
+  const lists = catalog.sammlungen.map(s=>{
+    const ids = entries.filter(e=>e.s===s.id).map(e=>e.id);
+    if(!ids.length) return null;
+    const id = 'frei-' + s.id, all = (coll && coll.lists) || [];
+    const d = all.find(l=>l.id===id) || all.find(l=>l.name===s.liste);
+    return d ? {...d, songIds: [...new Set([...d.songIds, ...ids])]} : {id, name: s.liste, songIds: ids};
+  }).filter(Boolean);
+  return {created: '', lists, songs, tagCategories: [], tags: [], library: true, catalogIds: new Set(catalog.lieder.map(e=>e.id))};
+}
+// Stand je Lied: 'have' = auf dem Gerät, 'old' = im Verzeichnis gibt es eine neuere Fassung, sonst nicht da
+function libStates(coll, catalog){
+  const songs = (coll && coll.songs) || {}, from = {}, out = {};
+  Object.values(songs).forEach(s=>(s.versions || []).forEach(v=>{ if(v.from) from[v.from.id] = v.from.updated || s.updated; }));
+  catalog.lieder.forEach(e=>{
+    const d = songs[e.id], stamp = d ? d.updated : from[e.id];
+    if(d || e.id in from) out[e.id] = (d && d.edited) || stampTime(stamp)>=stampTime(e.u) ? 'have' : 'old';
+  });
+  return out;
+}
+function libSize(entries){
+  const mb = entries.reduce((n,e)=>n+e.b, 0) / 1e6;
+  return mb<1 ? 'weniger als 1 MB' : `rund ${Math.round(mb)} MB`;
+}
+
+function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
+  const [song,setSong] = useState(null);
+  const [error,setError] = useState('');
+  useEffect(()=>{
+    const ctl = new AbortController();
+    loadLibSong(e, ctl.signal).then(setSong).catch(err=>{ if(err.name!=='AbortError') setError(err.message); });
+    return ()=>ctl.abort();
+  },[e.id]);
+  const sam = catalog.sammlungen.find(s=>s.id===e.s), themes = catalog.themen.filter(t=>e.th.includes(t.id)).map(t=>t.name);
+  const arr = song ? song.versions.flatMap(v=>v.arrangements || []) : [];
+  const names = [...new Set(arr.map(a=>a.name))];
+  const notes = [...new Set(arr.map(a=>`„${a.name}“: ${rightsText(a.rights)}`))];
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog tall lib-dialog" onClick={ev=>ev.stopPropagation()}>
+        <h3>{e.t}</h3>
+        <div className="lib-info">
+          <div>{sam.name} · {sam.gruppen.find(g=>g.id===e.g).name}{e.rg ? ` · RG ${e.rg}` : ''}</div>
+          <div>Themen: {themes.join(', ')}</div>
+          {names.length>0 && <div>Noten: {names.join(', ')}{e.m.includes('akkorde') ? ' · mit Gitarrenakkorden' : ''}</div>}
+        </div>
+        {error && <p className="danger-text">{error}</p>}
+        {!song && !error && <p>Text wird geladen…</p>}
+        {song && <React.Fragment>
+          <div className="lib-text">{song.versions.map((v,i)=>(
+            <div key={i}>{song.versions.length>1 && <div className="lyrics-label">{v.name}</div>}<Lyrics text={v.lyrics} /></div>
+          ))}</div>
+          <div className="lib-info">
+            {(e.c || []).map(c=><div key={c}><strong>Notensatz: <a href={LIB_LICENSES[c][0]} target="_blank" rel="noopener noreferrer">{c}</a></strong> ({LIB_LICENSES[c][1]})</div>)}
+            {song.versions.map((v,i)=>{
+              const lines = [...creditLines(v.credits), ...(v.arrangements || []).filter(a=>a.credits).map(a=>[`Satz „${a.name}“`, arrangementCreditText(a.credits)])];
+              return lines.length>0 && <div key={i} className="lib-credits">{song.versions.length>1 && <strong>{v.name}</strong>}
+                {lines.map(([k, t])=><div key={k}>{k}: {t}</div>)}</div>;
+            })}
+            <div>Rechte: {rightsText(song.rights)}</div>
+            {notes.map(n=><div key={n}>{n}</div>)}
+          </div>
+        </React.Fragment>}
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onClose}>Schliessen</button>
+          {state && onOpen && <button className={'btn ' + (state==='have' ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>Öffnen</button>}
+          {state!=='have' && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? 'Neuere Fassung laden' : 'Laden'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LibSelect({label, all, options, value, onChange}){
+  return (
+    <label className="choice-select">
+      <span className="vp-label">{label}</span>
+      <select value={value} onChange={e=>onChange(e.target.value)}>
+        <option value="">{all}</option>
+        {options.map(o=><option key={o.id} value={o.id}>{o.name} ({o.n})</option>)}
+      </select>
+    </label>
+  );
+}
+
+function LibraryView({collection, state: f, onState, message, onMessage, onImport, onOpenSong, onBack}){
+  const [catalog,setCatalog] = useState(libCatalog);
+  const [error,setError] = useState('');
+  const [detail,setDetail] = useState(null);
+  const [ask,setAsk] = useState(null);            // Lieder, für die noch bestätigt wird
+  const [progress,setProgress] = useState(null);  // {done, total}
+  const ctlRef = useRef(null);
+  function loadCatalog(){ setError(''); loadLibCatalog().then(setCatalog).catch(e=>setError(e.message)); }
+  useEffect(()=>{ if(!catalog) loadCatalog(); return ()=>{ ctlRef.current && ctlRef.current.abort(); }; },[]);
+  const states = useMemo(()=>catalog ? libStates(collection, catalog) : {}, [collection, catalog]);
+  const index = useMemo(()=>catalog ? buildSearchIndex(catalog.lieder.map(e=>({id: e.id, title: e.t + (e.rg ? ' RG ' + e.rg : ''), writers: e.w, lyrics: e.f, entry: e}))) : [], [catalog]);
+  const hits = useMemo(()=>f.q.trim() ? searchSongs(index, f.q).map(r=>r.song.entry) : null, [index, f.q]);
+
+  function change(p){ onMessage(''); onState({...f, ...p}); }
+  function go(p){ change(p); window.scrollTo(0, 0); }
+  // Eine Ebene zurück: zuerst Suche und Filter leeren, dann Gruppe, Sammlung, Startseite
+  const filtered = !!(f.l || f.th || f.zwei || f.chor || f.neu), searching = !!f.q.trim();
+  function back(){
+    if(searching || filtered) go({...LIB_START, s: f.s, g: f.g});
+    else if(f.g) go({g: ''});
+    else if(f.s) go({s: ''});
+    else onBack();
+  }
+  async function load(entries){
+    setAsk(null); setDetail(null); onMessage(''); setError('');
+    const ctl = ctlRef.current = new AbortController();
+    setProgress({done: 0, total: entries.length});
+    try{
+      const songs = await loadLibSongs(entries, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
+      await onImport(libImport(collection, catalog, entries, songs), entries);
+      libTexts.clear();
+    }catch(e){ if(e.name!=='AbortError') setError(e.message || 'Laden hat nicht geklappt.'); }
+    finally{ ctlRef.current = null; setProgress(null); }
+  }
+
+  if(!catalog){
+    return <React.Fragment><Header title="Gemeinfreie Lieder" onBack={onBack} />
+      <div className="main">{error ? <div className="empty">{error}<div><button className="btn btn-primary" onClick={loadCatalog}>Nochmals versuchen</button></div></div>
+        : <div className="loading">Liederverzeichnis wird geladen…</div>}</div></React.Fragment>;
+  }
+  const sam = catalog.sammlungen.find(s=>s.id===f.s), grp = sam && sam.gruppen.find(g=>g.id===f.g);
+  const base = (hits || catalog.lieder).filter(e=>(!f.s || e.s===f.s) && (!grp || e.g===f.g));
+  const fits = (e, skip)=>(skip==='l' || !f.l || e.l===f.l) && (skip==='th' || !f.th || e.th.includes(f.th))
+    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || states[e.id]!=='have');
+  const shown = base.filter(e=>fits(e));
+  if(!hits) shown.sort((a,b)=>a.t.localeCompare(b.t, 'de'));
+  const options = (all, key, has)=>all.map(o=>({...o, n: base.filter(e=>fits(e, key) && has(e, o.id)).length})).filter(o=>o.n || o.id===f[key]);
+  const missing = shown.filter(e=>states[e.id]!=='have');
+  const showList = searching || filtered || !!f.g;
+  const chip = (key, label)=><button className={'tag-chip' + (f[key] ? ' on' : '')} aria-pressed={f[key]} onClick={()=>change({[key]: !f[key]})}>{label}</button>;
+  const card = (key, name, list, onClick)=>{
+    const have = list.filter(e=>states[e.id]).length;
+    return (
+      <div className="card" key={key}>
+        <button className="card-row lib-card" onClick={onClick}>
+          <span className="title">{name}</span>
+          <span className="sub">{have===list.length ? '✓ ' : ''}{lieder(list.length)}{have>0 && have<list.length ? `, ${have} geladen` : ''}</span>
+          <span className="chev">&#8250;</span>
+        </button>
+      </div>
+    );
+  };
+  return (
+    <React.Fragment>
+      <Header title={grp ? grp.name : f.g ? sam.name : sam ? sam.name : 'Gemeinfreie Lieder'} onBack={back} />
+      <div className="main">
+        <SearchField query={f.q} onChange={q=>change({q})} placeholder={sam ? 'Hier suchen (Titel, Urheber, Anfang)…' : 'Alle freien Lieder durchsuchen…'} />
+        <div className="choice-row">
+          <LibSelect label="Sprache" all="Alle" options={options(catalog.sprachen, 'l', (e,id)=>e.l===id)} value={f.l} onChange={l=>change({l})} />
+          <LibSelect label="Thema" all="Alle" options={options(catalog.themen, 'th', (e,id)=>e.th.includes(id))} value={f.th} onChange={th=>change({th})} />
+        </div>
+        <div className="tag-cats">{chip('zwei', 'Mit 2. Stimme')}{chip('chor', 'Vierstimmig')}{chip('neu', 'Noch nicht geladen')}</div>
+        {message && <div className="lib-msg" role="status">✓ {message}</div>}
+        {error && <div className="lib-msg danger-text" role="alert">{error}</div>}
+        {!showList && !sam && <React.Fragment>
+          {catalog.sammlungen.map(s=>card(s.id, s.name, catalog.lieder.filter(e=>e.s===s.id), ()=>go({s: s.id})))}
+          <div className="hint">{lieder(catalog.lieder.length)}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne
+            Notensätze haben eine freie Lizenz, das steht beim Lied. Zweite Stimmen und Akkorde sind mit Hilfe von KI gesetzt.</div>
+        </React.Fragment>}
+        {(sam || showList) && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(missing)}>
+          {missing.length===shown.length ? (missing.length===1 ? 'Dieses Lied laden' : `Alle ${missing.length} Lieder laden`) : `${missing.length===1 ? 'Das fehlende Lied' : `Die ${missing.length} fehlenden Lieder`} laden`}</button>}
+        {!showList && sam && <React.Fragment>
+          {card('*', 'Alle in dieser Sammlung', base, ()=>go({g: '*'}))}
+          {sam.gruppen.map(g=>{ const l = base.filter(e=>e.g===g.id); return l.length>0 && card(g.id, g.name, l, ()=>go({g: g.id})); })}
+        </React.Fragment>}
+        {showList && <React.Fragment>
+          {shown.length===0 ? <div className="empty">Kein Lied gefunden.</div> : <div className="hint">{lieder(shown.length)}</div>}
+          <ul className="song-list">
+            {shown.map(e=>{
+              const st = states[e.id];
+              const place = !sam ? catalog.sammlungen.find(s=>s.id===e.s).name : '';
+              return (
+                <li className="song-item" key={e.id} onClick={()=>setDetail(e)}>
+                  <div className="title">
+                    <span className="song-name">{e.t}</span>
+                    <span className="artist">{[place, e.rg ? 'RG ' + e.rg : '', ...(e.c || []), e.w].filter(Boolean).join(' · ') || e.f}</span>
+                  </div>
+                  {st==='have' ? <span className="lib-have" title="Auf diesem Gerät" aria-label="Auf diesem Gerät">✓</span>
+                    : <button className="btn btn-secondary lib-get" aria-label={`„${e.t}“ laden`} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? 'Neuer' : 'Laden'}</button>}
+                </li>
+              );
+            })}
+          </ul>
+        </React.Fragment>}
+      </div>
+      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} onLoad={()=>load([detail])}
+        onOpen={collection && collection.songs[detail.id] ? ()=>onOpenSong(detail.id) : null} onClose={()=>setDetail(null)} />}
+      {ask && <Confirm title={`${lieder(ask.length)} laden?`}
+        message={`Sie brauchen ${libSize(ask)} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.`}
+        confirmLabel="Laden" onConfirm={()=>load(ask)} onCancel={()=>setAsk(null)} />}
+      {progress && <div className="overlay"><div className="dialog">
+        <h3>{progress.done<progress.total ? 'Lieder werden geladen…' : 'Lieder werden gespeichert…'}</h3>
+        <progress className="lib-progress" max={progress.total} value={progress.done} />
+        <p>{progress.done} von {progress.total}</p>
+        {progress.done<progress.total && <div className="dialog-actions"><button className="btn btn-secondary" onClick={()=>ctlRef.current && ctlRef.current.abort()}>Abbrechen</button></div>}
+      </div></div>}
+    </React.Fragment>
+  );
+}
+
 function App(){
   const [collection,setCollection] = useState(undefined);   // undefined = wird noch geladen
   const collRef = useRef(collection); collRef.current = collection;
@@ -4603,6 +5167,9 @@ function App(){
   const [songbook,setSongbook] = useState(null);
   const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
+  const [libState,setLibState] = useState(LIB_START);   // Gemeinfreie Lieder: Sammlung, Gruppe, Filter, Suche
+  const [libMsg,setLibMsg] = useState('');
+  const [fromLibrary,setFromLibrary] = useState(false);   // Lied von dort geöffnet → „Zurück“ führt dorthin
   const [backupRetry,setBackupRetry] = useState(null);   // Dateien, wenn iOS das Teilen erst nach neuem Tipp erlaubt
   const [notice,setNotice] = useState(null);   // {title, message}
   const [importError,setImportError] = useState('');
@@ -4642,7 +5209,7 @@ function App(){
     setFontIndex(i=>Math.min(FONT_SCALES.length-1, Math.max(0, i+delta)));
   }
   function goHome(){
-    setActiveListId(null); setActiveSongId(null); setActiveCatId(null); setPhase('home');
+    setActiveListId(null); setActiveSongId(null); setActiveCatId(null); setFromLibrary(false); setPhase('home');
   }
   // ---- Tags (immer auf collRef.current aufbauen: „Neuer Tag“ + sofortiges Ankreuzen folgen
   // direkt aufeinander, bevor React neu zeichnet)
@@ -4715,8 +5282,9 @@ function App(){
       setImportError(e.message || 'Import fehlgeschlagen.');
     }
   }
-  async function confirmImport(keepDeviceIds, keepListIds){
-    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds), importedAt: new Date().toISOString()};
+  async function confirmImport(data, keepDeviceIds, keepListIds, choice){
+    const before = collRef.current;
+    const next = {...mergeCollection(before, data, keepDeviceIds, keepListIds, choice), importedAt: new Date().toISOString()};
     setPendingImport(null);
     try{
       await saveCollection(next);   // erst speichern, dann anzeigen – bei vollem Speicher bleibt der alte Stand
@@ -4724,10 +5292,20 @@ function App(){
       setImportError(e.message || 'Die Lieder konnten nicht gespeichert werden.');
       return;
     }
+    collRef.current = next;
     setCollection(next);
     LS_LEGACY.forEach(k=>localStorage.removeItem(k));
     requestPersistentStorage();
-    goHome();
+    if(!data.library){ goHome(); return; }
+    const loaded = Object.values(data.songs), names = data.lists.map(l=>`„${l.name}“`).join(', ');
+    setLibMsg(`${loaded.length===1 ? `„${loaded[0].title}“ ist` : `${lieder(loaded.length)} sind`} geladen, in der Liste ${names}.`);
+  }
+  // Gemeinfreie Lieder: nur nachfragen, wenn es etwas zu entscheiden gibt (gleicher/ähnlicher Titel, neuere eigene Fassung)
+  async function importFromLibrary(data){
+    const c = collRef.current, a = analyzeImport(c, data);
+    const similar = Object.values(matchByTitle(c, data)).some(m=>matchDefault(m.why)==='song');
+    if(a.conflicts.length || a.versions.length || similar) setPendingImport(data);
+    else await confirmImport(data, [], []);
   }
   async function createBackup(files){
     try{
@@ -4830,7 +5408,7 @@ function App(){
   async function deleteSong(id){
     if(!await commit(trashSongs(collection, [id]), 'Das Lied konnte nicht gelöscht werden.')) return;
     setActiveSongId(null);
-    setPhase(activeListId ? 'list' : 'home');
+    setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home');
   }
   // Weitergeben (Datei) und Liederheft: zuerst fragt ShareRights nach den Rechte-Kategorien, dann shareChosen
   function share(sel, mode){
@@ -4931,9 +5509,14 @@ function App(){
       tagActions={{toggle: toggleSongTag, createCategory, createTag}} myLists={allLists} onSaveSong={saveSong}
       onDeleteSong={()=>deleteSong(activeSong.id)} onShare={share} onError={setSaveError} onNotice={setNotice}
       isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
-      onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : 'home'); }}
+      onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home'); }}
       fontIndex={fontIndex} onFontChange={changeFont}
       onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} />;
+  }
+  else if(phase==='library'){
+    view = <LibraryView collection={collection} state={libState} onState={setLibState} message={libMsg} onMessage={setLibMsg}
+      onImport={importFromLibrary} onBack={goHome}
+      onOpenSong={id=>{ setActiveListId(null); setFromLibrary(true); setActiveSongId(id); setPhase('song'); }} />;
   }
   else if(phase==='new'){
     view = <SongEditor song={{id: null, title: '', writers: '', versions: []}}
@@ -4948,14 +5531,15 @@ function App(){
     view = <HomeView collection={viewColl} myLists={myLists} favorites={favorites} favCustom={favCustom}
       theme={theme} onThemeChange={setTheme} onRestore={restore} onPurge={purgeTrash}
       query={searchQuery} onQueryChange={setSearchQuery}
-      onOpenSong={id=>{ setActiveListId(null); setActiveSongId(id); setPhase('song'); }}
+      onOpenSong={id=>{ setActiveListId(null); setFromLibrary(false); setActiveSongId(id); setPhase('song'); }}
       onShare={share} onNewSong={newSong}
       onOpenList={id=>{ setActiveListId(id); setListQuery(''); setPhase('list'); }}
       onImportFile={handleImportFile} onBackup={()=>createBackup()}
       onClear={clearAll}
       onCreateMyList={createMyList}
       onOpenTagCategory={id=>{ setActiveCatId(id); setActiveListId(null); setPhase('tagcat'); }}
-      onCreateCategory={createCategory} />;
+      onCreateCategory={createCategory}
+      onOpenLibrary={()=>{ setLibState(LIB_START); setLibMsg(''); setPhase('library'); window.scrollTo(0, 0); }} />;
   }
 
   window.__bugCtx = {phase, list: activeList ? activeList.name : '', song: activeSong ? activeSong.title : ''};
@@ -4965,7 +5549,7 @@ function App(){
       {view}
       {bugModeOn() && <BugReporter />}
       {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
-        onImport={confirmImport}
+        onImport={(...args)=>confirmImport(pendingImport, ...args)}
         onCancel={()=>setPendingImport(null)} />}
       {pendingBackup && <BackupDialog backup={pendingBackup} device={{collection, myLists, favorites}}
         onReset={()=>applyBackup(true)} onAdd={()=>applyBackup(false)}

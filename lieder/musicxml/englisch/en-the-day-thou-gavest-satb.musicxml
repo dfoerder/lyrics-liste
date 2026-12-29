@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1">
+<work><work-title>The Day Thou Gavest</work-title></work>
+<identification><creator type="lyricist">John Ellerton (1870)</creator><creator type="composer">Clement C. Scholefield (1874)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Ellerton (1826–1893). Melodie: Clement C. Scholefield (1839–1904) («St. Clement») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<part-list>
+<part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
+<score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>
+<score-part id="P2"><part-name>Tenor/Bass</part-name></score-part>
+<part-group type="stop" number="1"/>
+</part-list>
+<part id="P1">
+<measure number="0" implicit="yes">
+<attributes><divisions>24</divisions><key><fifths>-4</fifths><mode>major</mode></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<sound tempo="136"/>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>The</text></lyric></note>
+<backup><duration>24</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="1">
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>day</text></lyric></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>thou</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="2">
+<note><pitch><step>E</step><alter>-1</alter><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>begin</syllabic><text>gav</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>est,</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="3">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>Lord,</text></lyric></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>is</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="4">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>begin</syllabic><text>end</text></lyric></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>ed,</text></lyric></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>The</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="5">
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem><lyric number="1"><syllabic>begin</syllabic><text>dark</text></lyric></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>ness</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="6">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>falls</text></lyric></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>at</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="7">
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>Thy</text></lyric></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>begin</syllabic><text>be</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>D</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>D</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="8">
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>hest;</text></lyric></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>To</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="9">
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>Thee</text></lyric></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>our</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="10">
+<note><pitch><step>E</step><alter>-1</alter><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>begin</syllabic><text>morn</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>ing</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="11">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>hymns</text></lyric></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>begin</syllabic><text>as</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="12">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>middle</syllabic><text>cend</text></lyric></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>end</syllabic><text>ed,</text></lyric></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>Thy</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="13">
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>single</syllabic><text>praise</text></lyric></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>shall</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="14">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>begin</syllabic><text>sanc</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>middle</syllabic><text>ti</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="15">
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations><lyric number="1"><syllabic>end</syllabic><text>fy</text></lyric></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>our</text></lyric></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="16">
+<note><pitch><step>A</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem><lyric number="1"><syllabic>single</syllabic><text>rest.</text></lyric></note>
+<backup><duration>48</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+<part id="P2">
+<measure number="0" implicit="yes">
+<attributes><divisions>24</divisions><key><fifths>-4</fifths><mode>major</mode></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>F</sign><line>4</line></clef></attributes>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>24</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="1">
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>A</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="2">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="3">
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="4">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="5">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>G</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>G</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="6">
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="7">
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="8">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>G</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="9">
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="10">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="11">
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="start" number="1"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem><notations><slur type="stop" number="1"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="12">
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<note><pitch><step>G</step><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="13">
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>B</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>C</step><octave>3</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="14">
+<note><pitch><step>A</step><alter>-1</alter><octave>3</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>F</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="start" number="2"/></notations></note>
+<note><pitch><step>C</step><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem><notations><slur type="stop" number="2"/></notations></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="15">
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<note><pitch><step>D</step><alter>-1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><stem>up</stem></note>
+<backup><duration>72</duration></backup>
+<note><pitch><step>B</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<note><pitch><step>E</step><alter>-1</alter><octave>3</octave></pitch><duration>24</duration><voice>2</voice><type>quarter</type><stem>down</stem></note>
+</measure>
+<measure number="16">
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><stem>up</stem></note>
+<backup><duration>48</duration></backup>
+<note><pitch><step>A</step><alter>-1</alter><octave>2</octave></pitch><duration>48</duration><voice>2</voice><type>half</type><stem>down</stem></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>
