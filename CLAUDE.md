@@ -127,7 +127,9 @@ Babel-Standalone über CDN, kein Build-Schritt, kein npm).
 Arrangement eine Datei, Urheber und Lizenz im Kopf; die App nutzt sie nicht). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Gruppe, Sprache
 und Themen je Lied stehen in `tools/freie_lieder.tsv`. Das Skript nimmt nur Lieder, bei denen Lied und alle Arrangements als
 `gemeinfrei`, `frei` oder `ki` markiert sind. Private Sammlung und geschützte Lieder gehören nie dorthin. Lizenzvermerke (CC BY 4.0,
-CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. In der App: Startseite ⋯ → „Gemeinfreie
+CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. Lieder aus dem
+Gemeinschaftsliederbuch (Gnadauer Verband, 734 Nummern; 29.12.2026: 101 aufgenommen) haben ids `gl-…`, liegen in der Sammlung `gesangbuch` und
+tragen ihre Nummer im Rechtevermerk; Text, Melodie und Akkorde aus `reckel-jm/cantara-songrepo`, Verzeichnis: evangeliums.net. In der App: Startseite ⋯ → „Gemeinfreie
 Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Gruppe → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
 2. Stimme, vierstimmig, noch nicht geladen. Geladen wird über den normalen Import (`libImport` → `importFromLibrary`), ohne
 Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. Je Sammlung eine Liste „… (gemeinfrei)“; `library`

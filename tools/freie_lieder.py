@@ -168,7 +168,7 @@ def dateikopf(song, version, arr):
     lied = version.get('rights') or song['rights']
     note, anote = lied.get('note', ''), arr['rights'].get('note', '')
     # Die Gitarrenakkorde stehen nicht in der Notendatei
-    anote = re.sub(r'\s*(Gitarrena|A)kkorde neu gesetzt mit Hilfe von KI\.?', '', anote).replace('2. Stimme und Gitarrenakkorde neu', '2. Stimme neu')
+    anote = re.sub(r'\s*((Gitarrena|A)kkorde neu gesetzt|Gitarrenakkorde nach [^.]*) mit Hilfe von KI\.?', '', anote).replace('2. Stimme und Gitarrenakkorde neu', '2. Stimme neu')
     anote = anote.replace('2. Stimme und Akkorde neu', '2. Stimme neu').rstrip()
     if anote and anote[-1] not in '.!?':
         anote += '.'
