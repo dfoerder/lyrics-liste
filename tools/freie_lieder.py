@@ -4,7 +4,7 @@
   python3 tools/freie_lieder.py <lieder-datei.json> …   Lieder aufnehmen oder erneuern, Katalog neu schreiben
   python3 tools/freie_lieder.py                         nur den Katalog neu schreiben
 
-Aufgenommen wird nur, was in tools/freie_lieder.tsv einer Sammlung und Gruppe zugeordnet ist und bei Lied, Versionen
+Aufgenommen wird nur, was in tools/freie_lieder.tsv einer Sammlung zugeordnet ist und bei Lied, Versionen
 und Arrangements den Rechte-Status „gemeinfrei“, „frei“ oder „ki“ hat. Alles andere bricht ab: Der Ordner ist öffentlich,
 geschützte Texte gehören nie hinein.
 
@@ -26,17 +26,10 @@ ANGABEN = os.path.join(ROOT, 'tools', 'freie_lieder_angaben.tsv')
 FILE_TYPE = 'lyrics-liste-sammlung-v3'
 FREE = {'gemeinfrei', 'frei', 'ki'}
 
-SAMMLUNGEN = [('weihnachten', 'Weihnachtslieder'), ('gesangbuch', 'Gesangbuch'),
-              ('englisch', 'Englische Kirchenlieder'), ('volkslieder', 'Volkslieder')]
-KIRCHE = [('advent', 'Advent'), ('weihnachten', 'Weihnachten und Jahreswechsel'), ('passion', 'Passion'),
-          ('ostern', 'Ostern und Auffahrt'), ('pfingsten', 'Pfingsten'), ('lob', 'Lob und Dank'),
-          ('vertrauen', 'Vertrauen und Trost'), ('glaube', 'Glaube und Umkehr'), ('gottesdienst', 'Gottesdienst und Bibel'),
-          ('sakramente', 'Taufe, Abendmahl, Trauung'), ('sendung', 'Gemeinde und Nachfolge'),
-          ('schoepfung', 'Schöpfung und Jahreszeiten'), ('tageszeit', 'Morgen und Abend'), ('ewigkeit', 'Abschied und Ewigkeit')]
-GRUPPEN = {'weihnachten': [('advent', 'Advent'), ('weihnachten', 'Weihnachten'), ('winter', 'Weihnachtsbaum, Nikolaus und Winter')],
-           'gesangbuch': KIRCHE, 'englisch': KIRCHE,
-           'volkslieder': [('schweiz', 'Deutschschweiz'), ('frankreich', 'Romandie und Frankreich'),
-                           ('italien', 'Tessin und Italien'), ('deutschland', 'Deutschland')]}
+SAMMLUNGEN = [('kirchenlieder-de', 'Deutsche Kirchenlieder'), ('kirchenlieder-en', 'Englische Kirchenlieder'),
+              ('weihnachten-de', 'Deutsche Weihnachtslieder'), ('weihnachten-en', 'Englische Weihnachtslieder'),
+              ('volkslieder-de', 'Deutsche Volkslieder'), ('volkslieder-ch', 'Schweizer Volkslieder'),
+              ('volkslieder-fr-it', 'Französische und italienische Volkslieder')]
 SPRACHEN = [('de', 'Deutsch'), ('gsw', 'Schweizerdeutsch'), ('fr', 'Französisch'), ('it', 'Italienisch'), ('en', 'Englisch')]
 THEMEN = [('abendmahl', 'Abendmahl'), ('ewigkeit', 'Abschied und Ewigkeit'), ('advent', 'Advent'), ('beruf', 'Arbeit und Alpleben'),
           ('erzaehlung', 'Balladen und Erzähllieder'), ('sendung', 'Gemeinde und Nachfolge'), ('glaube', 'Glaube und Umkehr'),
@@ -46,8 +39,6 @@ THEMEN = [('abendmahl', 'Abendmahl'), ('ewigkeit', 'Abschied und Ewigkeit'), ('a
           ('passion', 'Passion'), ('pfingsten', 'Pfingsten'), ('psalmen', 'Psalmen'), ('humor', 'Scherz und Geselligkeit'),
           ('geschichte', 'Soldaten und Geschichte'), ('spiritual', 'Spirituals und Folk Hymns'), ('taufe', 'Taufe'),
           ('trauung', 'Trauung'), ('vertrauen', 'Vertrauen und Trost'), ('wandern', 'Wandern und Reisen'), ('weihnachten', 'Weihnachten')]
-LISTEN = {'weihnachten': 'Weihnachtslieder (gemeinfrei)', 'gesangbuch': 'Gesangbuch (gemeinfrei)',
-          'englisch': 'Englische Kirchenlieder (gemeinfrei)', 'volkslieder': 'Volkslieder (gemeinfrei)'}
 STATUS = {'gemeinfrei': 'Gemeinfrei', 'frei': 'Freie Lizenz', 'ki': 'Neuer Satz mit Hilfe von KI'}
 LIZENZEN = {'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/'}
 FELDER = ('id', 'title', 'writers', 'updated', 'rights', 'versions')
@@ -60,13 +51,13 @@ def zuordnung():
         for n, line in enumerate(f, 2):
             if not line.strip():
                 continue
-            sid, sam, grp, spr, themen = line.rstrip('\n').split('\t')
+            sid, sam, spr, themen = line.rstrip('\n').split('\t')
             themen = [t for t in themen.split(',') if t]
-            ok = (re.fullmatch(r'[a-z0-9-]+', sid) and sid not in out and sam in GRUPPEN and grp in dict(GRUPPEN[sam])
+            ok = (re.fullmatch(r'[a-z0-9-]+', sid) and sid not in out and sam in dict(SAMMLUNGEN)
                   and spr in dict(SPRACHEN) and themen and all(t in dict(THEMEN) for t in themen))
             if not ok:
                 sys.exit(f'{TSV}, Zeile {n}: ungültige oder doppelte Zuordnung ({sid})')
-            out[sid] = (sam, grp, spr, themen)
+            out[sid] = (sam, spr, themen)
     return out
 
 
@@ -215,7 +206,7 @@ def erste_zeile(song):
 def katalog(zu):
     lieder, noten, tab, neu = [], set(), angaben(), 0
     jetzt = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    for sid, (sam, grp, spr, themen) in zu.items():
+    for sid, (sam, spr, themen) in zu.items():
         path = os.path.join(OUT, sam, sid + '.json')
         if not os.path.exists(path):
             print('Noch keine Datei:', sid)
@@ -230,7 +221,7 @@ def katalog(zu):
         arr = [a for v in s['versions'] for a in v.get('arrangements', [])]
         namen = {a['name'] for a in arr}
         notes = ' '.join(r.get('note', '') for r in rechte(s))
-        e = {'id': sid, 't': s['title'], 'w': s.get('writers', ''), 'f': erste_zeile(s), 's': sam, 'g': grp, 'l': spr, 'th': themen,
+        e = {'id': sid, 't': s['title'], 'w': s.get('writers', ''), 'f': erste_zeile(s), 's': sam, 'l': spr, 'th': themen,
              'u': s.get('updated', ''), 'b': os.path.getsize(path)}
         nr = re.search(r'Reformierten Gesangbuch Nr\.\s*(\d+)', notes)
         if nr:
@@ -244,7 +235,7 @@ def katalog(zu):
     lieder.sort(key=lambda e: e['id'])
     paare = lambda l: [{'id': k, 'name': n} for k, n in l]
     dump({'type': 'lyrics-liste-katalog', 'version': 1,
-          'sammlungen': [{'id': k, 'name': n, 'liste': LISTEN[k], 'gruppen': paare(GRUPPEN[k])} for k, n in SAMMLUNGEN],
+          'sammlungen': [{'id': k, 'name': n, 'liste': n + ' (gemeinfrei)'} for k, n in SAMMLUNGEN],
           'sprachen': paare(SPRACHEN), 'themen': paare(THEMEN), 'lieder': lieder}, os.path.join(OUT, 'katalog.json'))
     for sam, _ in SAMMLUNGEN:   # was nicht (mehr) zugeordnet ist, melden, nicht löschen
         d = os.path.join(OUT, sam)

@@ -20,7 +20,7 @@ for name in ('I18N', 'I18N_NAMES', 'I18N_CATALOG'):
         if len(tr) != 3 or not all(x.strip() for x in tr) or any(marks(x) != marks(t) for x in tr):
             print('FEHLERHAFT:', t); bad += 1
 catalog = json.loads((path.parent / 'lieder' / 'katalog.json').read_text(encoding='utf-8'))
-names = {x['name'] for k in ('sammlungen', 'sprachen', 'themen') for x in catalog[k]} | {g['name'] for s in catalog['sammlungen'] for g in s['gruppen']}
+names = {x['name'] for k in ('sammlungen', 'sprachen', 'themen') for x in catalog[k]}
 for t in sorted(names - table('I18N_CATALOG').keys()):
     print('LIEDERVERZEICHNIS ohne Übersetzung:', t); bad += 1
 print(f'{len(used)} Texte, {bad} Fehler')

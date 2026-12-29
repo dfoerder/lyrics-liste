@@ -124,17 +124,23 @@ Babel-Standalone über CDN, kein Build-Schritt, kein npm).
 **Gemeinfreie Lieder zum Laden** (Entscheid 29.12.2026, Ausnahme von „keine Texte im Repo“, nur für Gemeinfreies):
 Öffentlicher Ordner `dev/lieder/` (nach der Freigabe auch `lieder/`): `katalog.json` (Angaben ohne Texte) und je Lied
 `<sammlung>/<id>.json` (normale Lieder-Datei), dazu die Noten einzeln für MuseScore & Co. in `musicxml/<sammlung>/` (je Version und
-Arrangement eine Datei, Urheber und Lizenz im Kopf; die App nutzt sie nicht). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Gruppe, Sprache
+Arrangement eine Datei, Urheber und Lizenz im Kopf; die App nutzt sie nicht). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Sprache
 und Themen je Lied stehen in `tools/freie_lieder.tsv`. Das Skript nimmt nur Lieder, bei denen Lied und alle Arrangements als
 `gemeinfrei`, `frei` oder `ki` markiert sind. Private Sammlung und geschützte Lieder gehören nie dorthin. Lizenzvermerke (CC BY 4.0,
 CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. Lieder aus dem
-Gemeinschaftsliederbuch (Gnadauer Verband, 734 Nummern; 29.12.2026: 104 aufgenommen) haben ids `gl-…`, liegen in der Sammlung `gesangbuch` und
+Gemeinschaftsliederbuch (Gnadauer Verband, 734 Nummern; 29.12.2026: 104 aufgenommen) haben ids `gl-…`, liegen in `kirchenlieder-de` bzw. `weihnachten-de` und
 tragen ihre Nummer im Rechtevermerk; Text, Melodie und Akkorde aus `reckel-jm/cantara-songrepo`, Verzeichnis: evangeliums.net. In der App: Startseite ⋯ → „Gemeinfreie
-Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Gruppe → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
+Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
 2. Stimme, vierstimmig, noch nicht geladen. Geladen wird über den normalen Import (`libImport` → `importFromLibrary`), ohne
 Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. Je Sammlung eine Liste „… (gemeinfrei)“; `library`
 und `catalogIds` am Import: Lieder des Verzeichnisses werden untereinander nicht als ähnlich gemeldet. Der Service Worker
 speichert nur den Katalog, nicht die einzelnen Lieder.
+**Sammlungen** (Entscheid 29.12.2026): nur noch Deutsche/Englische Kirchenlieder, Deutsche/Englische Weihnachtslieder (samt Advent),
+Deutsche, Schweizer (alle Landessprachen) sowie Französische und italienische Volkslieder, ohne Untergruppen; Feines über den Filter
+Thema. Neujahrslieder sind Kirchenlieder. `migrateLibLists` stellt die Listen der alten Sammlungen auf den Geräten beim Start um.
+**Vierstimmige Sätze** (Entscheid 29.12.2026): `tools/vierstimmig.py` ergänzt „4-stimmig“ bei Liedern, die nur Melodie und 2. Stimme
+haben: zuerst ein freier Satz zur gleichen Melodie (`--choralbuch`), sonst gerechnet nach den Akkorden (`ki`, Verfasser „Claude (KI)“);
+`--erneuern` rechnet frühere neu. Danach `freie_lieder.py`.
 
 **Urheber und Jahre** (Entscheid 29.12.2026): `credits` an der Version `{text, textYear, melody, melodyYear}` und am Arrangement
 `{arranger, year}`, alles freier Text („um 1530“, „unbekannt“). `parseCredits` hält die Feldreihenfolge fest (Import-Vergleich);
