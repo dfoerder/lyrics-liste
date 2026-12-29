@@ -142,6 +142,17 @@ Anzeige klein über den Rechten und im Lade-Dialog, Eingabe im `SongEditor` (`Cr
 Angaben samt Quelle in `tools/freie_lieder_angaben.tsv` (Zeile je Lied und Version), `freie_lieder.py` trägt sie in Lieder und
 MusicXML-Kopf ein und setzt `updated` neu, wenn sich etwas ändert. Nie raten: ohne Quelle „unbekannt“, Schranken als „spätestens …“.
 
+**Sprachen der Oberfläche** (Entscheid 29.12.2026): Deutsch, Englisch, Französisch, Italienisch, gewählt auf der Startseite ⋯ →
+„🌐 Sprache“ (`LanguageDialog`, `localStorage` `lyrics-sprache` = `auto`|`de`|`en`|`fr`|`it`; `auto` = Sprache des Geräts, andere
+Sprachen → Englisch). Sie hat nichts mit der Sprache der Lieder zu tun. Beim Wechsel lädt die Seite neu, `LANG`/`LOCALE` stehen im `<head>`.
+**Jeder neue sichtbare Text gehört in `tl('deutscher Text mit {0}', wert)`** und mit `[en, fr, it]` in `I18N` (im `<head>`; der deutsche
+Text ist der Schlüssel, ohne Eintrag bleibt er Deutsch; ganze Sätze statt Satzteile, Einzahl/Mehrzahl getrennt). Prüfen mit
+`tools/sprachen_pruefen.py`. Gespeicherte Namen (Standard, 4-stimmig, Sopran, „… (gemeinfrei)“) nie übersetzt speichern, nur mit `tn()`
+anzeigen (`tq()` = mit Anführungszeichen), Namen aus `katalog.json` mit `tk()` (`I18N_CATALOG`, bei neuen Gruppen/Themen ergänzen),
+feste Wendungen der Urheberangaben mit `tc()`. Freitexte (Rechte-Notizen, eigene Namen) und der Bug-Melder bleiben Deutsch. Tonnamen
+`noteName`/`keyLabel`: H (de), B (en), si/Si (fr/it); deutsch geschriebene Akkorde zeigt `respell` ausserhalb von Deutsch englisch
+an (H7 → B7), gespeichert bleibt die Schreibweise des Liedes, Eingaben im `ChordEditor` rechnet es zurück.
+
 **DEV-Version** (Entscheid 10.12.2026): https://dfoerder.github.io/lyrics-liste/dev/ — Ordner `dev/`
 mit `index.html` und `sw.js` (beide **gleich** wie oben; DEV erkennt sich zur Laufzeit am Pfad `/dev/`),
 eigenem `dev/manifest.webmanifest` („Lyrics DEV“) und `dev/icons/` (Symbol mit „DEV“-Band).
