@@ -161,14 +161,20 @@ Geräten sieht, ob die neue Version geladen ist. Mehrere Änderungen am selben T
 - `manifest.webmanifest` + `icons/` — Installierbarkeit (Homescreen)
 
 **Aufbau eines Liedes** (Entscheid 15.12.2026, hierarchisch):
-Lied `{id, title, writers, rights?, partial?, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, arrangements?}`
-→ Arrangement `{name, rights?, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen) → Akkord-Variante
-`{name, chords, capo?}` (verschiedene Griffschemas; ChordPro, ohne `[..]` genau gleich `lyrics` der Version). Namen je
+Lied `{id, title, writers, rights?, partial?, tags?, updated?, versions}` → Version `{name, performer, year, lyrics, link?, chords?, arrangements?}`
+→ Akkord-Varianten `chords: [{name, chords, capo?}]` (verschiedene Griffschemas; ChordPro, ohne `[..]` genau gleich `lyrics` der
+Version) und Arrangements `{name, rights?, musicxml?, voices?, scores?, chords?}` (Noten, Übungsstimmen).
+**Akkorde gelten für alle Arrangements der Version** (Entscheid 29.12.2026); nur ein Arrangement mit anderen Harmonien hat eigene
+`chords`, sie ersetzen dort die der Version (`chordVariantsOf(v, a)`). `shareChords` bringt jede Version beim Lesen und Speichern in
+diese Form: Ohne `chords` an der Version (alter Stand) kommen die Akkorde, die am meisten Arrangements abdecken, an die Version,
+abweichende bleiben als eigene. `chords: []` = die Version hat keine, nur einzelne Arrangements. Lieder-Dateien und Backups führen
+sie zusätzlich an jedem Arrangement mit (`expandChords`), damit ältere App-Stände sie lesen; `dev/lieder` hat sie nur dort.
+Rechte: Akkorde der Version zählen zu den Arrangements, die sie benutzen (`rightsUnits`), und gehen mit, solange eines davon erlaubt ist. Namen je
 Ebene eindeutig, fehlt einer = „Standard“ (`DEFAULT_NAME`). So speichert die App (IndexedDB) und so schreibt sie Dateien:
 `type: "lyrics-liste-sammlung-v3"`, `version: 3`, `songs:[{id, title, writers, updated?, tags?, versions}]`. Der neue
 `type` ist Absicht: ältere App-Stände lehnen solche Dateien ab, statt Lieder ohne Text zu übernehmen. Alte flache Dateien
 (`type: "lyrics-liste-sammlung"`, unten) liest die App weiter: `normalizeSong`/`songFromFlat` macht daraus eine Version
-„Standard“, Hauptfassung + `arrangements` → Arrangements, die Akkorde kommen zu jedem Arrangement (galten früher für alle).
+„Standard“, Hauptfassung + `arrangements` → Arrangements, die Akkorde kommen an die Version.
 Gespeicherte alte Stände rechnet `migrateCollection` beim Laden um. Listen, Suche (über alle Versionen: `searchLyrics`,
 `searchPeople`), Druck und Startseite sehen je Lied `flatSong(song)` (erste Version/erstes Arrangement/erste Akkorde, flach
 wie früher); `App` hält dazu `songs`/`viewColl`, gespeichert und weitergegeben wird `collection.songs` (`exportSong`).
@@ -406,7 +412,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `note-tools` mit den Ansichts-Knöpfen ♪ Noten, 🎸 Akkorde, ♫ Stimmen üben (je mit `on`, gezeigt, wenn *irgendein*
   Arrangement der gewählten Version das hat, `versionHas`) und rechts daneben „Version“. Fehlt dem aktuellen Arrangement
   die Ansicht, wechselt der Knopf zum ersten passenden (`modeScores`/`modeChords`/`modePractice`, `ensureArrangement`).
-  Ebene 2 nur bei offener Ansicht: „Arrangement“ (`showArrangement`), „Akkorde“ (nur bei sichtbaren Akkorden), `KeyBar`
+  Ebene 2 nur bei offener Ansicht: „Arrangement“ (`showArrangement`; nur wegen der Akkorde nicht, ausser ein Arrangement hat eigene), „Akkorde“ (nur bei sichtbaren Akkorden), `KeyBar`
   nur bei sichtbaren Akkorden, gezeichneten Noten oder Stimmen üben (`showKeyBar`; nicht mehr bloss, weil eine Tonart
   gewählt ist – die gewählte Tonart bleibt gespeichert). Ebene 3: `ScoreVoiceBar` nur bei gezeichneten Noten, im Player
   „Nur Stimmen aus den Noten“ nur, wenn die gezeichneten Noten sichtbar sind (`notesDrawn`).
@@ -418,9 +424,9 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `id#Arrangement` (erste Version, wie früher die Fassung), sonst `id#Version#Arrangement` – trennt Notenstimmen-Auswahl
   und Player. „Als Dateien sichern“ hängt „(Version, Arrangement, Akkorde)“ an den Titel, soweit es mehrere gibt.
   `SongEditor` (beginnt bei der angezeigten Auswahl, `start`): Titel, Songwriter; Abschnitt „Version“ (Chips + „+ Version“,
-  neue übernimmt den Text als Ausgangspunkt; Name, Interpret, Jahr, Liedtext, Link; entfernen), darin „Arrangement“
-  (Chips + „+ Arrangement“; Bezeichnung, Notenbild, MusicXML, MIDI) und darin „Gitarrenakkorde“ (Chips + „+ Variante“,
-  neue = Kopie der gewählten; Bezeichnung, `ChordEditor`). Leere Arrangements (ohne Noten, Stimmen, Akkorde, Rechte) fallen
+  neue übernimmt den Text als Ausgangspunkt; Name, Interpret, Jahr, Liedtext, Link; entfernen), darin „Gitarrenakkorde“ der Version
+  (`ChordFields`: Chips + „+ Variante“, neue = Kopie der gewählten; Bezeichnung, `ChordEditor`) und „Arrangement“ (Chips + „+ Arrangement“;
+  Bezeichnung, Notenbild, MusicXML, MIDI; bei mehreren Arrangements „Eigene Akkorde“, Kopie der Version als Ausgangspunkt). Leere Arrangements (ohne Noten, Stimmen, Akkorde, Rechte) fallen
   beim Speichern weg, Akkorde, die nicht mehr zum Text passen, ebenso (`reconcileChords`). Auf dem Mac:
   `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`
   (weiteres Arrangement der ersten Version; übernimmt die Akkorde); Neu-Einlesen behält Arrangements, weitere Versionen

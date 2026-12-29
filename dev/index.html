@@ -409,7 +409,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-29';
+const APP_VERSION = '2026-12-29-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -665,7 +665,13 @@ function rightsLabel(k){ return RIGHTS[k] || 'Nicht angegeben'; }
 function rightsKey(r){ return (r && r.status) || ''; }
 // Eine importierte Version (addVersions) kann eigene Rechte haben, sonst gelten die des Liedes
 function versionRights(song, v){ return v.rights || song.rights; }
-function hasContent(a){ return !!(a.musicxml || a.voices || a.scores || (a.chords && a.chords.length)); }
+function hasContent(a, v){ return !!(a.musicxml || a.voices || a.scores || chordVariantsOf(v, a).length); }
+// Arrangements einer Version für die Rechte. Akkorde der Version zählen zu den Arrangements, die sie benutzen; benutzt sie
+// keines, zählen sie als eigener Eintrag ohne Angabe ({shared: true}).
+function rightsUnits(v){
+  const arrs = v.arrangements || [];
+  return v.chords && v.chords.length && arrs.every(a=>a.chords) ? [...arrs, {shared: true}] : arrs;
+}
 // Beim Weitergeben nur Lieder und Arrangements der gewählten Kategorien mitgeben (allowed = Statusliste).
 // partial: true an Lied/Liste = es fehlt etwas; der Import nimmt Vorhandenes auf dem Gerät dann nicht weg.
 function filterByRights(songs, lists, allowed, has = hasContent){
@@ -675,10 +681,11 @@ function filterByRights(songs, lists, allowed, has = hasContent){
     if(!vs.length){ without.push(s); return; }
     let cut = vs.length<s.versions.length;
     const versions = vs.map(v=>{
-      if(!v.arrangements) return v;
-      const {arrangements, ...rest} = v, stay = arrangements.filter(a=>ok(a.rights));
-      if(arrangements.some(a=>!ok(a.rights) && has(a))) cut = true;
-      return stay.length ? {...rest, arrangements: stay} : rest;
+      const units = rightsUnits(v), stay = units.filter(a=>ok(a.rights));
+      if(stay.length===units.length) return v;
+      if(units.some(a=>!ok(a.rights) && has(a, v))) cut = true;
+      // Die Akkorde der Version gehen mit, solange ein erlaubtes Arrangement sie benutzt
+      return shareChords({...v, chords: stay.some(a=>!a.chords) ? v.chords || [] : [], arrangements: stay.filter(a=>!a.shared)});
     });
     if(cut) reduced.push(s);
     out.push(cut ? {...s, versions, partial: true} : {...s, versions});
@@ -710,10 +717,13 @@ function parseMedia(s){
 }
 // ---------- Aufbau eines Liedes (Entscheid 15.12.2026):
 // Lied {id, title, writers, rights?, tags, updated, edited, versions}
-//   Version {name, performer, year, lyrics, link?, arrangements?, writers?, rights?, from?}
+//   Version {name, performer, year, lyrics, link?, chords?, arrangements?, writers?, rights?, from?}
 //     (writers, rights, from nur bei Versionen, die ein Import mit gleichem Titel gebracht hat, siehe addVersions)
+//     Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
 //     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
-//       Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
+// Akkorde gehören zur Version und gelten für alle ihre Arrangements (Entscheid 29.12.2026). Nur ein Arrangement mit anderen
+// Harmonien hat eigene (chords am Arrangement), sie ersetzen dort die der Version. Bis dahin hingen sie an jedem Arrangement:
+// shareChords fasst sie beim Lesen zusammen, expandChords schreibt sie in Dateien zusätzlich an jedes Arrangement.
 // Alte Dateien/Stände (flach, mit arrangements/arrangementName) werden beim Lesen umgerechnet (songFromFlat).
 const DEFAULT_NAME = 'Standard';
 function uniqueNamed(list){
@@ -734,6 +744,42 @@ function parseChordVariants(list, lyrics){
     return out;
   }).filter(Boolean));
 }
+// Akkord-Varianten, die für ein Arrangement (oder ohne Arrangement) gelten
+function chordVariantsOf(v, a){ return (a && a.chords && a.chords.length ? a.chords : v && v.chords) || []; }
+function arrangementFilled(a){ return !!(a.musicxml || a.voices || a.scores || a.rights || (a.chords && a.chords.length)); }
+// Version in die gespeicherte Form bringen. Mit chords an der Version: Arrangements mit denselben Akkorden verlieren ihre Kopie.
+// Ohne (Stand vor dem 29.12.2026): Die Akkorde, die am meisten Arrangements abdecken, kommen an die Version, abweichende bleiben
+// als eigene am Arrangement – verloren geht nichts. chords: [] = die Version hat keine, nur einzelne Arrangements.
+function shareChords(v){
+  const {chords: given, arrangements, ...rest} = v;
+  const key = c=>JSON.stringify([c.name, c.chords, c.capo || 0]), keys = l=>l.map(key);
+  let arrs = (arrangements || []).map(({chords, ...a})=>chords && chords.length ? {...a, chords} : a), shared = given;
+  let same = (own, base)=>own.length===base.length && keys(own).every((k,i)=>k===key(base[i]));
+  if(!Array.isArray(given)){
+    same = (own, base)=>{ const b = keys(base); return keys(own).every(k=>b.includes(k)); };
+    const withChords = arrs.filter(a=>a.chords), withNotes = withChords.filter(({chords, ...a})=>arrangementFilled(a));
+    let best = 0; shared = [];
+    (withNotes.length ? withNotes : withChords).forEach(a=>{
+      const n = withChords.filter(x=>same(x.chords, a.chords)).length;
+      if(n>best){ best = n; shared = a.chords; }
+    });
+  }
+  arrs = arrs.map(a=>{ if(!a.chords || !same(a.chords, shared)) return a; const {chords, ...x} = a; return x; });
+  // Leere Arrangements fallen weg – ausser es braucht eines, damit die Akkorde der Version erreichbar bleiben
+  const filled = arrs.filter(arrangementFilled), needed = shared.length && filled.length && filled.every(a=>a.chords)
+    ? arrs.find(a=>!arrangementFilled(a)) : null;
+  arrs = arrs.filter(a=>arrangementFilled(a) || a===needed);
+  const out = {...rest};
+  if(shared.length || arrs.some(a=>a.chords)) out.chords = shared;
+  if(arrs.length) out.arrangements = arrs;
+  return out;
+}
+// Für Lieder-Dateien und Backups: Ältere App-Stände kennen nur Akkorde am Arrangement, deshalb stehen sie dort zusätzlich
+function expandChords(v){
+  if(!v.chords || !v.chords.length) return v;
+  const arrs = v.arrangements && v.arrangements.length ? v.arrangements : [{name: DEFAULT_NAME}];
+  return {...v, arrangements: arrs.map(a=>a.chords ? a : {...a, chords: v.chords})};
+}
 function parseArrangementV3(a, lyrics){
   if(!a) return null;
   const out = {name: str(a.name) || DEFAULT_NAME, ...parseMedia(a)};
@@ -741,7 +787,7 @@ function parseArrangementV3(a, lyrics){
   if(chords.length) out.chords = chords;
   const rights = parseRights(a.rights);
   if(rights) out.rights = rights;
-  return (out.musicxml || out.voices || out.scores || out.chords || out.rights) ? out : null;
+  return out;
 }
 function parseVersion(v){
   if(!v) return null;
@@ -751,22 +797,22 @@ function parseVersion(v){
   const rights = parseRights(v.rights);
   if(rights) out.rights = rights;
   if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
-  const arrs = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
-  if(arrs.length) out.arrangements = arrs;
-  return out;
+  if(Array.isArray(v.chords)) out.chords = parseChordVariants(v.chords, out.lyrics);
+  out.arrangements = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
+  return shareChords(out);
 }
 // Altes flaches Lied → eine Version „Standard“; Hauptfassung + weitere Fassungen → Arrangements,
-// die Akkorde galten für alle Fassungen und kommen deshalb zu jedem Arrangement.
+// die Akkorde galten für alle Fassungen und kommen deshalb an die Version.
 function songFromFlat(s){
   const lyrics = cleanLyrics(str(s.lyrics));
   const chords = parseChordVariants(str(s.chords) ? [{name: DEFAULT_NAME, chords: s.chords, capo: s.capo}] : [], lyrics);
   const main = {name: str(s.arrangementName) || DEFAULT_NAME, ...parseMedia(s)};
   const extra = (Array.isArray(s.arrangements) ? s.arrangements : []).map(a=>a && str(a.name) ? {name: str(a.name), ...parseMedia(a)} : null)
     .filter(a=>a && (a.musicxml || a.voices || a.scores));
-  const arrs = uniqueNamed([main, ...extra].filter((a,i)=>i>0 || a.musicxml || a.voices || a.scores || chords.length)
-    .map(a=>chords.length ? {...a, chords} : a));
+  const arrs = uniqueNamed([main, ...extra].filter((a,i)=>i>0 || a.musicxml || a.voices || a.scores));
   const v = {name: DEFAULT_NAME, performer: str(s.performer), year: str(s.year), lyrics};
   if(/^https:\/\/\S+$/.test(str(s.link))) v.link = str(s.link);
+  if(chords.length) v.chords = chords;
   if(arrs.length) v.arrangements = arrs;
   return v;
 }
@@ -802,7 +848,7 @@ function flatSong(song, sel){
   const vs = song.versions || [];
   const v = pickByName(vs, sel.v) || {name: DEFAULT_NAME, performer: '', year: '', lyrics: ''};
   const a = pickByName(v.arrangements, sel.a);
-  const c = a ? pickByName(a.chords, sel.c) : null;
+  const c = pickByName(chordVariantsOf(v, a), sel.c);
   const out = {id: song.id, title: song.title, writers: v.writers || song.writers || '', performer: v.performer || '', year: v.year || '',
     lyrics: v.lyrics || '', versionName: v.name, arrangementName: a ? a.name : null, chordsName: c ? c.name : null,
     searchLyrics: vs.map(x=>x.lyrics || '').join('\n'), searchPeople: vs.map(x=>[x.performer, x.writers].filter(Boolean).join(' ')).join(' '),
@@ -817,11 +863,11 @@ function flatSong(song, sel){
   if(c){ out.chords = c.chords; if(c.capo) out.capo = c.capo; }
   return out;
 }
-// Für die Datei: nur der neue Aufbau (ohne edited)
+// Für die Datei: nur der neue Aufbau (ohne edited), Akkorde auch an jedem Arrangement (expandChords)
 function exportSong(song){
   const out = {id: song.id, title: song.title, writers: song.writers || ''};
   ['updated','tags','rights','partial'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
-  out.versions = song.versions;
+  out.versions = song.versions.map(expandChords);
   return out;
 }
 
@@ -865,10 +911,19 @@ function sameContent(a, b){
 // auf dem Gerät schon da sind und in der Datei fehlen, bleiben erhalten. Versionen, die über den gleichen Titel
 // dazugekommen sind (from), bleiben immer, auch wenn die Datei das Lied ohne sie bringt.
 function completeArrangements(v, dv){
-  const mine = v.arrangements || [], old = (dv && dv.arrangements) || [];
+  if(!dv) return v;
+  let mine = v.arrangements || [], chords = v.chords || [];
+  const old = dv.arrangements || [], dvChords = parseChordVariants(dv.chords, v.lyrics);
+  const own = a=>old.some(x=>x.name===a.name && x.chords), using = mine.filter(a=>!a.chords);
+  if(!chords.length) chords = dvChords;
+  else if(dvChords.length && using.length && using.every(own)){
+    // Datei eines älteren App-Stands: Was dort wie die Akkorde der Version aussieht, sind hier eigene dieser Arrangements
+    mine = mine.map(a=>a.chords ? a : {...a, chords: v.chords});
+    chords = dvChords;
+  }
   const all = [...old.map(a=>mine.find(x=>x.name===a.name) || parseArrangementV3(a, v.lyrics)).filter(Boolean),
     ...mine.filter(a=>!old.some(x=>x.name===a.name))];
-  return all.length ? {...v, arrangements: all} : v;
+  return shareChords({...v, chords, arrangements: all});
 }
 function sameFrom(a, b){ return !!(a && b) && a.id===b.id && a.name===b.name; }
 function completePartial(current, incoming){
@@ -946,7 +1001,7 @@ function splitImport(current, incoming, choice){
 // Datei neuer ist und das Lied hier nicht seither bearbeitet wurde. → {song, added, updated}
 function addVersions(d, f){
   const versions = [...d.versions];
-  const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.arrangements || []]);
+  const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.chords || [], v.arrangements || []]);
   let added = 0, updated = 0;
   f.versions.forEach(v=>{
     const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {})};
@@ -1683,8 +1738,10 @@ function backupFile({collection, myLists, favorites}){
   const settings = {};
   backupKeys().forEach(k=>{ const v = localStorage.getItem(k); if(v!==null) settings[k] = v; });
   const now = new Date(), p = n=>String(n).padStart(2,'0');
+  const c = collection || {created: '', lists: [], songs: {}}, full = s=>({...s, versions: s.versions.map(expandChords)});
+  const map = (o, fn)=>Object.fromEntries(Object.entries(o).map(([id, x])=>[id, fn(x)]));
   const data = {type: BACKUP_TYPE, version: BACKUP_VERSION, created: nowStamp(), app: APP_VERSION,
-    collection: collection || {created: '', lists: [], songs: {}}, myLists, favorites, settings};
+    collection: {...c, songs: map(c.songs, full), ...(c.trash ? {trash: map(c.trash, e=>({...e, song: full(e.song)}))} : {})}, myLists, favorites, settings};
   const name = `lieder-backup-${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`;
   return new File([JSON.stringify(data)], name, {type: 'application/json'});
 }
@@ -1867,13 +1924,13 @@ function ShareRights({sel, onShare, onClose}){
   const [help,setHelp] = useState(false);
   const book = !!sel.book;
   const has = !book ? hasContent
-    : a=>!!((sel.withChords && a.chords && a.chords.length) || (sel.withNotes && (a.musicxml || a.scores)));
+    : (a, v)=>!!((sel.withChords && chordVariantsOf(v, a).length) || (sel.withNotes && (a.musicxml || a.scores)));
   const counts = useMemo(()=>{
     const c = {};
     const add = (r, what)=>{ const k = rightsKey(r); c[k] = c[k] || {songs: 0, arrs: 0}; c[k][what]++; };
     sel.songs.forEach(s=>{
       new Set(s.versions.map(v=>rightsKey(versionRights(s, v)))).forEach(k=>add({status: k}, 'songs'));
-      s.versions.forEach(v=>(v.arrangements || []).filter(has).forEach(a=>add(a.rights, 'arrs')));
+      s.versions.forEach(v=>rightsUnits(v).filter(a=>has(a, v)).forEach(a=>add(a.rights, 'arrs')));
     });
     return c;
   }, [sel]);
@@ -3903,11 +3960,31 @@ function ChordEditor({lyrics, chords, capo, onDone}){
   );
 }
 
+// Akkord-Varianten im Editor: an der Version (gelten für alle Arrangements) oder eigene eines Arrangements
+function ChordFields({list, idx, lyrics, onPick, onAdd, onRename, onEdit, onRemove}){
+  const c = list[idx], text = c ? c.chords || '' : '', n = text ? chordCount(reconcileChords(text, lyrics)) : 0;
+  const brackets = /[\[\]]/.test(lyrics);
+  return (
+    <React.Fragment>
+      {list.length>0 && <ChipRow names={list.map(x=>x.name)} active={idx} onPick={onPick} addLabel="+ Variante" onAdd={onAdd} />}
+      {c && <div className="field"><label>Bezeichnung</label><input value={c.name} onChange={e=>onRename(e.target.value)} placeholder={DEFAULT_NAME} /></div>}
+      <div className="file-row">
+        <span>{text ? `${n} ${n===1 ? 'Akkord' : 'Akkorde'}` + (c.capo ? `, Kapo ${c.capo}` : '') : 'keine'}</span>
+        <button className="btn btn-secondary" disabled={!lyrics || brackets} onClick={onEdit}>{text ? 'Bearbeiten' : 'Eingeben'}</button>
+        {c && <button className="btn btn-secondary" onClick={onRemove}>Entfernen</button>}
+      </div>
+      {!lyrics && <div className="hint">Zuerst den Liedtext eintragen.</div>}
+      {brackets && <div className="hint" style={{color:'var(--danger)'}}>Der Text enthält eckige Klammern [ ]. Bitte zuerst entfernen, sonst gehen keine Akkorde.</div>}
+    </React.Fragment>
+  );
+}
+
 function blankArrangement(name){ return {name, chords: []}; }
 function editorDraft(song){
   const vs = song.versions && song.versions.length ? song.versions : [{name: DEFAULT_NAME, performer: '', year: '', lyrics: ''}];
   return {title: song.title || '', writers: song.writers || '', rights: song.rights || null, versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
     lyrics: v.lyrics || '', link: v.link || '', ...(v.writers ? {writers: v.writers} : {}), ...(v.rights ? {rights: v.rights} : {}), ...(v.from ? {from: v.from} : {}),
+    chords: (v.chords || []).map(c=>({...c})),
     arrangements: (v.arrangements && v.arrangements.length ? v.arrangements : [blankArrangement(DEFAULT_NAME)])
       .map(a=>({...a, chords: (a.chords || []).map(c=>({...c}))}))}))};
 }
@@ -3953,27 +4030,42 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
   const startIdx = useMemo(()=>{
     const vi = Math.max(0, d.versions.findIndex(v=>start && v.name===start.versionName));
     const arrs = d.versions[vi].arrangements, ai = Math.max(0, arrs.findIndex(a=>start && a.name===start.arrangementName));
-    return [vi, ai, Math.max(0, arrs[ai].chords.findIndex(c=>start && c.name===start.chordsName))];
+    const at = list=>Math.max(0, list.findIndex(c=>start && c.name===start.chordsName));
+    return [vi, ai, at(d.versions[vi].chords), at(arrs[ai].chords)];
   }, []);
   const [vi,setVi] = useState(startIdx[0]);
   const [ai,setAi] = useState(startIdx[1]);
-  const [ci,setCi] = useState(startIdx[2]);
+  const [ci,setCi] = useState(startIdx[2]);          // Akkorde der Version
+  const [oi,setOi] = useState(startIdx[3]);          // eigene Akkorde des Arrangements
   const V = d.versions[Math.min(vi, d.versions.length-1)];
   const aIdx = Math.min(ai, V.arrangements.length-1);
   const A = V.arrangements[aIdx];
-  const cIdx = Math.min(ci, A.chords.length-1);
-  const C = cIdx>=0 ? A.chords[cIdx] : null;
+  // Akkord-Varianten je Ort: 'chords' = an der Version, 'own' = eigene am Arrangement
+  const chordsAt = {
+    chords: {list: V.chords, idx: Math.min(ci, V.chords.length-1), pick: setCi, upd: fn=>updV(v=>({...v, chords: fn(v.chords)}))},
+    own: {list: A.chords, idx: Math.min(oi, A.chords.length-1), pick: setOi, upd: fn=>updA(a=>({...a, chords: fn(a.chords)}))}
+  };
   function edit(fn){ setDirty(true); setD(fn); }
   const vIdx = Math.min(vi, d.versions.length-1);
   function updV(fn){ edit(x=>({...x, versions: x.versions.map((v,i)=>i===vIdx ? fn(v) : v)})); }
   function updA(fn){ updV(v=>({...v, arrangements: v.arrangements.map((a,i)=>i===aIdx ? fn(a) : a)})); }
-  function updC(fn){ updA(a=>({...a, chords: a.chords.map((c,i)=>i===cIdx ? fn(c) : c)})); }
+  function updC(at, fn){ at.upd(list=>list.map((c,i)=>i===at.idx ? fn(c) : c)); }
+  function chordFields(kind){
+    const at = chordsAt[kind];
+    return <ChordFields list={at.list} idx={at.idx} lyrics={cleaned} onPick={at.pick} onAdd={()=>setAdding(kind)}
+      onRename={name=>updC(at, c=>({...c, name}))} onEdit={()=>setChordEdit(kind)} onRemove={()=>setRemoving(kind)} />;
+  }
+  function startOwnChords(){
+    if(!V.chords.length){ setChordEdit('own'); return; }
+    updA(a=>({...a, chords: V.chords.map(c=>({...c}))}));   // Kopie als Ausgangspunkt
+    setOi(Math.max(0, chordsAt.chords.idx));
+  }
   const setSongField = k => e => { const val = e.target.value; edit(x=>({...x, [k]: val})); };
   const setV = k => e => { const val = e.target.value; updV(v=>({...v, [k]: val})); };
   const setLyrics = t => updV(v=>({...v, lyrics: typeof t==='function' ? t(v.lyrics) : t}));
-  const [adding,setAdding] = useState(null);         // 'version' | 'arrangement' | 'chords'
-  const [removing,setRemoving] = useState(null);     // 'version' | 'arrangement'
-  const [chordEdit,setChordEdit] = useState(false);
+  const [adding,setAdding] = useState(null);         // 'version' | 'arrangement' | 'chords' | 'own'
+  const [removing,setRemoving] = useState(null);     // 'version' | 'arrangement' | 'chords' | 'own' | 'allOwn'
+  const [chordEdit,setChordEdit] = useState(null);   // 'chords' | 'own'
   const [busy,setBusy] = useState('');
   const [fileError,setFileError] = useState('');
   const [confirmDiscard,setConfirmDiscard] = useState(false);
@@ -3981,14 +4073,15 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
   const [saving,setSaving] = useState(false);
   const isNew = !song.id;
   const cleaned = cleanLyrics(V.lyrics);
-  const chordText = C ? C.chords || '' : '';
-  const keptChords = chordText ? chordCount(reconcileChords(chordText, cleaned)) : 0;
-  const bracketsInText = /[\[\]]/.test(cleaned);
+  // Akkorde aller Varianten dieser Version, die nach einer Textänderung nicht mehr passen
+  const chordTexts = [...V.chords, ...V.arrangements.flatMap(a=>a.chords)].map(c=>c.chords || '');
+  const allChords = chordTexts.reduce((n,t)=>n + chordCount(t), 0);
+  const lostChords = allChords - chordTexts.reduce((n,t)=>n + (t ? chordCount(reconcileChords(t, cleaned)) : 0), 0);
   const linksOk = d.versions.every(v=>!v.link.trim() || /^https:\/\/\S+$/.test(v.link.trim()));
   const linkOk = !V.link.trim() || /^https:\/\/\S+$/.test(V.link.trim());
   const dupError = dupNames(d.versions) ? 'Zwei Versionen haben den gleichen Namen.'
     : d.versions.some(v=>dupNames(v.arrangements)) ? 'Zwei Arrangements einer Version haben den gleichen Namen.'
-    : d.versions.some(v=>v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
+    : d.versions.some(v=>dupNames(v.chords) || v.arrangements.some(a=>dupNames(a.chords))) ? 'Zwei Akkord-Varianten haben den gleichen Namen.' : '';
   const [pasteMsg,setPasteMsg] = useState('');
   // Kopieren / Einsetzen im Liedtext ohne das Menü des iPhones (Auswahl oder ganzer Text; Einsetzen an der Cursorstelle)
   const lyricsRef = useRef(null);
@@ -4042,23 +4135,24 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     const kind = adding; setAdding(null);
     if(kind==='version'){
       // neue Version mit dem Text der gewählten als Ausgangspunkt (meist ist er ähnlich)
-      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
-      setVi(d.versions.length); setAi(0); setCi(0);
+      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', chords: [], arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
+      setVi(d.versions.length); setAi(0); setCi(0); setOi(0);
     }else if(kind==='arrangement'){
       updV(v=>({...v, arrangements: [...v.arrangements, blankArrangement(name)]}));
-      setAi(V.arrangements.length); setCi(0);
-    }else if(kind==='chords'){
+      setAi(V.arrangements.length); setOi(0);
+    }else{
       // neue Akkord-Variante: Kopie der gewählten, damit nur die schwierigen Griffe zu ändern sind
-      updA(a=>({...a, chords: [...a.chords, {name, chords: C ? C.chords : '', ...(C && C.capo ? {capo: C.capo} : {})}]}));
-      setCi(A.chords.length);
-      if(!C) setChordEdit(true);
+      const at = chordsAt[kind], c = at.list[at.idx];
+      at.upd(list=>[...list, {name, chords: c ? c.chords : '', ...(c && c.capo ? {capo: c.capo} : {})}]);
+      at.pick(at.list.length);
     }
   }
   function removeItem(){
     const kind = removing; setRemoving(null);
-    if(kind==='version'){ edit(x=>({...x, versions: x.versions.filter((_,i)=>i!==vIdx)})); setVi(0); setAi(0); setCi(0); }
-    else if(kind==='arrangement'){ updV(v=>({...v, arrangements: v.arrangements.filter((_,i)=>i!==aIdx)})); setAi(0); setCi(0); }
-    else if(kind==='chords'){ updA(a=>({...a, chords: a.chords.filter((_,i)=>i!==cIdx)})); setCi(0); }
+    if(kind==='version'){ edit(x=>({...x, versions: x.versions.filter((_,i)=>i!==vIdx)})); setVi(0); setAi(0); setCi(0); setOi(0); }
+    else if(kind==='arrangement'){ updV(v=>({...v, arrangements: v.arrangements.filter((_,i)=>i!==aIdx)})); setAi(0); setOi(0); }
+    else if(kind==='allOwn'){ updA(a=>({...a, chords: []})); setOi(0); }
+    else{ const at = chordsAt[kind]; at.upd(list=>list.filter((_,i)=>i!==at.idx)); at.pick(0); }
   }
   function cancel(){ dirty ? setConfirmDiscard(true) : onCancel(); }
   async function save(){
@@ -4066,12 +4160,13 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     setSaving(true);
     const versions = d.versions.map(v=>{
       const lyrics = cleanLyrics(v.lyrics);
+      const cleanChords = list=>list.map(c=>{
+        const t = c.chords ? reconcileChords(c.chords, lyrics) : '';
+        if(!chordCount(t) || stripChords(t)!==lyrics) return null;
+        return {name: c.name.trim() || DEFAULT_NAME, chords: t, ...(c.capo ? {capo: c.capo} : {})};
+      }).filter(Boolean);
       const arrangements = v.arrangements.map(a=>{
-        const chords = a.chords.map(c=>{
-          const t = c.chords ? reconcileChords(c.chords, lyrics) : '';
-          if(!chordCount(t) || stripChords(t)!==lyrics) return null;
-          return {name: c.name.trim() || DEFAULT_NAME, chords: t, ...(c.capo ? {capo: c.capo} : {})};
-        }).filter(Boolean);
+        const chords = cleanChords(a.chords);
         const out = {name: a.name.trim() || DEFAULT_NAME};
         if(a.scores && a.scores.length) out.scores = a.scores;
         if(a.voices && a.voices.length) out.voices = a.voices;
@@ -4079,16 +4174,15 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
         if(chords.length) out.chords = chords;
         const rights = parseRights(a.rights);
         if(rights) out.rights = rights;
-        return (out.scores || out.voices || out.musicxml || out.chords || out.rights) ? out : null;
-      }).filter(Boolean);
+        return out;
+      });
       const out = {name: v.name.trim() || DEFAULT_NAME, performer: v.performer.trim(), year: v.year.trim(), lyrics};
       if(v.link.trim()) out.link = v.link.trim();
       if((v.writers || '').trim()) out.writers = v.writers.trim();
       const vRights = parseRights(v.rights);
       if(vRights) out.rights = vRights;
       if(v.from) out.from = v.from;
-      if(arrangements.length) out.arrangements = arrangements;
-      return out;
+      return shareChords({...out, chords: cleanChords(v.chords), arrangements});
     });
     const {versions: _v, title: _t, writers: _w, performer: _p, year: _y, lyrics: _l, link: _k, scores: _s, voices: _vo, musicxml: _m,
       chords: _c, capo: _ca, arrangements: _a, arrangementName: _an, rights: _r, ...rest} = song;
@@ -4099,19 +4193,27 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     if(!ok) setSaving(false);
   }
   if(chordEdit){
-    return <ChordEditor lyrics={cleaned} chords={chordText} capo={C ? C.capo || 0 : 0}
+    const at = chordsAt[chordEdit], cur = at.list[at.idx];
+    return <ChordEditor lyrics={cleaned} chords={cur ? cur.chords || '' : ''} capo={cur ? cur.capo || 0 : 0}
       onDone={(text, k)=>{
-        if(C) updC(c=>({...c, chords: text, capo: text ? k : 0}));
-        else if(text) updA(a=>({...a, chords: [{name: DEFAULT_NAME, chords: text, ...(k ? {capo: k} : {})}]}));
-        setChordEdit(false);
+        if(cur) updC(at, c=>({...c, chords: text, capo: text ? k : 0}));
+        else if(text) at.upd(()=>[{name: DEFAULT_NAME, chords: text, ...(k ? {capo: k} : {})}]);
+        setChordEdit(null);
       }} />;
   }
   const addTitles = {version: ['Neue Version', 'Name der Version', 'z.B. Original, Gesangbuch, Live', nextName(d.versions, 'Version')],
     arrangement: ['Neues Arrangement', 'Bezeichnung', 'z.B. SATB, 2-stimmig, Melodie', nextName(V.arrangements, 'Arrangement')],
-    chords: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(A.chords, 'Variante')]};
+    chords: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(V.chords, 'Variante')],
+    own: ['Neue Akkord-Variante', 'Bezeichnung', 'z.B. Einfach, Kapo 2, Original', nextName(A.chords, 'Variante')]};
+  const removeChords = kind=>{
+    const c = chordsAt[kind].list[chordsAt[kind].idx];
+    return [`Akkorde „${c ? c.name || DEFAULT_NAME : ''}“ entfernen?`, kind==='chords'
+      ? 'Diese Akkord-Variante wird beim Speichern für alle Arrangements der Version entfernt.' : 'Diese Akkord-Variante wird beim Speichern entfernt.'];
+  };
   const removeTexts = {version: [`Version „${V.name || DEFAULT_NAME}“ entfernen?`, 'Text, Arrangements und Akkorde dieser Version werden beim Speichern entfernt.'],
-    arrangement: [`Arrangement „${A.name || DEFAULT_NAME}“ entfernen?`, 'Noten, Übungsstimmen und Akkorde dieses Arrangements werden beim Speichern entfernt.'],
-    chords: [`Akkorde „${C ? C.name || DEFAULT_NAME : ''}“ entfernen?`, 'Diese Akkord-Variante wird beim Speichern entfernt.']};
+    arrangement: [`Arrangement „${A.name || DEFAULT_NAME}“ entfernen?`, 'Noten, Übungsstimmen und eigene Akkorde dieses Arrangements werden beim Speichern entfernt.'],
+    chords: removeChords('chords'), own: removeChords('own'),
+    allOwn: ['Eigene Akkorde entfernen?', `Für „${A.name || DEFAULT_NAME}“ gelten dann wieder die Akkorde der Version.`]};
   return (
     <React.Fragment>
       <Header title={isNew ? 'Neues Lied' : 'Lied bearbeiten'} onBack={cancel}
@@ -4123,7 +4225,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
 
         <div className="editor-section">
           <h3>Version</h3>
-          <ChipRow names={d.versions.map(v=>v.name)} active={vIdx} onPick={i=>{ setVi(i); setAi(0); setCi(0); }}
+          <ChipRow names={d.versions.map(v=>v.name)} active={vIdx} onPick={i=>{ setVi(i); setAi(0); setCi(0); setOi(0); }}
             addLabel="+ Version" onAdd={()=>setAdding('version')} />
           <div className="editor-row">
             <div className="field"><label>Name der Version</label><input value={V.name} onChange={setV('name')} placeholder={DEFAULT_NAME} /></div>
@@ -4144,17 +4246,22 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             {pasteMsg && <div className="hint">{pasteMsg}</div>}
             <textarea ref={lyricsRef} value={V.lyrics} onChange={e=>setLyrics(e.target.value)}
               onSelect={rememberSel} onKeyUp={rememberSel} onClick={rememberSel} onBlur={rememberSel} />
-            {keptChords < chordCount(chordText) && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {chordCount(chordText)-keptChords} von {chordCount(chordText)} fallen beim Speichern weg.</div>}</div>
+            {lostChords>0 && <div className="hint" style={{color:'var(--danger)'}}>Akkorde bleiben nur in Zeilen, deren Text gleich ist: {lostChords} von {allChords} fallen beim Speichern weg.</div>}</div>
           <div className="field"><label>Link zum Anhören (Spotify, YouTube …)</label>
             <input type="url" value={V.link} onChange={setV('link')} placeholder="https://open.spotify.com/…"
               autoCapitalize="off" autoCorrect="off" spellCheck={false} />
             {!linkOk && <div className="hint" style={{color:'var(--danger)'}}>Der Link muss mit https:// beginnen.</div>}</div>
+          <div className="editor-subsection">
+            <h3>Gitarrenakkorde <span className="sub">zur Version „{V.name || DEFAULT_NAME}“</span></h3>
+            {chordFields('chords')}
+            <div className="hint">Sie gelten für alle Arrangements dieser Version. Mehrere Varianten (z.B. mit einfacheren Griffen) über „+ Variante“.</div>
+          </div>
           {d.versions.length>1 && <button className="btn btn-secondary danger-text" onClick={()=>setRemoving('version')}>Diese Version entfernen</button>}
         </div>
 
         <div className="editor-section">
           <h3>Arrangement <span className="sub">zur Version „{V.name || DEFAULT_NAME}“</span></h3>
-          <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setCi(0); }}
+          <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setOi(0); }}
             addLabel="+ Arrangement" onAdd={()=>setAdding('arrangement')} />
           <div className="field"><label>Bezeichnung</label><input value={A.name} onChange={e=>{ const val = e.target.value; updA(a=>({...a, name: val})); }} placeholder={DEFAULT_NAME} /></div>
           <RightsField label="Rechte am Arrangement" value={A.rights} onChange={r=>updA(a=>({...a, rights: r}))} />
@@ -4182,20 +4289,20 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
             </div>
             <div className="hint">Eine Datei mit allen Stimmen (eine Spur je Stimme) oder einzelne Dateien name-s/-a/-t/-b.mid.</div></div>
 
-          <div className="editor-subsection">
-            <h3>Gitarrenakkorde <span className="sub">zum Arrangement „{A.name || DEFAULT_NAME}“</span></h3>
-            {A.chords.length>0 && <ChipRow names={A.chords.map(c=>c.name)} active={cIdx} onPick={setCi}
-              addLabel="+ Variante" onAdd={()=>setAdding('chords')} />}
-            {C && <div className="field"><label>Bezeichnung</label><input value={C.name} onChange={e=>{ const val = e.target.value; updC(c=>({...c, name: val})); }} placeholder={DEFAULT_NAME} /></div>}
-            <div className="file-row">
-              <span>{chordText ? `${keptChords} ${keptChords===1 ? 'Akkord' : 'Akkorde'}` + (C && C.capo ? `, Kapo ${C.capo}` : '') : 'keine'}</span>
-              <button className="btn btn-secondary" disabled={!cleaned || bracketsInText} onClick={()=>setChordEdit(true)}>{chordText ? 'Bearbeiten' : 'Eingeben'}</button>
-              {C && <button className="btn btn-secondary" onClick={()=>setRemoving('chords')}>Entfernen</button>}
-            </div>
-            {!cleaned && <div className="hint">Zuerst den Liedtext eintragen.</div>}
-            {bracketsInText && <div className="hint" style={{color:'var(--danger)'}}>Der Text enthält eckige Klammern [ ]. Bitte zuerst entfernen, sonst gehen keine Akkorde.</div>}
-            <div className="hint">Mehrere Varianten (z.B. mit einfacheren Griffen) über „+ Variante“; sie gehören zu diesem Arrangement und zum Text der Version.</div>
-          </div>
+          {(V.arrangements.length>1 || A.chords.length>0) && <div className="editor-subsection">
+            <h3>Eigene Akkorde <span className="sub">zum Arrangement „{A.name || DEFAULT_NAME}“</span></h3>
+            {A.chords.length>0 ? <React.Fragment>
+              {chordFields('own')}
+              <div className="hint">Dieses Arrangement benutzt die Akkorde der Version nicht.</div>
+              <button className="btn btn-secondary" style={{marginTop:'.6rem'}} onClick={()=>setRemoving('allOwn')}>Wieder Akkorde der Version nehmen</button>
+            </React.Fragment> : <React.Fragment>
+              <div className="file-row">
+                <span>{V.chords.length ? 'wie Version' : 'keine'}</span>
+                <button className="btn btn-secondary" disabled={!cleaned || /[\[\]]/.test(cleaned)} onClick={startOwnChords}>Eigene Akkorde</button>
+              </div>
+              <div className="hint">Nur nötig, wenn dieses Arrangement andere Harmonien hat.</div>
+            </React.Fragment>}
+          </div>}
           {V.arrangements.length>1 && <button className="btn btn-secondary danger-text" onClick={()=>setRemoving('arrangement')}>Dieses Arrangement entfernen</button>}
         </div>
 
@@ -4318,7 +4425,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   const versions = baseSong.versions || [];
   const curVersion = versions.find(v=>v.name===song.versionName) || versions[0] || {};
   const arrList = curVersion.arrangements || [];
-  const chordList = ((arrList.find(a=>a.name===song.arrangementName) || {}).chords) || [];
+  const chordList = chordVariantsOf(curVersion, arrList.find(a=>a.name===song.arrangementName));
   // Einstellungen, die von den Stimmen abhängen, je Version/Arrangement getrennt merken
   const mediaKey = selectionMediaKey(baseSong, song);
   function choose(part, name){
@@ -4388,10 +4495,10 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   // Was die gewählte Version in irgendeinem Arrangement hat (Knöpfe ♪ 🎸 ♫ springen sonst zum passenden Arrangement)
   const arrHas = {
     scores: a=>!!((a.scores && a.scores.length) || a.musicxml),
-    chords: a=>!!(a.chords && a.chords.some(c=>c.chords)),
+    chords: a=>chordVariantsOf(curVersion, a).length>0,
     voices: a=>!!((a.voices && a.voices.length) || (a.musicxml && xmlVoices(a.musicxml)))
   };
-  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.some(arrHas.chords), voices: arrList.some(arrHas.voices)};
+  const versionHas = {scores: arrList.some(arrHas.scores), chords: arrList.length ? arrList.some(arrHas.chords) : hasChords, voices: arrList.some(arrHas.voices)};
   function ensureArrangement(kind, current){
     if(current) return;
     const a = arrList.find(arrHas[kind]);
@@ -4412,7 +4519,8 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
     ensureArrangement('voices', hasVoices);
     setPractice(true);
   }
-  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && versionHas.chords)
+  // Bei den Akkorden nur, wenn ein Arrangement eigene hat – sonst sind sie überall gleich
+  const showArrangement = arrList.length>1 && ((scoresVisible && versionHas.scores) || (chordsVisible && arrList.some(a=>a.chords))
     || (practice && versionHas.voices));
   const showKeyBar = chordsShown || notesDrawn || practiceShown;
   const refKey = (chordsShown && keys.chords) || (notesDrawn && keys.notes) || (practiceShown && (keys.voices || keys.notes))
