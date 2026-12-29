@@ -1,7 +1,6 @@
 .DS_Store
 *.log
 node_modules/
-__pycache__/
 
 # Private Lieder-Dateien (Songtexte) – nie auf GitHub
 privat/

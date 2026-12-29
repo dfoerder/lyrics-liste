@@ -72,35 +72,6 @@ const LANG = LANG_SET!=='auto' ? LANG_SET : ((navigator.languages && navigator.l
 const LOCALE = {de: 'de-CH', en: 'en-GB', fr: 'fr-CH', it: 'it-CH'}[LANG], LANG_I = ['en','fr','it'].indexOf(LANG);
 document.documentElement.lang = LANG;
 const I18N = {
-"Die Einreichung {0} wurde nicht gefunden.": ["Submission {0} was not found.", "La proposition {0} est introuvable.", "La proposta {0} non è stata trovata."],
-"Bei dieser Einreichung ist das Lied als Datei angehängt. Lade die Datei im Issue herunter und wähle hier ⋯ → „Lieder importieren“.": ["In this submission the song is attached as a file. Download the file from the issue and choose ⋯ → “Import songs” here.", "Dans cette proposition, le chant est joint comme fichier. Télécharge le fichier depuis l’issue et choisis ici ⋯ → « Importer des chants ».", "In questa proposta il canto è allegato come file. Scarica il file dalla issue e scegli qui ⋯ → «Importa canti»."],
-"Fast geschafft": ["Almost done", "Presque terminé", "Quasi fatto"],
-"Auf der GitHub-Seite nur noch das Issue absenden. Danach wird das Lied geprüft.": ["Just submit the issue on the GitHub page. The song will then be reviewed.", "Il ne reste plus qu’à envoyer l’issue sur la page GitHub. Le chant sera ensuite vérifié.", "Resta solo da inviare la issue sulla pagina GitHub. Poi il canto sarà verificato."],
-"Auf der GitHub-Seite noch die Datei „{0}“ aus deinen Downloads anhängen und das Issue absenden. Danach wird das Lied geprüft.": ["On the GitHub page, attach the file “{0}” from your downloads and submit the issue. The song will then be reviewed.", "Sur la page GitHub, joins le fichier « {0} » de tes téléchargements et envoie l’issue. Le chant sera ensuite vérifié.", "Sulla pagina GitHub allega il file «{0}» dai tuoi download e invia la issue. Poi il canto sarà verificato."],
-"Lied einreichen: {0}": ["Submit a song: {0}", "Proposer un chant : {0}", "Proponi un canto: {0}"],
-"Bitte wählen": ["Please choose", "À choisir", "Da scegliere"],
-"„{0}“ einreichen": ["Submit “{0}”", "Proposer « {0} »", "Proponi «{0}»"],
-"Einreichen kannst du nur Lieder, die alle frei benutzen dürfen. Trage beim Bearbeiten zuerst die Rechte am Lied ein, zum Beispiel „Gemeinfrei“.": ["You can only submit songs that everyone may use freely. First enter the rights to the song when editing, for example “Public domain”.", "Tu ne peux proposer que des chants que tout le monde peut utiliser librement. Indique d’abord les droits du chant en le modifiant, par exemple « Domaine public ».", "Puoi proporre solo canti che tutti possono usare liberamente. Indica prima i diritti del canto nella modifica, ad esempio «Pubblico dominio»."],
-"Jetzt eingetragen: {0}": ["Currently entered: {0}", "Indiqué actuellement : {0}", "Indicato ora: {0}"],
-"„{0}“ gibt es schon bei den gemeinfreien Liedern. Einreichen kannst du nur neue Lieder.": ["“{0}” is already among the public domain songs. You can only submit new songs.", "« {0} » est déjà parmi les chants libres de droits. Tu ne peux proposer que de nouveaux chants.", "«{0}» è già tra i canti di pubblico dominio. Puoi proporre solo canti nuovi."],
-"Damit schlägst du das Lied für „Gemeinfreie Lieder laden“ vor. Es wird zuerst geprüft und erst nach der Freigabe aufgenommen, dann können es alle laden.": ["This suggests the song for “Load public domain songs”. It is reviewed first and only added once approved; then everyone can load it.", "Tu proposes ainsi le chant pour « Charger des chants libres de droits ». Il est d’abord vérifié et n’est ajouté qu’après validation ; tout le monde peut alors le charger.", "Così proponi il canto per «Carica canti di pubblico dominio». Viene prima verificato e aggiunto solo dopo l’approvazione; poi tutti possono caricarlo."],
-"Kategorie": ["Category", "Catégorie", "Categoria"],
-"oder „unbekannt“": ["or “unknown”", "ou « inconnu »", "o «sconosciuto»"],
-"Woher hast du Text und Noten?": ["Where did you get the lyrics and music?", "D’où viennent le texte et la partition ?", "Da dove vengono testo e spartito?"],
-"z.B. Gesangbuch von 1890, Website, selber geschrieben": ["e.g. hymnal from 1890, website, written myself", "p. ex. recueil de 1890, site web, écrit moi-même", "ad es. innario del 1890, sito web, scritto da me"],
-"Mit dabei: {0}.": ["Included: {0}.", "Inclus : {0}.", "Inclusi: {0}."],
-"Nicht dabei, weil die Rechte nicht frei oder nicht angegeben sind: {0}.": ["Not included because the rights are not free or not specified: {0}.", "Non inclus, car les droits ne sont pas libres ou pas indiqués : {0}.", "Non inclusi, perché i diritti non sono liberi o non indicati: {0}."],
-"Ich habe es selber geschrieben und erlaube allen, es zu benutzen, zu ändern und weiterzugeben, wenn mein Name dabei steht (CC BY 4.0).": ["I wrote it myself and allow everyone to use, change and share it as long as my name is given (CC BY 4.0).", "Je l’ai écrit moi-même et je permets à tous de l’utiliser, de le modifier et de le transmettre si mon nom est cité (CC BY 4.0).", "L’ho scritto io e permetto a tutti di usarlo, modificarlo e condividerlo se è indicato il mio nome (CC BY 4.0)."],
-"Ich habe geprüft, dass Text, Melodie und Noten frei sind und veröffentlicht werden dürfen.": ["I have checked that lyrics, melody and sheet music are free and may be published.", "J’ai vérifié que le texte, la mélodie et la partition sont libres et peuvent être publiés.", "Ho verificato che testo, melodia e spartito sono liberi e possono essere pubblicati."],
-"Wie möchtest du es einreichen?": ["How would you like to submit it?", "Comment veux-tu le proposer ?", "Come vuoi proporlo?"],
-"Fülle zuerst alles aus und setze das Häkchen.": ["First fill in everything and tick the box.", "Remplis d’abord tout et coche la case.", "Compila prima tutto e metti la spunta."],
-"Über GitHub": ["Via GitHub", "Par GitHub", "Tramite GitHub"],
-"Braucht ein GitHub-Konto. Das Lied ist dort sofort für alle sichtbar, auch dein GitHub-Name.": ["Needs a GitHub account. The song is visible to everyone there at once, and so is your GitHub name.", "Il faut un compte GitHub. Le chant y est aussitôt visible par tous, ton nom GitHub aussi.", "Serve un account GitHub. Lì il canto è subito visibile a tutti, anche il tuo nome GitHub."],
-"Als Datei schicken": ["Send as a file", "Envoyer comme fichier", "Invia come file"],
-"Ohne Konto, zum Beispiel per WhatsApp an die Person, von der du die App hast.": ["No account needed, for example by WhatsApp to the person you got the app from.", "Sans compte, par exemple par WhatsApp à la personne qui t’a donné l’app.", "Senza account, ad esempio con WhatsApp alla persona da cui hai avuto l’app."],
-"📮 Lied einreichen": ["📮 Submit song", "📮 Proposer le chant", "📮 Proponi canto"],
-"für die gemeinfreien Lieder": ["for the public domain songs", "pour les chants libres de droits", "per i canti di pubblico dominio"],
-"Fehlt ein freies Lied? Lege es mit „+ Neues Lied“ an und wähle dann im Lied ⋯ → „📮 Lied einreichen“.": ["Is a free song missing? Create it with “+ New song” and then choose ⋯ → “📮 Submit song” in the song.", "Il manque un chant libre ? Crée-le avec « + Nouveau chant », puis choisis dans le chant ⋯ → « 📮 Proposer le chant ».", "Manca un canto libero? Crealo con «+ Nuovo canto» e poi scegli nel canto ⋯ → «📮 Proponi canto»."],
 "Automatisch (wie iPhone)": ["Automatic (like the device)", "Automatique (comme l’appareil)", "Automatico (come il dispositivo)"],
 "Immer hell": ["Always light", "Toujours clair", "Sempre chiaro"],
 "Immer dunkel": ["Always dark", "Toujours sombre", "Sempre scuro"],
@@ -1144,7 +1115,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-29-7';
+const APP_VERSION = '2026-12-29-6';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -5292,8 +5263,6 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   }
   const [showChooser,setShowChooser] = useState(false);
   const [showTags,setShowTags] = useState(false);
-  const [showSubmit,setShowSubmit] = useState(false);
-  const inLibrary = !!(libCatalog && libCatalog.lieder.some(e=>e.id===baseSong.id));
   const [showScores,setShowScores] = useState(false);
   const [editing,setEditing] = useState(false);
   const [practice,setPractice] = useState(false);
@@ -5429,7 +5398,6 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
             versionHas.voices && {label: practiceShown ? tl('♫ Stimmen üben schliessen') : tl('♫ Stimmen üben'), onClick: modePractice},
             {label: tl('✎ Bearbeiten'), sub: song.edited ? tl('auf diesem Gerät bearbeitet') : '', onClick: ()=>setEditing(true)},
             {label: tl('📤 Weitergeben'), onClick: ()=>onShare({name: song.title, songs: [baseSong], lists: []})},
-            !inLibrary && {label: tl('📮 Lied einreichen'), sub: tl('für die gemeinfreien Lieder'), onClick: ()=>setShowSubmit(true)},
             {label: tl('💾 Als Dateien sichern (Text') + (song.scores && song.scores.length ? tl(', PDF') : '')
                 + (hasMxl ? tl(', Noten-PDF') + (notesKeyLabel ? tl(' in ') + notesKeyLabel : '') : '')
                 + (withChordSheet ? tl(', Akkordblatt') + (chordsKeyLabel ? tl(' in ') + chordsKeyLabel : '') : '')
@@ -5493,8 +5461,6 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         onConfirm={()=>{ const f = shareRetry; setShareRetry(null);
           shareFiles(f, song.title).then(r=>{ if(r && r.saved) onNotice(savedNotice(r.saved)); }).catch(e=>onError(tl('Sichern hat nicht geklappt: ') + (e.message || e))); }}
         onCancel={()=>setShareRetry(null)} />}
-      {showSubmit && <SubmitDialog song={baseSong} version={curVersion} onNotice={onNotice} onError={onError}
-        onEdit={()=>{ setShowSubmit(false); setEditing(true); }} onClose={()=>setShowSubmit(false)} />}
       {showTags && <TagChooser collection={collection} song={song}
         onToggle={tagId=>tagActions.toggle(song.id, tagId)}
         onCreateCategory={tagActions.createCategory} onCreateTag={tagActions.createTag}
@@ -5908,7 +5874,6 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
         {!showList && <React.Fragment>
           {catalog.sammlungen.map(s=>card(s.id, tk(s.name), catalog.lieder.filter(e=>e.s===s.id), ()=>go({s: s.id})))}
           <div className="hint">{tl('{0}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne Notensätze haben eine freie Lizenz, das steht beim Lied. Akkorde, zweite Stimmen und viele vierstimmige Sätze sind mit Hilfe von KI geschrieben.', lieder(catalog.lieder.length))}</div>
-          <div className="hint">{tl('Fehlt ein freies Lied? Lege es mit „+ Neues Lied“ an und wähle dann im Lied ⋯ → „📮 Lied einreichen“.')}</div>
         </React.Fragment>}
         {showList && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(missing)}>
           {missing.length===shown.length ? (missing.length===1 ? tl('Dieses Lied laden') : tl('Alle {0} Lieder laden', missing.length)) : tl('{0} laden', missing.length===1 ? tl('Das fehlende Lied') : tl('Die {0} fehlenden Lieder', missing.length))}</button>}
@@ -5944,151 +5909,6 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
         {progress.done<progress.total && <div className="dialog-actions"><button className="btn btn-secondary" onClick={()=>ctlRef.current && ctlRef.current.abort()}>{tl('Abbrechen')}</button></div>}
       </div></div>}
     </React.Fragment>
-  );
-}
-
-// ---------- Lied einreichen (Entscheid 29.12.2026): ein freies Lied für das öffentliche Verzeichnis vorschlagen, als GitHub-Issue oder als
-// Datei. Geprüft wird es mit tools/einreichung.py, aufgenommen erst, wenn der Besitzer es freigibt. Nur freie Lieder, nur auf Knopfdruck.
-const SUBMIT_MARK = 'lyrics-liste-einreichung', SUBMIT_API = 'https://api.github.com/repos/dfoerder/lyrics-liste/issues/';
-const SUBMIT_RIGHTS = ['gemeinfrei', 'frei', 'eigen', 'ki'];
-const SUBMIT_URL_MAX = 7600;          // längere Adressen lehnt GitHub ab, dann wird die Datei angehängt
-async function gzip64(text){
-  const s = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  const b = new Uint8Array(await new Response(s).arrayBuffer());
-  let out = '';
-  for(let i=0; i<b.length; i+=8192) out += String.fromCharCode(...b.subarray(i, i+8192));
-  return btoa(out).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-async function gunzip64(s){
-  const b = Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
-  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-}
-// Was von der Version mitgeht: nur freie Arrangements, ohne Notenbilder, Übungsstimmen, Tags und Links
-function submitVersion(song, v){
-  const full = expandChords(v), arrs = full.arrangements || [];
-  const useful = a=>a.musicxml || (a.chords && a.chords.length);
-  const free = arrs.filter(a=>useful(a) && SUBMIT_RIGHTS.includes(rightsKey(a.rights)));
-  // Akkorde ohne Noten und ohne eigene Rechte-Angabe gehören zum Lied
-  const plain = !free.length && v.chords && v.chords.length && !arrs.some(a=>a.musicxml);
-  return {chords: plain ? v.chords : [], arrangements: free, left: arrs.filter(a=>(useful(a) || a.scores || a.voices) && !free.includes(a) && !(plain && !a.scores && !a.voices)).map(a=>a.name)};
-}
-function submitData(song, v, f){
-  const own = 'Vom Urheber zur freien Nutzung freigegeben, CC BY 4.0';
-  const rights = x=>x.status==='eigen' ? {status: 'frei', note: [own, x.note].filter(Boolean).join('. ')} : x;
-  const part = submitVersion(song, v);
-  return {type: FILE_TYPE, version: 3, created: new Date().toISOString().slice(0,10), lists: [],
-    submission: {sammlung: f.sammlung, sprache: f.sprache, themen: [f.thema], quelle: f.quelle.trim()},
-    songs: [{id: song.id, title: song.title, writers: v.writers || song.writers || '', updated: song.updated || nowStamp(), rights: rights(versionRights(song, v)),
-      versions: [{name: DEFAULT_NAME, performer: '', year: v.year || '', lyrics: v.lyrics,
-        credits: {text: f.text.trim(), textYear: f.textYear.trim() || 'unbekannt', melody: f.melody.trim(), melodyYear: f.melodyYear.trim() || 'unbekannt'},
-        ...(part.chords.length ? {chords: part.chords} : {}),
-        ...(part.arrangements.length ? {arrangements: part.arrangements.map(a=>({name: a.name, rights: rights(a.rights), ...(a.credits ? {credits: a.credits} : {}),
-          ...(a.musicxml ? {musicxml: a.musicxml} : {}), ...(a.chords ? {chords: a.chords} : {})}))} : {})}]}]};
-}
-// Issue-Text (für den Besitzer, deshalb Deutsch); code = gepacktes Lied oder leer, wenn die Datei angehängt werden muss
-function submitUrl(data, fileName, code){
-  const s = data.songs[0];
-  const body = [`Vorschlag für die gemeinfreien Lieder: ${s.title}`, '',
-    code ? 'Bitte nichts ändern, nur unten auf „Submit new issue“ bzw. „Create“ tippen. Danach prüft ein Programm das Lied, freigegeben wird es von Hand.'
-      : `**Bitte hier die Datei „${fileName}“ anhängen**, die die App gerade gespeichert hat (Büroklammer bzw. „Paste, drop, or click to add files“), dann absenden.`, '',
-    `${SUBMIT_MARK}:v1${code ? ':' + code : ''}`, ''].join('\n');
-  return `${BUG_ISSUE_URL}?title=${encodeURIComponent('Lied: ' + s.title)}&body=${encodeURIComponent(body)}`;
-}
-// Eingereichtes Lied zum Anschauen holen (?einreichung=12, Link im Prüfbericht)
-async function loadSubmission(nr){
-  const res = await fetch(SUBMIT_API + nr, {headers: {Accept: 'application/vnd.github+json'}});
-  if(!res.ok) throw new Error(tl('Die Einreichung {0} wurde nicht gefunden.', nr));
-  const m = new RegExp(SUBMIT_MARK + ':v1:([\\w-]+)').exec((await res.json()).body || '');
-  if(!m) throw new Error(tl('Bei dieser Einreichung ist das Lied als Datei angehängt. Lade die Datei im Issue herunter und wähle hier ⋯ → „Lieder importieren“.'));
-  return parseCollection(await gunzip64(m[1]));
-}
-
-function SubmitDialog({song, version: v, onEdit, onNotice, onError, onClose}){
-  const [catalog,setCatalog] = useState(libCatalog);
-  const [f,setF] = useState(()=>{ const c = v.credits || {}; return {sammlung: '', sprache: '', thema: '', quelle: '', text: c.text || '', textYear: c.textYear || '',
-    melody: c.melody || '', melodyYear: c.melodyYear || '', ok: false}; });
-  const [link,setLink] = useState('');          // Adresse des Issues mit dem Lied darin; leer = Datei anhängen
-  const [help,setHelp] = useState(false);
-  useEffect(()=>{ loadLibCatalog().then(setCatalog).catch(e=>onError(e.message)); },[]);
-  const rights = rightsKey(versionRights(song, v)), free = SUBMIT_RIGHTS.includes(rights);
-  const known = catalog && catalog.lieder.find(e=>e.id===song.id || titleKey(e.t)===titleKey(song.title));
-  const part = useMemo(()=>submitVersion(song, v), [song, v]);
-  const ready = f.sammlung && f.sprache && f.thema && f.quelle.trim() && f.text.trim() && f.melody.trim() && f.ok;
-  const fileName = `einreichung-${slugify(song.title).slice(0,40) || 'lied'}.txt`;
-  const data = useMemo(()=>ready ? submitData(song, v, f) : null, [song, v, f]);
-  useEffect(()=>{
-    setLink('');
-    if(!data || typeof CompressionStream==='undefined') return;
-    let on = true;
-    gzip64(JSON.stringify(data)).then(code=>{ const u = submitUrl(data, fileName, code); if(on && u.length<=SUBMIT_URL_MAX) setLink(u); }).catch(()=>{});
-    return ()=>{ on = false; };
-  },[data]);
-  const set = k=>e=>setF({...f, [k]: e && e.target ? e.target.value : e});
-  const file = ()=>new File([JSON.stringify(data)], fileName, {type: 'text/plain'});
-  function github(){
-    window.open(link || submitUrl(data, fileName, ''), '_blank');
-    if(!link) downloadFiles([file()]);
-    onNotice({title: tl('Fast geschafft'), message: link ? tl('Auf der GitHub-Seite nur noch das Issue absenden. Danach wird das Lied geprüft.')
-      : tl('Auf der GitHub-Seite noch die Datei „{0}“ aus deinen Downloads anhängen und das Issue absenden. Danach wird das Lied geprüft.', fileName)});
-    onClose();
-  }
-  async function send(){
-    try{
-      const r = await shareFiles([file()], tl('Lied einreichen: {0}', song.title));
-      if(r && r.retry) return;
-      if(r && r.saved) onNotice(savedNotice(r.saved));
-      onClose();
-    }catch(e){ onError(tl('Weitergeben hat nicht geklappt: ') + (e.message || e)); onClose(); }
-  }
-  const pick = (label, k, list)=><div className="field"><label>{label}</label>
-    <select aria-label={label} value={f[k]} onChange={set(k)}><option value="">{tl('Bitte wählen')}</option>
-      {list.map(o=><option key={o.id} value={o.id}>{tk(o.name)}</option>)}</select></div>;
-  return (
-    <div className="overlay" onClick={onClose}>
-      <div className="dialog tall" onClick={e=>e.stopPropagation()}>
-        <h3>{tl('„{0}“ einreichen', song.title)}</h3>
-        {!free ? <React.Fragment>
-          <p>{tl('Einreichen kannst du nur Lieder, die alle frei benutzen dürfen. Trage beim Bearbeiten zuerst die Rechte am Lied ein, zum Beispiel „Gemeinfrei“.')}{' '}
-            <button className="link-btn" onClick={()=>setHelp(true)}>{tl('Hilfe')}</button></p>
-          <p>{tl('Jetzt eingetragen: {0}', rightsLabel(rights))}</p>
-          <div className="dialog-actions"><button className="btn btn-secondary" onClick={onClose}>{tl('Schliessen')}</button>
-            <button className="btn btn-primary" onClick={onEdit}>{tl('Bearbeiten')}</button></div>
-        </React.Fragment> : !catalog ? <React.Fragment><p>{tl('Liederverzeichnis wird geladen…')}</p>
-          <div className="dialog-actions"><button className="btn btn-secondary" onClick={onClose}>{tl('Schliessen')}</button></div></React.Fragment>
-        : known ? <React.Fragment><p>{tl('„{0}“ gibt es schon bei den gemeinfreien Liedern. Einreichen kannst du nur neue Lieder.', known.t)}</p>
-          <div className="dialog-actions"><button className="btn btn-secondary" onClick={onClose}>{tl('Schliessen')}</button></div></React.Fragment>
-        : <React.Fragment>
-          <p>{tl('Damit schlägst du das Lied für „Gemeinfreie Lieder laden“ vor. Es wird zuerst geprüft und erst nach der Freigabe aufgenommen, dann können es alle laden.')}</p>
-          {pick(tl('Kategorie'), 'sammlung', catalog.sammlungen)}
-          {pick(tl('Sprache'), 'sprache', catalog.sprachen)}
-          {pick(tl('Thema'), 'thema', catalog.themen)}
-          <CreditField label={tl('Autor des Textes')} yearLabel={tl('Text erschienen')} who={f.text} year={f.textYear} onWho={set('text')} onYear={set('textYear')} placeholder={tl('oder „unbekannt“')} />
-          <CreditField label={tl('Komponist der Melodie')} yearLabel={tl('Melodie erschienen')} who={f.melody} year={f.melodyYear} onWho={set('melody')} onYear={set('melodyYear')} placeholder={tl('oder „unbekannt“')} />
-          <div className="field"><label>{tl('Woher hast du Text und Noten?')}</label>
-            <input aria-label={tl('Woher hast du Text und Noten?')} value={f.quelle} onChange={set('quelle')} placeholder={tl('z.B. Gesangbuch von 1890, Website, selber geschrieben')} /></div>
-          <div className="share-sum">
-            <div>{tl('Mit dabei: {0}.', [tl('Text'), ...part.arrangements.map(a=>tn(a.name)), part.chords.length ? tl('Akkorde') : ''].filter(Boolean).join(', '))}</div>
-            {part.left.length>0 && <div>{tl('Nicht dabei, weil die Rechte nicht frei oder nicht angegeben sind: {0}.', part.left.map(tn).join(', '))}</div>}
-          </div>
-          <div className="picker-list" style={{maxHeight:'none',marginTop:'.8rem'}}>
-            <div role="checkbox" aria-checked={f.ok} tabIndex={0} className={'picker-item choice' + (f.ok ? ' on' : '')} onClick={()=>setF({...f, ok: !f.ok})}>
-              <span className="check">{f.ok ? '✓' : ''}</span>
-              <div>{rights==='eigen' ? tl('Ich habe es selber geschrieben und erlaube allen, es zu benutzen, zu ändern und weiterzugeben, wenn mein Name dabei steht (CC BY 4.0).')
-                : tl('Ich habe geprüft, dass Text, Melodie und Noten frei sind und veröffentlicht werden dürfen.')}</div>
-            </div>
-          </div>
-          <div className="hint" style={{marginTop:'.6rem'}}>{ready ? tl('Wie möchtest du es einreichen?') : tl('Fülle zuerst alles aus und setze das Häkchen.')}</div>
-          <div className="picker-list" style={{maxHeight:'none',opacity: ready ? 1 : .5}}>
-            <div className="picker-item" role="button" aria-disabled={!ready} onClick={ready ? github : undefined}><b>{tl('Über GitHub')}</b>
-              <div className="artist">{tl('Braucht ein GitHub-Konto. Das Lied ist dort sofort für alle sichtbar, auch dein GitHub-Name.')}</div></div>
-            <div className="picker-item" role="button" aria-disabled={!ready} onClick={ready ? send : undefined}><b>{tl('Als Datei schicken')}</b>
-              <div className="artist">{tl('Ohne Konto, zum Beispiel per WhatsApp an die Person, von der du die App hast.')}</div></div>
-          </div>
-          <div className="dialog-actions" style={{marginTop:'1rem'}}><button className="btn btn-secondary" onClick={onClose}>{tl('Abbrechen')}</button></div>
-        </React.Fragment>}
-      </div>
-      {help && <RightsHelp onClose={()=>setHelp(false)} />}
-    </div>
   );
 }
 
@@ -6153,11 +5973,6 @@ function App(){
     loadCollection().then(c=>{
       setCollection(migrateCollection(c) || null);
       if(c) requestPersistentStorage();
-      const nr = /[?&]einreichung=(\d{1,7})(&|$)/.exec(location.search);
-      if(nr){
-        history.replaceState(null, '', location.pathname);
-        loadSubmission(nr[1]).then(setPendingImport).catch(e=>setImportError(e.message || tl('Import fehlgeschlagen.')));
-      }
     });
   },[]);
   useEffect(()=>{ localStorage.setItem(LS_MY_LISTS, JSON.stringify(myLists)); },[myLists]);
