@@ -16,7 +16,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   Änderung bleibt auf dem Gerät (`edited: true`, neue Lieder mit id `app-…`).
 - **Weitergeben** aus der App ist erlaubt, aber nur als Datei über das Teilen-Fenster an
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
-  kein Server, keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
+  kein Server (Ausnahme: gemeinfreie Lieder zum Laden, siehe Architektur), keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
 - **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ →
   `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `ShareRights` (Rechte-Kategorien) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
   eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
@@ -120,6 +120,18 @@ bei einem Import erhalten. Deshalb Lied-ids in der Sammlung nie ändern.
 
 **Eine einzige Datei:** `index.html` enthält die gesamte App (React via
 Babel-Standalone über CDN, kein Build-Schritt, kein npm).
+
+**Gemeinfreie Lieder zum Laden** (Entscheid 29.12.2026, Ausnahme von „keine Texte im Repo“, nur für Gemeinfreies):
+Öffentlicher Ordner `dev/lieder/` (nach der Freigabe auch `lieder/`): `katalog.json` (Angaben ohne Texte) und je Lied
+`<sammlung>/<id>.json` (normale Lieder-Datei). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Gruppe, Sprache
+und Themen je Lied stehen in `tools/freie_lieder.tsv`. Das Skript nimmt nur Lieder, bei denen Lied und alle Arrangements als
+`gemeinfrei`, `frei` oder `ki` markiert sind. Private Sammlung und geschützte Lieder gehören nie dorthin. Lizenzvermerke (CC BY 4.0,
+CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. In der App: Startseite ⋯ → „Gemeinfreie
+Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Gruppe → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
+2. Stimme, vierstimmig, noch nicht geladen. Geladen wird über den normalen Import (`libImport` → `importFromLibrary`), ohne
+Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. Je Sammlung eine Liste „… (gemeinfrei)“; `library`
+und `catalogIds` am Import: Lieder des Verzeichnisses werden untereinander nicht als ähnlich gemeldet. Der Service Worker
+speichert nur den Katalog, nicht die einzelnen Lieder.
 
 **DEV-Version** (Entscheid 10.12.2026): https://dfoerder.github.io/lyrics-liste/dev/ — Ordner `dev/`
 mit `index.html` und `sw.js` (beide **gleich** wie oben; DEV erkennt sich zur Laufzeit am Pfad `/dev/`),
@@ -466,7 +478,8 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
 Songtexte christlicher Lieder sind urheberrechtlich geschützt. Die App liefert bewusst
 **keine Texte mit** und ist öffentlich (GitHub Pages) nur als leere Hülle erreichbar.
 Texte liegen nur im Browser-Speicher der Familiengeräte. Keine Songtexte ins Repo
-committen (auch nicht als Beispiel- oder Testdaten). Lieder-Dateien gehören in den
+committen (auch nicht als Beispiel- oder Testdaten); einzige Ausnahme sind die geprüften gemeinfreien Lieder in
+`dev/lieder/` und `lieder/` (Entscheid 29.12.2026). Lieder-Dateien gehören in den
 Ordner `privat/`, der per `.gitignore` von Git ausgenommen ist. Keine Features bauen,
 die Texte aus dem Netz beziehen oder veröffentlichen; Weitergeben nur wie oben beschrieben
 (Datei über das Teilen-Fenster an die Familie).

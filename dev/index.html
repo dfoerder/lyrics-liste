@@ -341,6 +341,21 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .vp-value{font-size:.85rem;color:var(--text2);width:2.8rem;text-align:right;font-variant-numeric:tabular-nums}
 .vp-loop{display:flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.85rem;color:var(--text2)}
 
+/* Gemeinfreie Lieder */
+.lib-card{width:100%;text-align:left;font-size:1rem}
+.lib-all{width:100%;margin-bottom:.8rem}
+.lib-get{flex:none;font-size:.8rem;padding:.45rem .7rem}
+.lib-have{flex:none;color:var(--accent-dark);font-weight:700;padding:.3rem .7rem}
+.lib-msg{font-size:.9rem;line-height:1.4;color:var(--accent-dark);background:var(--accent-bg);border-radius:.5rem;padding:.6rem .8rem;margin:0 0 .8rem}
+.lib-msg.danger-text{color:var(--danger);background:var(--danger-bg)}
+.lib-info{font-size:.82rem;line-height:1.45;color:var(--text2);margin-bottom:.8rem;overflow-wrap:anywhere}
+.lib-info div+div{margin-top:.25rem}
+.lib-info a{color:var(--accent-dark)}
+.lib-dialog .dialog-actions{position:sticky;bottom:-1.3rem;background:var(--bg-card);padding:.8rem 0 1.3rem;margin-bottom:-1.3rem}
+.lib-text{max-height:32vh;overflow-y:auto;border:1px solid var(--border);border-radius:.5rem;padding:.6rem .8rem;margin-bottom:.8rem}
+.lib-text .lyrics-view{font-size:.95rem}
+.lib-progress{width:100%;margin-bottom:.4rem;accent-color:var(--accent)}
+
 @media print{
   .header,.toolbar,.no-print{display:none!important}
   .main{max-width:none;padding:0}
@@ -394,7 +409,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-28-2';
+const APP_VERSION = '2026-12-29';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -899,7 +914,7 @@ function similarStart(a, b){
 }
 // → {id in der Datei: {id: id auf dem Gerät, why: 'known' | 'title' | 'similar' | 'start'}}. Stehen beide ids in der Datei, sind es dort bewusst zwei Lieder.
 function matchByTitle(current, incoming){
-  const out = {}, device = Object.values((current && current.songs) || {}), free = device.filter(d=>!incoming.songs[d.id]);
+  const out = {}, device = Object.values((current && current.songs) || {}), free = device.filter(d=>!incoming.songs[d.id] && !(incoming.catalogIds && incoming.catalogIds.has(d.id)));   // Lieder aus dem Verzeichnis (LibraryView) sind untereinander verschieden
   const cache = new Map(), featuresOf = d=>{ if(!cache.has(d.id)) cache.set(d.id, matchFeatures(d)); return cache.get(d.id); };
   Object.values(incoming.songs).forEach(f=>{
     if(current && current.songs[f.id]) return;
@@ -977,7 +992,7 @@ function analyzeImport(current, incoming, choice){
   });
   // Listen: Hat jemand eine mitgeschickte Liste auf dem Gerät geändert und kommt sie anders
   // wieder, wird gefragt, welche Fassung bleibt.
-  r.listConflicts = (incoming.lists||[]).filter(f=>{
+  r.listConflicts = incoming.library ? [] : (incoming.lists||[]).filter(f=>{   // LibraryView hängt nur an
     const d = current && current.lists.find(x=>x.id===f.id);
     return d && d.edited && !sameList(d, f);
   }).map(f=>f.id);
@@ -1937,7 +1952,7 @@ function ImportDialog({collection, pending, onImport, onCancel}){
   return (
     <div className="overlay" onClick={onCancel}>
       <div className="dialog tall" onClick={e=>e.stopPropagation()}>
-        <h3>Lieder importieren?</h3>
+        <h3>{pending.library ? 'Lieder laden?' : 'Lieder importieren?'}</h3>
         <p>{lieder(n)}{lists ? ` in ${lists} ${lists===1?'Liste':'Listen'}` : ''}
           {pending.created ? ` (Stand ${formatDate(pending.created)})` : ''}.
           {collection && ` ${a.added.length} neu, ${a.updated.length} neuere ${a.updated.length===1?'Fassung':'Fassungen'}, ${a.same.length} unverändert${a.versions.length ? `, ${a.versions.length} als neue Version` : ''}.`
@@ -2273,7 +2288,7 @@ function ClearAllConfirm({hasOwnLists, onConfirm, onCancel}){
     confirmLabel="Entfernen" danger onConfirm={onConfirm} onCancel={onCancel} />;
 }
 
-function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory}){
+function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChange, onRestore, onPurge, query, onQueryChange, onOpenSong, onShare, onBackup, onNewSong, onOpenList, onImportFile, onClear, onCreateMyList, onOpenTagCategory, onCreateCategory, onOpenLibrary}){
   const [showClear,setShowClear] = useState(false);
   const [showNewCat,setShowNewCat] = useState(false);
   const [showNewList,setShowNewList] = useState(false);
@@ -2294,6 +2309,7 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
       <Header title="Lyrics-Liste" right={
         <ActionMenu items={[
           {label: '+ Neues Lied', onClick: onNewSong},
+          {label: '🎵 Gemeinfreie Lieder laden', onClick: onOpenLibrary},
           {label: '📥 Lieder importieren', onClick: openFile},
           songCount>0 && {label: '📤 Lieder weitergeben', onClick: ()=>setShowShare('file')},
           songCount>0 && {label: '📖 Liederheft für Gäste', onClick: ()=>setShowShare('book')},
@@ -2316,6 +2332,7 @@ function HomeView({collection, myLists, favorites, favCustom, theme, onThemeChan
           <div className="empty">
             Noch keine Lieder auf diesem Gerät.<br/>Importiere die Lieder-Datei, die du bekommen hast.
             <div><button className="btn btn-primary" onClick={openFile}>Datei importieren</button></div>
+            <div><button className="btn btn-secondary" onClick={onOpenLibrary}>Gemeinfreie Lieder laden</button></div>
             <div><button className="btn btn-secondary" onClick={onNewSong}>+ Neues Lied anlegen</button></div>
           </div>}
         {songCount===0 && <VersionTap>App-Version: {formatVersion(APP_VERSION)}</VersionTap>}
@@ -4698,6 +4715,252 @@ function BugReporter(){
   );
 }
 
+// ---------------------------------------------------------------- Gemeinfreie Lieder (Entscheid 29.12.2026)
+// Öffentlicher Ordner lieder/ neben der App: katalog.json (Angaben zum Stöbern, ohne Texte) und je Lied eine
+// Lieder-Datei <sammlung>/<id>.json, die erst beim Ansehen oder Laden geholt wird (tools/freie_lieder.py).
+const LIB_URL = './lieder/';
+const LIB_START = {s: '', g: '', l: '', th: '', zwei: false, chor: false, neu: false, q: ''};
+const LIB_LICENSES = {'CC BY 4.0': ['https://creativecommons.org/licenses/by/4.0/deed.de', 'Namen nennen, Änderungen angeben'],
+  'CC BY-NC 4.0': ['https://creativecommons.org/licenses/by-nc/4.0/deed.de', 'Namen nennen, nicht für kommerzielle Zwecke']};
+let libCatalog = null;                // einmal geladen, bleibt bis zum Neuladen der App
+const libTexts = new Map();           // schon geholte Lieder-Dateien, damit ein abgebrochenes Laden weitergeht
+async function libFetch(path, signal){
+  let res;
+  try{ res = await fetch(LIB_URL + path, {cache: 'no-cache', signal}); }
+  catch(e){ if(e.name==='AbortError') throw e; throw new Error('Keine Verbindung. Zum Laden braucht es Internet.'); }
+  if(!res.ok) throw new Error(`Die Lieder sind gerade nicht erreichbar (${res.status}).`);
+  return res.text();
+}
+async function loadLibCatalog(){
+  if(!libCatalog){
+    const c = JSON.parse(await libFetch('katalog.json'));
+    if(c.type!=='lyrics-liste-katalog') throw new Error('Das Liederverzeichnis konnte nicht gelesen werden.');
+    libCatalog = c;
+  }
+  return libCatalog;
+}
+async function loadLibSong(e, signal){
+  const key = e.id + '|' + e.u;
+  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${e.s}/${e.id}.json`, signal));
+  const song = parseCollection(libTexts.get(key)).songs[e.id];
+  if(!song) throw new Error(`„${e.t}“ konnte nicht gelesen werden.`);
+  return song;
+}
+async function loadLibSongs(entries, onProgress, signal){
+  const songs = {}, queue = entries.slice();
+  let done = 0;
+  await Promise.all(Array.from({length: 8}, async ()=>{
+    while(queue.length && !signal.aborted){
+      const e = queue.shift();
+      try{ songs[e.id] = await loadLibSong(e, signal); }
+      catch(err){ queue.length = 0; throw err; }
+      onProgress(++done);
+    }
+  }));
+  if(signal.aborted) throw new DOMException('abgebrochen', 'AbortError');
+  return songs;
+}
+// Lieder aus dem Verzeichnis als Import: je Sammlung eine Liste; gibt es sie schon, kommen die Lieder dort dazu
+function libImport(coll, catalog, entries, songs){
+  const lists = catalog.sammlungen.map(s=>{
+    const ids = entries.filter(e=>e.s===s.id).map(e=>e.id);
+    if(!ids.length) return null;
+    const id = 'frei-' + s.id, all = (coll && coll.lists) || [];
+    const d = all.find(l=>l.id===id) || all.find(l=>l.name===s.liste);
+    return d ? {...d, songIds: [...new Set([...d.songIds, ...ids])]} : {id, name: s.liste, songIds: ids};
+  }).filter(Boolean);
+  return {created: '', lists, songs, tagCategories: [], tags: [], library: true, catalogIds: new Set(catalog.lieder.map(e=>e.id))};
+}
+// Stand je Lied: 'have' = auf dem Gerät, 'old' = im Verzeichnis gibt es eine neuere Fassung, sonst nicht da
+function libStates(coll, catalog){
+  const songs = (coll && coll.songs) || {}, from = {}, out = {};
+  Object.values(songs).forEach(s=>(s.versions || []).forEach(v=>{ if(v.from) from[v.from.id] = v.from.updated || s.updated; }));
+  catalog.lieder.forEach(e=>{
+    const d = songs[e.id], stamp = d ? d.updated : from[e.id];
+    if(d || e.id in from) out[e.id] = (d && d.edited) || stampTime(stamp)>=stampTime(e.u) ? 'have' : 'old';
+  });
+  return out;
+}
+function libSize(entries){
+  const mb = entries.reduce((n,e)=>n+e.b, 0) / 1e6;
+  return mb<1 ? 'weniger als 1 MB' : `rund ${Math.round(mb)} MB`;
+}
+
+function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
+  const [song,setSong] = useState(null);
+  const [error,setError] = useState('');
+  useEffect(()=>{
+    const ctl = new AbortController();
+    loadLibSong(e, ctl.signal).then(setSong).catch(err=>{ if(err.name!=='AbortError') setError(err.message); });
+    return ()=>ctl.abort();
+  },[e.id]);
+  const sam = catalog.sammlungen.find(s=>s.id===e.s), themes = catalog.themen.filter(t=>e.th.includes(t.id)).map(t=>t.name);
+  const arr = song ? song.versions.flatMap(v=>v.arrangements || []) : [];
+  const names = [...new Set(arr.map(a=>a.name))];
+  const notes = [...new Set(arr.map(a=>`„${a.name}“: ${rightsText(a.rights)}`))];
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="dialog tall lib-dialog" onClick={ev=>ev.stopPropagation()}>
+        <h3>{e.t}</h3>
+        <div className="lib-info">
+          <div>{sam.name} · {sam.gruppen.find(g=>g.id===e.g).name}{e.rg ? ` · RG ${e.rg}` : ''}</div>
+          <div>Themen: {themes.join(', ')}</div>
+          {names.length>0 && <div>Noten: {names.join(', ')}{e.m.includes('akkorde') ? ' · mit Gitarrenakkorden' : ''}</div>}
+        </div>
+        {error && <p className="danger-text">{error}</p>}
+        {!song && !error && <p>Text wird geladen…</p>}
+        {song && <React.Fragment>
+          <div className="lib-text">{song.versions.map((v,i)=>(
+            <div key={i}>{song.versions.length>1 && <div className="lyrics-label">{v.name}</div>}<Lyrics text={v.lyrics} /></div>
+          ))}</div>
+          <div className="lib-info">
+            {(e.c || []).map(c=><div key={c}><strong>Notensatz: <a href={LIB_LICENSES[c][0]} target="_blank" rel="noopener noreferrer">{c}</a></strong> ({LIB_LICENSES[c][1]})</div>)}
+            <div>Rechte: {rightsText(song.rights)}</div>
+            {notes.map(n=><div key={n}>{n}</div>)}
+          </div>
+        </React.Fragment>}
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={onClose}>Schliessen</button>
+          {state && onOpen && <button className={'btn ' + (state==='have' ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>Öffnen</button>}
+          {state!=='have' && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? 'Neuere Fassung laden' : 'Laden'}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LibSelect({label, all, options, value, onChange}){
+  return (
+    <label className="choice-select">
+      <span className="vp-label">{label}</span>
+      <select value={value} onChange={e=>onChange(e.target.value)}>
+        <option value="">{all}</option>
+        {options.map(o=><option key={o.id} value={o.id}>{o.name} ({o.n})</option>)}
+      </select>
+    </label>
+  );
+}
+
+function LibraryView({collection, state: f, onState, message, onMessage, onImport, onOpenSong, onBack}){
+  const [catalog,setCatalog] = useState(libCatalog);
+  const [error,setError] = useState('');
+  const [detail,setDetail] = useState(null);
+  const [ask,setAsk] = useState(null);            // Lieder, für die noch bestätigt wird
+  const [progress,setProgress] = useState(null);  // {done, total}
+  const ctlRef = useRef(null);
+  function loadCatalog(){ setError(''); loadLibCatalog().then(setCatalog).catch(e=>setError(e.message)); }
+  useEffect(()=>{ if(!catalog) loadCatalog(); return ()=>{ ctlRef.current && ctlRef.current.abort(); }; },[]);
+  const states = useMemo(()=>catalog ? libStates(collection, catalog) : {}, [collection, catalog]);
+  const index = useMemo(()=>catalog ? buildSearchIndex(catalog.lieder.map(e=>({id: e.id, title: e.t + (e.rg ? ' RG ' + e.rg : ''), writers: e.w, lyrics: e.f, entry: e}))) : [], [catalog]);
+  const hits = useMemo(()=>f.q.trim() ? searchSongs(index, f.q).map(r=>r.song.entry) : null, [index, f.q]);
+
+  function change(p){ onMessage(''); onState({...f, ...p}); }
+  function go(p){ change(p); window.scrollTo(0, 0); }
+  // Eine Ebene zurück: zuerst Suche und Filter leeren, dann Gruppe, Sammlung, Startseite
+  const filtered = !!(f.l || f.th || f.zwei || f.chor || f.neu), searching = !!f.q.trim();
+  function back(){
+    if(searching || filtered) go({...LIB_START, s: f.s, g: f.g});
+    else if(f.g) go({g: ''});
+    else if(f.s) go({s: ''});
+    else onBack();
+  }
+  async function load(entries){
+    setAsk(null); setDetail(null); onMessage(''); setError('');
+    const ctl = ctlRef.current = new AbortController();
+    setProgress({done: 0, total: entries.length});
+    try{
+      const songs = await loadLibSongs(entries, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
+      await onImport(libImport(collection, catalog, entries, songs), entries);
+      libTexts.clear();
+    }catch(e){ if(e.name!=='AbortError') setError(e.message || 'Laden hat nicht geklappt.'); }
+    finally{ ctlRef.current = null; setProgress(null); }
+  }
+
+  if(!catalog){
+    return <React.Fragment><Header title="Gemeinfreie Lieder" onBack={onBack} />
+      <div className="main">{error ? <div className="empty">{error}<div><button className="btn btn-primary" onClick={loadCatalog}>Nochmals versuchen</button></div></div>
+        : <div className="loading">Liederverzeichnis wird geladen…</div>}</div></React.Fragment>;
+  }
+  const sam = catalog.sammlungen.find(s=>s.id===f.s), grp = sam && sam.gruppen.find(g=>g.id===f.g);
+  const base = (hits || catalog.lieder).filter(e=>(!f.s || e.s===f.s) && (!grp || e.g===f.g));
+  const fits = (e, skip)=>(skip==='l' || !f.l || e.l===f.l) && (skip==='th' || !f.th || e.th.includes(f.th))
+    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || states[e.id]!=='have');
+  const shown = base.filter(e=>fits(e));
+  if(!hits) shown.sort((a,b)=>a.t.localeCompare(b.t, 'de'));
+  const options = (all, key, has)=>all.map(o=>({...o, n: base.filter(e=>fits(e, key) && has(e, o.id)).length})).filter(o=>o.n || o.id===f[key]);
+  const missing = shown.filter(e=>states[e.id]!=='have');
+  const showList = searching || filtered || !!f.g;
+  const chip = (key, label)=><button className={'tag-chip' + (f[key] ? ' on' : '')} aria-pressed={f[key]} onClick={()=>change({[key]: !f[key]})}>{label}</button>;
+  const card = (key, name, list, onClick)=>{
+    const have = list.filter(e=>states[e.id]).length;
+    return (
+      <div className="card" key={key}>
+        <button className="card-row lib-card" onClick={onClick}>
+          <span className="title">{name}</span>
+          <span className="sub">{have===list.length ? '✓ ' : ''}{lieder(list.length)}{have>0 && have<list.length ? `, ${have} geladen` : ''}</span>
+          <span className="chev">&#8250;</span>
+        </button>
+      </div>
+    );
+  };
+  return (
+    <React.Fragment>
+      <Header title={grp ? grp.name : f.g ? sam.name : sam ? sam.name : 'Gemeinfreie Lieder'} onBack={back} />
+      <div className="main">
+        <SearchField query={f.q} onChange={q=>change({q})} placeholder={sam ? 'Hier suchen (Titel, Urheber, Anfang)…' : 'Alle freien Lieder durchsuchen…'} />
+        <div className="choice-row">
+          <LibSelect label="Sprache" all="Alle" options={options(catalog.sprachen, 'l', (e,id)=>e.l===id)} value={f.l} onChange={l=>change({l})} />
+          <LibSelect label="Thema" all="Alle" options={options(catalog.themen, 'th', (e,id)=>e.th.includes(id))} value={f.th} onChange={th=>change({th})} />
+        </div>
+        <div className="tag-cats">{chip('zwei', 'Mit 2. Stimme')}{chip('chor', 'Vierstimmig')}{chip('neu', 'Noch nicht geladen')}</div>
+        {message && <div className="lib-msg" role="status">✓ {message}</div>}
+        {error && <div className="lib-msg danger-text" role="alert">{error}</div>}
+        {!showList && !sam && <React.Fragment>
+          {catalog.sammlungen.map(s=>card(s.id, s.name, catalog.lieder.filter(e=>e.s===s.id), ()=>go({s: s.id})))}
+          <div className="hint">{lieder(catalog.lieder.length)}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne
+            Notensätze haben eine freie Lizenz, das steht beim Lied. Zweite Stimmen und Akkorde sind mit Hilfe von KI gesetzt.</div>
+        </React.Fragment>}
+        {(sam || showList) && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(missing)}>
+          {missing.length===shown.length ? (missing.length===1 ? 'Dieses Lied laden' : `Alle ${missing.length} Lieder laden`) : `${missing.length===1 ? 'Das fehlende Lied' : `Die ${missing.length} fehlenden Lieder`} laden`}</button>}
+        {!showList && sam && <React.Fragment>
+          {card('*', 'Alle in dieser Sammlung', base, ()=>go({g: '*'}))}
+          {sam.gruppen.map(g=>{ const l = base.filter(e=>e.g===g.id); return l.length>0 && card(g.id, g.name, l, ()=>go({g: g.id})); })}
+        </React.Fragment>}
+        {showList && <React.Fragment>
+          {shown.length===0 ? <div className="empty">Kein Lied gefunden.</div> : <div className="hint">{lieder(shown.length)}</div>}
+          <ul className="song-list">
+            {shown.map(e=>{
+              const st = states[e.id];
+              const place = !sam ? catalog.sammlungen.find(s=>s.id===e.s).name : '';
+              return (
+                <li className="song-item" key={e.id} onClick={()=>setDetail(e)}>
+                  <div className="title">
+                    <span className="song-name">{e.t}</span>
+                    <span className="artist">{[place, e.rg ? 'RG ' + e.rg : '', ...(e.c || []), e.w].filter(Boolean).join(' · ') || e.f}</span>
+                  </div>
+                  {st==='have' ? <span className="lib-have" title="Auf diesem Gerät" aria-label="Auf diesem Gerät">✓</span>
+                    : <button className="btn btn-secondary lib-get" aria-label={`„${e.t}“ laden`} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? 'Neuer' : 'Laden'}</button>}
+                </li>
+              );
+            })}
+          </ul>
+        </React.Fragment>}
+      </div>
+      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} onLoad={()=>load([detail])}
+        onOpen={collection && collection.songs[detail.id] ? ()=>onOpenSong(detail.id) : null} onClose={()=>setDetail(null)} />}
+      {ask && <Confirm title={`${lieder(ask.length)} laden?`}
+        message={`Sie brauchen ${libSize(ask)} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.`}
+        confirmLabel="Laden" onConfirm={()=>load(ask)} onCancel={()=>setAsk(null)} />}
+      {progress && <div className="overlay"><div className="dialog">
+        <h3>{progress.done<progress.total ? 'Lieder werden geladen…' : 'Lieder werden gespeichert…'}</h3>
+        <progress className="lib-progress" max={progress.total} value={progress.done} />
+        <p>{progress.done} von {progress.total}</p>
+        {progress.done<progress.total && <div className="dialog-actions"><button className="btn btn-secondary" onClick={()=>ctlRef.current && ctlRef.current.abort()}>Abbrechen</button></div>}
+      </div></div>}
+    </React.Fragment>
+  );
+}
+
 function App(){
   const [collection,setCollection] = useState(undefined);   // undefined = wird noch geladen
   const collRef = useRef(collection); collRef.current = collection;
@@ -4741,6 +5004,9 @@ function App(){
   const [songbook,setSongbook] = useState(null);
   const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
+  const [libState,setLibState] = useState(LIB_START);   // Gemeinfreie Lieder: Sammlung, Gruppe, Filter, Suche
+  const [libMsg,setLibMsg] = useState('');
+  const [fromLibrary,setFromLibrary] = useState(false);   // Lied von dort geöffnet → „Zurück“ führt dorthin
   const [backupRetry,setBackupRetry] = useState(null);   // Dateien, wenn iOS das Teilen erst nach neuem Tipp erlaubt
   const [notice,setNotice] = useState(null);   // {title, message}
   const [importError,setImportError] = useState('');
@@ -4780,7 +5046,7 @@ function App(){
     setFontIndex(i=>Math.min(FONT_SCALES.length-1, Math.max(0, i+delta)));
   }
   function goHome(){
-    setActiveListId(null); setActiveSongId(null); setActiveCatId(null); setPhase('home');
+    setActiveListId(null); setActiveSongId(null); setActiveCatId(null); setFromLibrary(false); setPhase('home');
   }
   // ---- Tags (immer auf collRef.current aufbauen: „Neuer Tag“ + sofortiges Ankreuzen folgen
   // direkt aufeinander, bevor React neu zeichnet)
@@ -4853,8 +5119,9 @@ function App(){
       setImportError(e.message || 'Import fehlgeschlagen.');
     }
   }
-  async function confirmImport(keepDeviceIds, keepListIds, choice){
-    const next = {...mergeCollection(collection, pendingImport, keepDeviceIds, keepListIds, choice), importedAt: new Date().toISOString()};
+  async function confirmImport(data, keepDeviceIds, keepListIds, choice){
+    const before = collRef.current;
+    const next = {...mergeCollection(before, data, keepDeviceIds, keepListIds, choice), importedAt: new Date().toISOString()};
     setPendingImport(null);
     try{
       await saveCollection(next);   // erst speichern, dann anzeigen – bei vollem Speicher bleibt der alte Stand
@@ -4862,10 +5129,20 @@ function App(){
       setImportError(e.message || 'Die Lieder konnten nicht gespeichert werden.');
       return;
     }
+    collRef.current = next;
     setCollection(next);
     LS_LEGACY.forEach(k=>localStorage.removeItem(k));
     requestPersistentStorage();
-    goHome();
+    if(!data.library){ goHome(); return; }
+    const loaded = Object.values(data.songs), names = data.lists.map(l=>`„${l.name}“`).join(', ');
+    setLibMsg(`${loaded.length===1 ? `„${loaded[0].title}“ ist` : `${lieder(loaded.length)} sind`} geladen, in der Liste ${names}.`);
+  }
+  // Gemeinfreie Lieder: nur nachfragen, wenn es etwas zu entscheiden gibt (gleicher/ähnlicher Titel, neuere eigene Fassung)
+  async function importFromLibrary(data){
+    const c = collRef.current, a = analyzeImport(c, data);
+    const similar = Object.values(matchByTitle(c, data)).some(m=>matchDefault(m.why)==='song');
+    if(a.conflicts.length || a.versions.length || similar) setPendingImport(data);
+    else await confirmImport(data, [], []);
   }
   async function createBackup(files){
     try{
@@ -4968,7 +5245,7 @@ function App(){
   async function deleteSong(id){
     if(!await commit(trashSongs(collection, [id]), 'Das Lied konnte nicht gelöscht werden.')) return;
     setActiveSongId(null);
-    setPhase(activeListId ? 'list' : 'home');
+    setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home');
   }
   // Weitergeben (Datei) und Liederheft: zuerst fragt ShareRights nach den Rechte-Kategorien, dann shareChosen
   function share(sel, mode){
@@ -5069,9 +5346,14 @@ function App(){
       tagActions={{toggle: toggleSongTag, createCategory, createTag}} myLists={allLists} onSaveSong={saveSong}
       onDeleteSong={()=>deleteSong(activeSong.id)} onShare={share} onError={setSaveError} onNotice={setNotice}
       isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
-      onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : 'home'); }}
+      onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home'); }}
       fontIndex={fontIndex} onFontChange={changeFont}
       onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} />;
+  }
+  else if(phase==='library'){
+    view = <LibraryView collection={collection} state={libState} onState={setLibState} message={libMsg} onMessage={setLibMsg}
+      onImport={importFromLibrary} onBack={goHome}
+      onOpenSong={id=>{ setActiveListId(null); setFromLibrary(true); setActiveSongId(id); setPhase('song'); }} />;
   }
   else if(phase==='new'){
     view = <SongEditor song={{id: null, title: '', writers: '', versions: []}}
@@ -5086,14 +5368,15 @@ function App(){
     view = <HomeView collection={viewColl} myLists={myLists} favorites={favorites} favCustom={favCustom}
       theme={theme} onThemeChange={setTheme} onRestore={restore} onPurge={purgeTrash}
       query={searchQuery} onQueryChange={setSearchQuery}
-      onOpenSong={id=>{ setActiveListId(null); setActiveSongId(id); setPhase('song'); }}
+      onOpenSong={id=>{ setActiveListId(null); setFromLibrary(false); setActiveSongId(id); setPhase('song'); }}
       onShare={share} onNewSong={newSong}
       onOpenList={id=>{ setActiveListId(id); setListQuery(''); setPhase('list'); }}
       onImportFile={handleImportFile} onBackup={()=>createBackup()}
       onClear={clearAll}
       onCreateMyList={createMyList}
       onOpenTagCategory={id=>{ setActiveCatId(id); setActiveListId(null); setPhase('tagcat'); }}
-      onCreateCategory={createCategory} />;
+      onCreateCategory={createCategory}
+      onOpenLibrary={()=>{ setLibState(LIB_START); setLibMsg(''); setPhase('library'); window.scrollTo(0, 0); }} />;
   }
 
   window.__bugCtx = {phase, list: activeList ? activeList.name : '', song: activeSong ? activeSong.title : ''};
@@ -5103,7 +5386,7 @@ function App(){
       {view}
       {bugModeOn() && <BugReporter />}
       {pendingImport && <ImportDialog collection={collection} pending={pendingImport}
-        onImport={confirmImport}
+        onImport={(...args)=>confirmImport(pendingImport, ...args)}
         onCancel={()=>setPendingImport(null)} />}
       {pendingBackup && <BackupDialog backup={pendingBackup} device={{collection, myLists, favorites}}
         onReset={()=>applyBackup(true)} onAdd={()=>applyBackup(false)}

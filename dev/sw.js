@@ -57,6 +57,9 @@ self.addEventListener('fetch', event=>{
     return;
   }
 
+  // Gemeinfreie Lieder zum Laden: nicht hier speichern, sie kommen beim Laden in die Sammlung (nur der Katalog bleibt offline da)
+  if(url.origin===self.location.origin && url.pathname.includes('/lieder/') && !url.pathname.endsWith('/katalog.json')) return;
+
   // Eigene Dateien: Netz zuerst (damit Updates sofort ankommen), offline aus dem Cache
   if(url.origin===self.location.origin){
     event.respondWith((async ()=>{
