@@ -1,0 +1,69 @@
+# Eingereichte Lieder (App: „Lied einreichen“): automatisch prüfen, auf Etikett „aufnehmen“ des Besitzers übernehmen.
+# Der Issue-Text kommt von Fremden: nie in Shell-Befehle einsetzen, nur tools/einreichung.py liest ihn.
+name: Lied-Einreichung
+on:
+  issues:
+    types: [opened, edited, labeled]
+  push:
+    paths: [tools/einreichung.py, .github/workflows/einreichung.yml]
+permissions: {}
+concurrency:
+  group: einreichung-${{ github.event.issue.number || 'test' }}
+jobs:
+  test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/einreichung.py selbsttest
+  pruefen:
+    if: github.event_name == 'issues' && github.event.action != 'labeled' && github.event.issue.state == 'open' && contains(github.event.issue.body, 'lyrics-liste-einreichung')
+    runs-on: ubuntu-latest
+    permissions: {contents: read, issues: write}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NR: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh label create lied --color 1d76db --description "Eingereichtes Lied" --force
+          gh label create "sieht gut aus" --color 0e8a16 --force
+          gh label create problem --color d93f0b --force
+          gh label create aufnehmen --color 5319e7 --description "Besitzer: Lied ins Verzeichnis übernehmen" --force
+          code=0; python3 tools/einreichung.py pruefen "$NR" > /tmp/bericht.md || code=$?
+          case $code in 0|2|3) ;; *) exit $code;; esac
+          gh issue comment "$NR" --body-file /tmp/bericht.md
+          if [ $code = 0 ]; then
+            gh issue edit "$NR" --add-label "lied,sieht gut aus" --remove-label problem
+          else
+            gh issue edit "$NR" --add-label "lied,problem" --remove-label "sieht gut aus"
+          fi
+  aufnehmen:
+    if: github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'aufnehmen' && github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions: {contents: write, issues: write, pages: write}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NR: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: |
+          GEPRUEFT=$(gh api "repos/$GH_REPO/issues/$NR/comments" --paginate --jq '.[] | select(.user.login=="github-actions[bot]") | .body | capture("<!-- lyrics-liste-einreichung:(?<h>[0-9a-f]{64}) -->") | .h' | tail -1)
+          export GEPRUEFT
+          if ! python3 tools/einreichung.py aufnehmen "$NR" --auch-normal > /tmp/meldung.md; then
+            gh issue comment "$NR" --body-file /tmp/meldung.md
+            gh issue edit "$NR" --remove-label aufnehmen
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dev/lieder lieder tools/freie_lieder.tsv tools/freie_lieder_angaben.tsv
+          git commit -m "Eingereichtes Lied aufgenommen (Issue #$NR)"
+          git push origin HEAD:main
+          gh api -X POST "repos/$GH_REPO/pages/builds"
+          gh issue comment "$NR" --body "Das Lied ist aufgenommen und in ein paar Minuten in der App unter „Gemeinfreie Lieder laden“. Vielen Dank!"
+          gh issue close "$NR"
