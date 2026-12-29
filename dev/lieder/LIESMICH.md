@@ -1,6 +1,6 @@
 # Gemeinfreie Lieder
 
-805 Lieder zum Laden in die App: Weihnachtslieder, Gesangbuch, Englische Kirchenlieder und Volkslieder.
+808 Lieder zum Laden in die App: Weihnachtslieder, Gesangbuch, Englische Kirchenlieder und Volkslieder.
 Je Lied eine Datei, `katalog.json` ist das Verzeichnis. Gebaut mit `tools/freie_lieder.py`.
 
 ## Noten für MuseScore und andere Notenprogramme
@@ -36,7 +36,7 @@ Einzelne Notensätze haben eine Lizenz. Der Vermerk steht beim Lied und muss bei
   [«English Hymns»](https://github.com/magdalenesacredmusic/English-Hymns) von Musicam Ecclesiae. Geändert: in MusicXML übertragen,
   Melodie einzeln, zweite Stimme und Akkorde ergänzt.
 
-Weitere Quellen: Cantara Songrepo, freehymns, Open Hymnal Project, «Echoes of Grace», Hymnsinger, «Singen im Advent» (Musikpiraten),
+Weitere Quellen: Cantara Songrepo, freehymns, Novo Cântico, Wikimedia Commons, Cyber Hymnal, Open Hymnal Project, «Echoes of Grace», Hymnsinger, «Singen im Advent» (Musikpiraten),
 «A Collection of Christmas Carols», «Im Röseligarte», «Unsere Schweizerlieder», J.-B. Weckerlin und Liederprojekt.
 
 Stimmt ein Vermerk nicht, bitte ein [Issue](https://github.com/dfoerder/lyrics-liste/issues) eröffnen.
