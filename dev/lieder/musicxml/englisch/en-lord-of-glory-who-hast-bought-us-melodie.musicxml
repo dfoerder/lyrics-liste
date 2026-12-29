@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lord of Glory, Who Hast Bought Us</work-title></work>
-<identification><creator type="lyricist">Eliza Sibbald Dykes Alderson (1818–1889)</creator><creator type="composer">Rowland H. Prichard (1811–1887) («HyFrydol»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Eliza Sibbald Dykes Alderson (1818–1889). Melodie: Rowland H. Prichard (1811–1887) («HyFrydol») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Eliza S. Alderson (1864)</creator><creator type="composer">Rowland H. Prichard (1830)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Eliza Sibbald Dykes Alderson (1818–1889). Melodie: Rowland H. Prichard (1811–1887) («HyFrydol») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

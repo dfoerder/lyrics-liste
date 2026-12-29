@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus, Thy Boundless Love To Me</work-title></work>
-<identification><creator type="lyricist">Paul Gerhardt (1607–1676), englisch von John Wesley (1703–1791)</creator><creator type="composer">William Yoakley («Yoakley»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Paul Gerhardt (1607–1676), englisch von John Wesley (1703–1791). Melodie: William Yoakley («Yoakley») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Paul Gerhardt; englisch: John Wesley (1653; englisch 1739)</creator><creator type="composer">William Yoakley (1820)</creator><creator type="arranger">unbekannt (aus «The Lute of Zion»), 1853</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Paul Gerhardt (1607–1676), englisch von John Wesley (1703–1791). Melodie: William Yoakley («Yoakley») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

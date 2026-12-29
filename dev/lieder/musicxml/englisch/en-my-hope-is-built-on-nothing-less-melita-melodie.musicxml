@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>My Hope Is Built</work-title></work>
-<identification><creator type="lyricist">Edward Mote (1797–1874)</creator><creator type="composer">John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Melita»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Mote (1797–1874). Melodie: John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Melita») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Edward Mote (um 1834)</creator><creator type="composer">John Bacchus Dykes (1861)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Mote (1797–1874). Melodie: John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Melita») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

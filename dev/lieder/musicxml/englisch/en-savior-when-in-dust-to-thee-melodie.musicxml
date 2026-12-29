@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Savior When In Dust To Thee</work-title></work>
-<identification><creator type="lyricist">Robert Grant (1778–1838)</creator><creator type="composer">Joseph Parry (1841–1903) («Aberystwyth (Parry)»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Robert Grant (1778–1838). Melodie: Joseph Parry (1841–1903) («Aberystwyth (Parry)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Robert Grant (1815)</creator><creator type="composer">Joseph Parry (1879)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Robert Grant (1778–1838). Melodie: Joseph Parry (1841–1903) («Aberystwyth (Parry)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

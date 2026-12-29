@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Heard the Voice of Jesus Say</work-title></work>
-<identification><creator type="lyricist">Horatius Bonar (1808–1889)</creator><creator type="composer">Johann C. H. Rinck (1770–1846), Satz: George F. Root (1820–1895)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Horatius Bonar (1808–1889). Melodie: Johann C. H. Rinck (1770–1846), Satz: George F. Root (1820–1895) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Horatius Bonar (1846)</creator><creator type="composer">Johann C. H. Rinck, eingerichtet von George F. Root (Jahr unbekannt)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Horatius Bonar (1808–1889). Melodie: Johann C. H. Rinck (1770–1846), Satz: George F. Root (1820–1895) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

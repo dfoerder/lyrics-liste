@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>All Hail the Power of Jesus’ Name (Diadem)</work-title></work>
-<identification><creator type="lyricist">Edward Perronet (1726–1792)</creator><creator type="composer">James Ellor (1819–1899)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Edward Perronet (1726–1792). Melodie: James Ellor (1819–1899) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Edward Perronet, bearbeitet von John Rippon (1780, bearbeitet 1787)</creator><creator type="composer">James Ellor (1838)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Edward Perronet (1726–1792). Melodie: James Ellor (1819–1899) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

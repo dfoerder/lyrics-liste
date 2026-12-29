@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Glorious Things of Thee are Spoken</work-title></work>
-<identification><creator type="lyricist">John Newton (1725–1807)</creator><creator type="composer">Franz Joseph Haydn (1732–1809) («Austria (Haydn)»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Newton (1725–1807). Melodie: Franz Joseph Haydn (1732–1809) («Austria (Haydn)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Newton (1779)</creator><creator type="composer">Franz Joseph Haydn (1797)</creator><creator type="arranger">unbekannt (aus «The Evangelical Hymnal with Tunes»), 1880</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Newton (1725–1807). Melodie: Franz Joseph Haydn (1732–1809) («Austria (Haydn)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

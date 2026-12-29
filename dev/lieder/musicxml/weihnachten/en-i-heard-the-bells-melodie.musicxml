@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Heard the Bells on Christmas Day</work-title></work>
-<identification><creator type="lyricist">Henry Wadsworth Longfellow (1807–1882)</creator><creator type="composer">John Baptiste Calkin (1827–1905)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Henry Wadsworth Longfellow (1807–1882). Melodie: John Baptiste Calkin (1827–1905) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Henry Wadsworth Longfellow (1864)</creator><creator type="composer">John Baptiste Calkin (1872)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Henry Wadsworth Longfellow (1807–1882). Melodie: John Baptiste Calkin (1827–1905) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

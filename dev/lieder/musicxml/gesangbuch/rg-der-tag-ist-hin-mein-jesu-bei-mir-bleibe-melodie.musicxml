@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Der Tag ist hin; mein Jesu, bei mir bleibe</work-title></work>
-<identification><creator type="lyricist">Joachim Neander (1680)</creator><creator type="composer">Genfer Psalter (1542), Psalm 8</creator><rights>Gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Joachim Neander (1680). Melodie: Genfer Psalter (1542), Psalm 8. Im Reformierten Gesangbuch Nr. 596 · Textquelle: verglichen mit evangeliums.net</source></identification>
+<identification><creator type="lyricist">Joachim Neander (1680)</creator><creator type="composer">Genfer Psalter (Psalm 8), 1542</creator><rights>Gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Joachim Neander (1680). Melodie: Genfer Psalter (1542), Psalm 8. Im Reformierten Gesangbuch Nr. 596 · Textquelle: verglichen mit evangeliums.net</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

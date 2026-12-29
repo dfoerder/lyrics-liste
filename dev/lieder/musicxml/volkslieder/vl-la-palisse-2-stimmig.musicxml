@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>La Palisse</work-title></work>
-<identification><creator type="lyricist">überliefert (Frankreich)</creator><creator type="composer">überliefert (Frankreich)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: J.-B. Weckerlin, „Chansons de France pour les petits Français“ (1883). Tonart geändert.</rights><source>Text und Melodie: überliefert (Frankreich). Quelle: J.-B. Weckerlin, „Chansons de France pour les petits Français“ (1883).</source></identification>
+<identification><creator type="lyricist">überliefert (Frankreich), gedruckt 1883</creator><creator type="composer">überliefert (Frankreich), gedruckt 1883</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: J.-B. Weckerlin, „Chansons de France pour les petits Français“ (1883). Tonart geändert.</rights><source>Text und Melodie: überliefert (Frankreich). Quelle: J.-B. Weckerlin, „Chansons de France pour les petits Français“ (1883).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

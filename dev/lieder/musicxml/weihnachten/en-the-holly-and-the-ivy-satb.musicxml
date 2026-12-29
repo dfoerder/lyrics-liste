@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Holly and the Ivy</work-title></work>
-<identification><creator type="lyricist">17th Century English</creator><creator type="composer">Traditional</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: 17th Century English. Melodie: Traditional · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">überliefert (England), Anfang 19. Jh.</creator><creator type="composer">überliefert (England), gedruckt 1911</creator><creator type="arranger">unbekannt (aus «A Collection of Christmas Carols»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: 17th Century English. Melodie: Traditional · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

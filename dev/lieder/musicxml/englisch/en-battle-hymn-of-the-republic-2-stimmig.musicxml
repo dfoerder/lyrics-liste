@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Battle Hymn of the Republic</work-title></work>
-<identification><creator type="lyricist">Julia Ward Howe (1819–1910)</creator><creator type="composer">William Steffe (um 1830–1890)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Julia Ward Howe (1819–1910). Melodie: William Steffe (um 1830–1890) · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Julia Ward Howe (1861, gedruckt 1862)</creator><creator type="composer">William Steffe zugeschrieben (um 1856)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Julia Ward Howe (1819–1910). Melodie: William Steffe (um 1830–1890) · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

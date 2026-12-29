@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Era un bel lunedì</work-title></work>
-<identification><creator type="lyricist">überliefert (Tessin)</creator><creator type="composer">überliefert (Tessin)</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text und Melodie: überliefert (Tessin). Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
+<identification><creator type="lyricist">überliefert (Tessin), gedruckt 1931</creator><creator type="composer">überliefert (Tessin), gedruckt 1931</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text und Melodie: überliefert (Tessin). Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

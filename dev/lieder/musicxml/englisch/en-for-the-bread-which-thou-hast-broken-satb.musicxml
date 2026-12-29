@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>For the Bread Which Thou Hast Broken</work-title></work>
-<identification><creator type="lyricist">Louis F. Benson (1855–1930)</creator><creator type="composer">Corner’s Gesangbuch, 1631 («Omni Die»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Louis F. Benson (1855–1930). Melodie: Corner’s Gesangbuch, 1631 («Omni Die») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Louis F. Benson (1924)</creator><creator type="composer">unbekannt (Gross Catholisch Gesangbuch von David Gregor Corner), 1631</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Louis F. Benson (1855–1930). Melodie: Corner’s Gesangbuch, 1631 («Omni Die») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>In His Temple Now Behold Him</work-title></work>
-<identification><creator type="lyricist">Henry John Pye (1825–1903), William Cooke (1821–1894)</creator><creator type="composer">Henry Purcell (1658–1695), Satz: Ernest Hawkins (1802–1868) («Westminster Abbey»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Henry John Pye (1825–1903), William Cooke (1821–1894). Melodie: Henry Purcell (1658–1695), Satz: Ernest Hawkins (1802–1868) («Westminster Abbey») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Henry J. Pye (Strophen 1–3), William Cooke (Strophe 4), 1851 und 1853</creator><creator type="composer">Henry Purcell (um 1692)</creator><creator type="arranger">Ernest Hawkins (1843)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Henry John Pye (1825–1903), William Cooke (1821–1894). Melodie: Henry Purcell (1658–1695), Satz: Ernest Hawkins (1802–1868) («Westminster Abbey») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

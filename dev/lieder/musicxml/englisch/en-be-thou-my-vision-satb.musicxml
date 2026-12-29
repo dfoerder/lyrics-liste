@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Be Thou My Vision</work-title></work>
-<identification><creator type="lyricist">Dallan Forgaill (8th. Jh.), englisch von Mary Elizabeth Byrne (1880–1931), Eleanor Henrietta Hull (1860–1935)</creator><creator type="composer">überliefert (irisch), Satz: Mark Hamilton Dewey (* 1980, freigegeben) («Slane»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Dallan Forgaill (8th. Jh.), englisch von Mary Elizabeth Byrne (1880–1931), Eleanor Henrietta Hull (1860–1935). Melodie: überliefert (irisch), Satz: Mark Hamilton Dewey (* 1980, freigegeben) («Slane») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Dallán Forgaill zugeschrieben; englisch: Mary Byrne, Versfassung Eleanor Hull (8. Jh.; englisch 1905, Versfassung 1912)</creator><creator type="composer">überliefert (Irland), Jahr unbekannt</creator><creator type="arranger">Mark Hamilton Dewey (2007)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Dallan Forgaill (8th. Jh.), englisch von Mary Elizabeth Byrne (1880–1931), Eleanor Henrietta Hull (1860–1935). Melodie: überliefert (irisch), Satz: Mark Hamilton Dewey (* 1980, freigegeben) («Slane») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

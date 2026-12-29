@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Day of Wrath, O Day of Mourning</work-title></work>
-<identification><creator type="lyricist">Thomas of Celano (13. Jh.), englisch von William Josiah Irons (1812–1883)</creator><creator type="composer">John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Dies Irae (Dykes)»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas of Celano (13. Jh.), englisch von William Josiah Irons (1812–1883). Melodie: John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Dies Irae (Dykes)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas von Celano; englisch: William J. Irons (13. Jh.; englisch 1848)</creator><creator type="composer">John Bacchus Dykes (1861)</creator><creator type="arranger">unbekannt (aus «Hymns Ancient and Modern»), 1869</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas of Celano (13. Jh.), englisch von William Josiah Irons (1812–1883). Melodie: John Bacchus Dykes (1823–1876), Satz: vermutlich John Bacchus Dykes (1823–1876) («Dies Irae (Dykes)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

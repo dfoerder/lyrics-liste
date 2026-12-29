@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Pass Me Not, O Gentle Savior</work-title></work>
-<identification><creator type="lyricist">Fanny Jane Crosby (1820–1915)</creator><creator type="composer">William Howard Doane (1832–1915) («Pass Me Not O Gentle Savior»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Fanny Jane Crosby (1820–1915). Melodie: William Howard Doane (1832–1915) («Pass Me Not O Gentle Savior») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Fanny J. Crosby (1868)</creator><creator type="composer">William Howard Doane (1870)</creator><creator type="arranger">unbekannt (aus «The Coronation»), 1872</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Fanny Jane Crosby (1820–1915). Melodie: William Howard Doane (1832–1915) («Pass Me Not O Gentle Savior») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

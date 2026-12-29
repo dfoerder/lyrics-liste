@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lord, I Want to Be a Christian</work-title></work>
-<identification><creator type="lyricist">Spiritual</creator><creator type="composer">Spiritual</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Spiritual. Melodie: Spiritual · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">überliefert (afroamerikanisches Spiritual), gedruckt 1907</creator><creator type="composer">überliefert (afroamerikanisches Spiritual), gedruckt 1907</creator><creator type="arranger">unbekannt (aus «Hymnsinger»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Spiritual. Melodie: Spiritual · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Take My Life And Let It Be</work-title></work>
-<identification><creator type="lyricist">Frances Ridley Havergal (1836–1879)</creator><creator type="composer">Wolfgang Amadeus Mozart (1756–1791) («Mozart»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frances Ridley Havergal (1836–1879). Melodie: Wolfgang Amadeus Mozart (1756–1791) («Mozart») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Frances R. Havergal (1874)</creator><creator type="composer">Wolfgang Amadeus Mozart (spätestens 1791)</creator><creator type="arranger">unbekannt (aus «Hymnal and Liturgies of the Moravian Church»), 1920</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frances Ridley Havergal (1836–1879). Melodie: Wolfgang Amadeus Mozart (1756–1791) («Mozart») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>See, The Lord Ascends In Triumph</work-title></work>
-<identification><creator type="lyricist">Christopher Wordsworth (1807–1885)</creator><creator type="composer">Henry Thomas Smart (1813–1879) («Rex Gloriae»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Henry Thomas Smart (1813–1879) («Rex Gloriae») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christopher Wordsworth (1862)</creator><creator type="composer">Henry Thomas Smart (1868)</creator><creator type="arranger">unbekannt (aus «Appendix to Hymns Ancient and Modern»), 1869</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Henry Thomas Smart (1813–1879) («Rex Gloriae») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

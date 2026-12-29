@@ -11,13 +11,18 @@ geschützte Texte gehören nie hinein.
 Je Lied entsteht dev/lieder/<sammlung>/<id>.json (eine ganz normale Lieder-Datei), dazu dev/lieder/katalog.json mit den
 Angaben zum Stöbern (ohne Texte und Noten), damit die App nicht alles laden muss. Zusätzlich die Noten für MuseScore & Co.:
 dev/lieder/musicxml/<sammlung>/<id>[-<version>]-<arrangement>.musicxml, mit Urhebern, Rechten und Lizenz im Dateikopf.
+
+Urheber und Erscheinungsjahre stehen in tools/freie_lieder_angaben.tsv (eine Zeile je Lied und Version). Das Skript trägt sie bei
+jedem Lauf als `credits` in die Lieder ein; ändert sich etwas, bekommt das Lied einen neuen Textstand (`updated`). Was keine
+Quelle hat, heisst dort „unbekannt“, ungefähre Jahre „um …“, „vor …“ oder „spätestens …“ (Todesjahr oder frühester bekannter Druck).
 """
-import json, os, re, sys, unicodedata
+import datetime, json, os, re, sys, unicodedata
 from xml.sax.saxutils import escape
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'dev', 'lieder')
 TSV = os.path.join(ROOT, 'tools', 'freie_lieder.tsv')
+ANGABEN = os.path.join(ROOT, 'tools', 'freie_lieder_angaben.tsv')
 FILE_TYPE = 'lyrics-liste-sammlung-v3'
 FREE = {'gemeinfrei', 'frei', 'ki'}
 
@@ -63,6 +68,54 @@ def zuordnung():
                 sys.exit(f'{TSV}, Zeile {n}: ungültige oder doppelte Zuordnung ({sid})')
             out[sid] = (sam, grp, spr, themen)
     return out
+
+
+def angaben():
+    """(id, Version) → Angaben; Version leer, wenn das Lied nur eine hat."""
+    out = {}
+    with open(ANGABEN, encoding='utf-8') as f:
+        namen = next(f).rstrip('\n').split('\t')
+        for n, line in enumerate(f, 2):
+            w = [x.strip() for x in line.rstrip('\n').split('\t')]
+            z = dict(zip(namen, w))
+            if len(w) != len(namen) or (w[0], w[1]) in out or not all(z[k] for k in ('text', 'textjahr', 'melodie', 'melodiejahr', 'quelle')):
+                sys.exit(f'{ANGABEN}, Zeile {n}: unvollständig oder doppelt ({w[0]})')
+            out[w[0], w[1]] = z
+    return out
+
+
+def mit_angaben(song, tab):
+    """Trägt die Urheberangaben ein. Reihenfolge der Felder wie in der App (parseVersion). → geändert?"""
+    vorher = json.dumps(song, ensure_ascii=False)
+    for v in song['versions']:
+        z = tab.get((song['id'], v['name'] if len(song['versions']) > 1 else ''))
+        if not z:
+            sys.exit(f'{song["id"]}: Version „{v["name"]}“ fehlt in tools/freie_lieder_angaben.tsv')
+        rest = {k: v.pop(k) for k in ('chords', 'arrangements') if k in v}
+        v.pop('credits', None)
+        v['credits'] = {'text': z['text'], 'textYear': z['textjahr'], 'melody': z['melodie'], 'melodyYear': z['melodiejahr']}
+        v.update(rest)
+        for i, a in enumerate(rest.get('arrangements', [])):
+            c = None
+            if a['name'] == '2-stimmig':
+                c = {'arranger': '2. Stimme: Claude (KI)', 'year': '2026'}
+            elif a['name'] != 'Melodie':
+                if not z['satz']:
+                    sys.exit(f'{song["id"]}: Angabe zum Satz „{a["name"]}“ fehlt')
+                c = {'arranger': z['satz'], 'year': z['satzjahr'] or 'unbekannt'}
+            neu = {k: a[k] for k in ('name', 'rights') if k in a}
+            if c:
+                neu['credits'] = c
+            neu.update({k: x for k, x in a.items() if k not in ('name', 'rights', 'credits')})
+            rest['arrangements'][i] = neu
+    return json.dumps(song, ensure_ascii=False) != vorher
+
+
+def wer_wann(wer, jahr):
+    if not jahr:
+        return wer
+    jahr = 'Jahr unbekannt' if jahr == 'unbekannt' else jahr
+    return f'{wer}, {jahr}' if wer.endswith(')') else f'{wer} ({jahr})'
 
 
 def rechte(song):
@@ -123,15 +176,10 @@ def dateikopf(song, version, arr):
     for teil in note.split(' — '):
         if teil.startswith(version['name'] + ': '):
             note = teil[len(version['name']) + 2:]
-    ende = r'(?=[.,] (?:Text|Melodie|Musik): | · |\. Im Reformierten|\. Quelle|\.?$)'
-    urheber = []
-    for rolle, wort in (('lyricist', 'Text'), ('composer', 'Melodie')):
-        m = re.search(rf'(?:{wort}|Text und Melodie): (.+?){ende}', note)
-        if m:
-            urheber.append((rolle, re.sub(r'\bJh$', 'Jh.', m[1])))
-    namen = version.get('writers') or song.get('writers')
-    if not urheber and namen:   # Rollen nicht einzeln angegeben
-        urheber = [('other', namen)]
+    c, ac = version['credits'], arr.get('credits')
+    urheber = [('lyricist', wer_wann(c['text'], c['textYear'])), ('composer', wer_wann(c['melody'], c['melodyYear']))]
+    if ac:
+        urheber.append(('arranger', wer_wann(ac['arranger'], ac['year'])))
     rechte_text = STATUS[arr['rights']['status']] + (': ' + anote if anote else '')
     urls = [u for k, u in LIZENZEN.items() if k in anote]
     if urls:
@@ -165,13 +213,19 @@ def erste_zeile(song):
 
 
 def katalog(zu):
-    lieder, noten = [], set()
+    lieder, noten, tab, neu = [], set(), angaben(), 0
+    jetzt = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     for sid, (sam, grp, spr, themen) in zu.items():
         path = os.path.join(OUT, sam, sid + '.json')
         if not os.path.exists(path):
             print('Noch keine Datei:', sid)
             continue
-        s = json.load(open(path, encoding='utf-8'))['songs'][0]
+        datei = json.load(open(path, encoding='utf-8'))
+        s = datei['songs'][0]
+        if mit_angaben(s, tab):
+            s['updated'] = jetzt
+            dump(datei, path)
+            neu += 1
         noten.update(musicxml(s, sam))
         arr = [a for v in s['versions'] for a in v.get('arrangements', [])]
         namen = {a['name'] for a in arr}
@@ -201,7 +255,9 @@ def katalog(zu):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if os.path.join(d, f) not in noten:
                 print('Notendatei ohne Lied:', sam + '/' + f)
-    print(len(lieder), 'Lieder im Katalog,', len(noten), 'Notendateien')
+    for sid in sorted({k for k, _ in tab} - set(zu)):
+        print('Angaben ohne Lied:', sid)
+    print(neu, 'Lieder mit neuen Angaben,', len(lieder), 'Lieder im Katalog,', len(noten), 'Notendateien')
 
 
 if __name__ == '__main__':

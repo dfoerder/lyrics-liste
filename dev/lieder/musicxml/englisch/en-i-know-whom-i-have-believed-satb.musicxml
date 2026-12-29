@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Know Whom I Have Believed</work-title></work>
-<identification><creator type="lyricist">Daniel Webster Whittle (1840–1901)</creator><creator type="composer">James McGranahan (1840–1907)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Daniel Webster Whittle (1840–1901). Melodie: James McGranahan (1840–1907) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Daniel Webster Whittle (1883)</creator><creator type="composer">James McGranahan (1892)</creator><creator type="arranger">James McGranahan (1892)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Daniel Webster Whittle (1840–1901). Melodie: James McGranahan (1840–1907) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

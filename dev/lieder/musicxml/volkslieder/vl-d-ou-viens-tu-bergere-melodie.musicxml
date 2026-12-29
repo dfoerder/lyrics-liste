@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>D’où viens-tu, bergère?</work-title></work>
-<identification><creator type="lyricist">überliefert (Wallis)</creator><creator type="composer">überliefert (Wallis)</creator><rights>Gemeinfrei: Melodie aus: Arthur Rossat, „Les chansons populaires recueillies dans la Suisse romande“, Bd. 2 (um 1930). Tonart geändert.</rights><source>Text und Melodie: überliefert (Wallis). Quelle: Arthur Rossat, „Les chansons populaires recueillies dans la Suisse romande“, Bd. 2 (um 1930).</source></identification>
+<identification><creator type="lyricist">überliefert (Wallis), gedruckt um 1930</creator><creator type="composer">überliefert (Wallis), gedruckt um 1930</creator><rights>Gemeinfrei: Melodie aus: Arthur Rossat, „Les chansons populaires recueillies dans la Suisse romande“, Bd. 2 (um 1930). Tonart geändert.</rights><source>Text und Melodie: überliefert (Wallis). Quelle: Arthur Rossat, „Les chansons populaires recueillies dans la Suisse romande“, Bd. 2 (um 1930).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

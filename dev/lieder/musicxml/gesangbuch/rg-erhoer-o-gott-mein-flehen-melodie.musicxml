@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Erhör, o Gott, mein Flehen</work-title></work>
-<identification><creator type="lyricist">Edith Stein (1936)</creator><creator type="composer">Loys Bourgeois (1547), Psalm 128</creator><rights>Gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Edith Stein (1936). Melodie: Loys Bourgeois (1547), Psalm 128. Im Reformierten Gesangbuch Nr. 37 · Textquelle: alte freie Fassung, nicht mit einem Druck verglichen</source></identification>
+<identification><creator type="lyricist">Edith Stein (1936)</creator><creator type="composer">Loys Bourgeois (Psalm 128), 1547</creator><rights>Gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Edith Stein (1936). Melodie: Loys Bourgeois (1547), Psalm 128. Im Reformierten Gesangbuch Nr. 37 · Textquelle: alte freie Fassung, nicht mit einem Druck verglichen</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

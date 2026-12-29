@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Gelobet seist du, Jesu Christ</work-title></work>
-<identification><creator type="lyricist">Strophe 1 Medingen um 1380, Strophen 2–7 Martin Luther (1483–1546)</creator><creator type="composer">Medingen um 1460, Wittenberg 1524</creator><rights>Gemeinfrei: Gemeinfreie Melodie, neu gesetzt nach dem Abdruck auf liederprojekt.org.</rights><source>Text: Strophe 1 Medingen um 1380, Strophen 2–7 Martin Luther (1483–1546). Melodie: Medingen um 1460, Wittenberg 1524 · Quelle: liederprojekt.org</source></identification>
+<identification><creator type="lyricist">unbekannt (Medingen, Strophe 1), Martin Luther (um 1380 und 1524)</creator><creator type="composer">unbekannt (Medingen, Wittenberg), um 1460, spätere Form 1524</creator><rights>Gemeinfrei: Gemeinfreie Melodie, neu gesetzt nach dem Abdruck auf liederprojekt.org.</rights><source>Text: Strophe 1 Medingen um 1380, Strophen 2–7 Martin Luther (1483–1546). Melodie: Medingen um 1460, Wittenberg 1524 · Quelle: liederprojekt.org</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

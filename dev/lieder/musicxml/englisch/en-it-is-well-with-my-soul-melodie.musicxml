@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>It Is Well With My Soul</work-title></work>
-<identification><creator type="lyricist">Horatio Gates Spafford (1828–1888)</creator><creator type="composer">Philip Paul Bliss (1838–1876) («It Is Well»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Horatio Gates Spafford (1828–1888). Melodie: Philip Paul Bliss (1838–1876) («It Is Well») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Horatio G. Spafford (1873)</creator><creator type="composer">Philip P. Bliss (1876)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Horatio Gates Spafford (1828–1888). Melodie: Philip Paul Bliss (1838–1876) («It Is Well») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

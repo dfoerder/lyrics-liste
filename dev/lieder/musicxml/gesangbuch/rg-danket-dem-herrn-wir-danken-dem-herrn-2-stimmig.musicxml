@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Danket dem Herrn! Wir danken dem Herrn</work-title></work>
-<identification><creator type="lyricist">Karl Friedrich Wilhelm Herrosee (1754–1821)</creator><creator type="composer">Karl Friedrich Schulz (1810)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, abgeschrieben aus einem Gesangbuch von 1893 (hymnary.org, ULLS1893 Nr. 379), von C- nach B-Dur gesetzt.</rights><source>Text: Karl Friedrich Wilhelm Herrosee (1754–1821). Melodie: Karl Friedrich Schulz (1810). Im Reformierten Gesangbuch Nr. 248</source></identification>
+<identification><creator type="lyricist">Karl Friedrich Wilhelm Herrosee (spätestens 1821)</creator><creator type="composer">Karl Friedrich Schulz (1810)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, abgeschrieben aus einem Gesangbuch von 1893 (hymnary.org, ULLS1893 Nr. 379), von C- nach B-Dur gesetzt.</rights><source>Text: Karl Friedrich Wilhelm Herrosee (1754–1821). Melodie: Karl Friedrich Schulz (1810). Im Reformierten Gesangbuch Nr. 248</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

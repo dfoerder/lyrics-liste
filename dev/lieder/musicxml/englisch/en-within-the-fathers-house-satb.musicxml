@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Within the Father’s House</work-title></work>
-<identification><creator type="lyricist">James Russell Woodford (1820–1885)</creator><creator type="composer">Johann Balthasar König (1691–1758), Satz: William Henry Havergal (1793–1870) («Franconia»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: James Russell Woodford (1820–1885). Melodie: Johann Balthasar König (1691–1758), Satz: William Henry Havergal (1793–1870) («Franconia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">James Russell Woodford (1863)</creator><creator type="composer">Johann Balthasar König (1738)</creator><creator type="arranger">William Henry Havergal (1847)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: James Russell Woodford (1820–1885). Melodie: Johann Balthasar König (1691–1758), Satz: William Henry Havergal (1793–1870) («Franconia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

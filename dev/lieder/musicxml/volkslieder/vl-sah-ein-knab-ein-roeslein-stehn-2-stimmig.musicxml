@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Sah ein Knab ein Röslein stehn (Heidenröslein)</work-title></work>
-<identification><creator type="lyricist">Johann Wolfgang von Goethe (1749–1832)</creator><creator type="composer">Heinrich Werner (1800–1833), 1829</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org.</rights><source>Text: Johann Wolfgang von Goethe (1749–1832), Melodie: Heinrich Werner (1800–1833), 1829. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">Johann Wolfgang von Goethe (1771, gedruckt 1773)</creator><creator type="composer">Heinrich Werner (1829)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org.</rights><source>Text: Johann Wolfgang von Goethe (1749–1832), Melodie: Heinrich Werner (1800–1833), 1829. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

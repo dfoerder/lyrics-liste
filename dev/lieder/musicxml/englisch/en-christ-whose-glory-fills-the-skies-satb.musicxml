@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Christ, Whose Glory Fills the Skies</work-title></work>
-<identification><creator type="lyricist">Charles Wesley (1707–1788)</creator><creator type="composer">Leipziger Choralbuch, 1815, Satz: William H. Havergal (1793–1870) («Ratisbon»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Charles Wesley (1707–1788). Melodie: Leipziger Choralbuch, 1815, Satz: William H. Havergal (1793–1870) («Ratisbon») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Charles Wesley (1740)</creator><creator type="composer">unbekannt (Choralbuch, Leipzig), 1815</creator><creator type="arranger">William Henry Havergal (spätestens 1870)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Charles Wesley (1707–1788). Melodie: Leipziger Choralbuch, 1815, Satz: William H. Havergal (1793–1870) («Ratisbon») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

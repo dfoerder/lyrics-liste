@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Rejoice, O Pilgrim Throng</work-title></work>
-<identification><creator type="lyricist">Edward Hayes Plumptre (1821–1891)</creator><creator type="composer">Arthur Henry Messiter (1834–1916) («Marion»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Hayes Plumptre (1821–1891). Melodie: Arthur Henry Messiter (1834–1916) («Marion») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Edward H. Plumptre (1865)</creator><creator type="composer">Arthur H. Messiter (1883)</creator><creator type="arranger">unbekannt (aus «The Church Hymnal, Revised and Enlarged»), 1893</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Hayes Plumptre (1821–1891). Melodie: Arthur Henry Messiter (1834–1916) («Marion») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

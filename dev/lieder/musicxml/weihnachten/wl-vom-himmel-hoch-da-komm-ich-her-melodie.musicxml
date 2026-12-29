@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Vom Himmel hoch, da komm ich her</work-title></work>
-<identification><creator type="lyricist">Martin Luther (1483–1546)</creator><creator type="composer">Martin Luther (1483–1546)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text und Melodie: Martin Luther (1483–1546) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">Martin Luther (1535)</creator><creator type="composer">Martin Luther (1539)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text und Melodie: Martin Luther (1483–1546) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

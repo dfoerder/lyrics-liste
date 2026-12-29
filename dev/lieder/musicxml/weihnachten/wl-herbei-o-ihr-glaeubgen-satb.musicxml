@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Herbei, o ihr Gläub’gen</work-title></work>
-<identification><creator type="lyricist">Friedrich Heinrich Ranke (1798–1876)</creator><creator type="composer">vermutlich John Francis Wade (1711–1786)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Friedrich Heinrich Ranke (1798–1876). Melodie: vermutlich John Francis Wade (1711–1786) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">John Francis Wade; deutsch: Friedrich Heinrich Ranke (1743; deutsch 1826)</creator><creator type="composer">John Francis Wade zugeschrieben (1743)</creator><creator type="arranger">unbekannt (aus «Singen im Advent»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Friedrich Heinrich Ranke (1798–1876). Melodie: vermutlich John Francis Wade (1711–1786) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

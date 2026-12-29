@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Holy Spirit, Ever Dwelling</work-title></work>
-<identification><creator type="lyricist">Timothy Rees (1874–1939)</creator><creator type="composer">Thomas J. Williams (1869–1944) («Ebenezer»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Timothy Rees (1874–1939). Melodie: Thomas J. Williams (1869–1944) («Ebenezer») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Timothy Rees (1922)</creator><creator type="composer">Thomas J. Williams (1890)</creator><creator type="arranger">unbekannt (aus «A Hymnal»), 1916</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Timothy Rees (1874–1939). Melodie: Thomas J. Williams (1869–1944) («Ebenezer») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Let All the World in Every Corner Sing</work-title></work>
-<identification><creator type="lyricist">George Herbert (1593–1633)</creator><creator type="composer">Basil Harwood (1859–1949) («Luckington»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: George Herbert (1593–1633). Melodie: Basil Harwood (1859–1949) («Luckington») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">George Herbert (1633)</creator><creator type="composer">Basil Harwood (1908)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: George Herbert (1593–1633). Melodie: Basil Harwood (1859–1949) («Luckington») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

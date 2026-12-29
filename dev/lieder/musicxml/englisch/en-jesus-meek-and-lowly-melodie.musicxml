@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus, Meek and Lowly</work-title></work>
-<identification><creator type="lyricist">Henry Collins (1827–1919)</creator><creator type="composer">Caspar Ett (1788–1847) («St. Martin»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Henry Collins (1827–1919). Melodie: Caspar Ett (1788–1847) («St. Martin») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Henry Collins (1854)</creator><creator type="composer">Caspar Ett (1840)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Henry Collins (1827–1919). Melodie: Caspar Ett (1788–1847) («St. Martin») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

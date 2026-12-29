@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Christ The Lord Is Risen Today</work-title></work>
-<identification><creator type="lyricist">Charles Wesley (1707–1788) und andere</creator><creator type="composer">überliefert (französisch) («Orientis Partibus»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788) und andere. Melodie: überliefert (französisch) («Orientis Partibus») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Charles Wesley (Strophen 1–7), unbekannt (Strophen 8–10), 1739; Strophen 8–10: 14. Jh.</creator><creator type="composer">überliefert (Frankreich), Jahr unbekannt</creator><creator type="arranger">unbekannt (aus «The Church Hymnal, Revised and Enlarged»), 1893</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788) und andere. Melodie: überliefert (französisch) («Orientis Partibus») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

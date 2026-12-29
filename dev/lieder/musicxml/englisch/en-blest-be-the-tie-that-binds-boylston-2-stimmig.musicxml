@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Blest Be The Tie That Binds</work-title></work>
-<identification><creator type="lyricist">John Fawcett (1740–1817)</creator><creator type="composer">Lowell Mason (1792–1872) («Boylston»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Fawcett (1740–1817). Melodie: Lowell Mason (1792–1872) («Boylston») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Fawcett (1782)</creator><creator type="composer">Lowell Mason (1832)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Fawcett (1740–1817). Melodie: Lowell Mason (1792–1872) («Boylston») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

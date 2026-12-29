@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Immortal, Invisible, God Only Wise</work-title></work>
-<identification><creator type="lyricist">Walter Chalmers Smith (1824–1908)</creator><creator type="composer">überliefert (walisisch), John Roberts (1822–1877) («St. Denio»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Walter Chalmers Smith (1824–1908). Melodie: überliefert (walisisch), John Roberts (1822–1877) («St. Denio») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Walter Chalmers Smith (1876)</creator><creator type="composer">überliefert (Wales), bei John Roberts (1839)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Walter Chalmers Smith (1824–1908). Melodie: überliefert (walisisch), John Roberts (1822–1877) («St. Denio») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Little Town of Bethlehem</work-title></work>
-<identification><creator type="lyricist">Phillips Brooks (1835–1893)</creator><creator type="composer">Lewis H. Redner (1831–1908)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Phillips Brooks (1835–1893). Melodie: Lewis H. Redner (1831–1908) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Phillips Brooks (1868)</creator><creator type="composer">Lewis H. Redner (1868)</creator><creator type="arranger">unbekannt (aus «Christmas Carols and Hymns for School and Choir»), 1910</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Phillips Brooks (1835–1893). Melodie: Lewis H. Redner (1831–1908) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

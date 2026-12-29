@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Firmly I Believe and Truly</work-title></work>
-<identification><creator type="lyricist">John Henry Newman (1801–1890)</creator><creator type="composer">William Boyce (1711–1779) («Halton Holgate»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Henry Newman (1801–1890). Melodie: William Boyce (1711–1779) («Halton Holgate») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">John Henry Newman (1865)</creator><creator type="composer">William Boyce (spätestens 1779)</creator><creator type="arranger">unbekannt (aus «European Psalmist»), 1872</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Henry Newman (1801–1890). Melodie: William Boyce (1711–1779) («Halton Holgate») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

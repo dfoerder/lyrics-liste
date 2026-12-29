@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Nun ruhen alle Wälder</work-title></work>
-<identification><creator type="lyricist">Paul Gerhardt (1607–1676)</creator><creator type="composer">Heinrich Isaac (um 1450–1517)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 44, Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Paul Gerhardt (1607–1676). Melodie: Heinrich Isaac (um 1450–1517). Im Reformierten Gesangbuch Nr. 594 · Textquelle: Gerhardt 1647</source></identification>
+<identification><creator type="lyricist">Paul Gerhardt (1647)</creator><creator type="composer">Heinrich Isaac (um 1490, geistlich um 1505)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 44, Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Paul Gerhardt (1607–1676). Melodie: Heinrich Isaac (um 1450–1517). Im Reformierten Gesangbuch Nr. 594 · Textquelle: Gerhardt 1647</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

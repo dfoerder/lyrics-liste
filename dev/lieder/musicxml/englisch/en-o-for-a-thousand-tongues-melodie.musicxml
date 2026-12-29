@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O For A Thousand Tongues</work-title></work>
-<identification><creator type="lyricist">Charles Wesley (1707–1788)</creator><creator type="composer">Carl Gotthelf Gläser (1784–1829), Satz: Lowell Mason (1792–1872) («Azmon»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788). Melodie: Carl Gotthelf Gläser (1784–1829), Satz: Lowell Mason (1792–1872) («Azmon») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Charles Wesley (1740)</creator><creator type="composer">Carl G. Gläser (1828)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788). Melodie: Carl Gotthelf Gläser (1784–1829), Satz: Lowell Mason (1792–1872) («Azmon») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Who Is This, So Weak and Helpless</work-title></work>
-<identification><creator type="lyricist">William Walsham How (1823–1897)</creator><creator type="composer">Thomas J. Williams (1869–1944) («Ebenezer»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: William Walsham How (1823–1897). Melodie: Thomas J. Williams (1869–1944) («Ebenezer») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">William Walsham How (1867)</creator><creator type="composer">Thomas J. Williams (1890)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: William Walsham How (1823–1897). Melodie: Thomas J. Williams (1869–1944) («Ebenezer») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

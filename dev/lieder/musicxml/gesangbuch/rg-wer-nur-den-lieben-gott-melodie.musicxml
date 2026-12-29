@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Wer nur den lieben Gott lässt walten</work-title></work>
-<identification><creator type="lyricist">Georg Neumark (1621–1681)</creator><creator type="composer">Georg Neumark (1621–1681)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Georg Neumark (1621–1681). Melodie: Georg Neumark (1621–1681). Im Reformierten Gesangbuch Nr. 681 · Textquelle: Neumark 1657</source></identification>
+<identification><creator type="lyricist">Georg Neumark (1641, gedruckt 1657)</creator><creator type="composer">Georg Neumark (1641, gedruckt 1657)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Georg Neumark (1621–1681). Melodie: Georg Neumark (1621–1681). Im Reformierten Gesangbuch Nr. 681 · Textquelle: Neumark 1657</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

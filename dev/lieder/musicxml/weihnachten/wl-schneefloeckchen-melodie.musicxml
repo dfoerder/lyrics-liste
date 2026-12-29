@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Schneeflöckchen, Weißröckchen</work-title></work>
-<identification><creator type="lyricist">Hedwig Haberkern, 1869 (ältere Fassung). Heute übliche Melodie: unbekannt, in Liederbüchern ab 1915</creator><creator type="composer">unbekannt, in Liederbüchern ab 1915</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Hedwig Haberkern, 1869 (ältere Fassung). Heute übliche Melodie: unbekannt, in Liederbüchern ab 1915 · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">Hedwig Haberkorn (1869)</creator><creator type="composer">unbekannt (Jahr unbekannt)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Hedwig Haberkern, 1869 (ältere Fassung). Heute übliche Melodie: unbekannt, in Liederbüchern ab 1915 · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Sing the Mighty Power of God</work-title></work>
-<identification><creator type="lyricist">Isaac Watts (1674–1748)</creator><creator type="composer">Gesangbuch der Herzogl. Hofkapelle, Wurttemberg, 1784 («Ellacombe»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: Gesangbuch der Herzogl. Hofkapelle, Wurttemberg, 1784 («Ellacombe») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Isaac Watts (1709)</creator><creator type="composer">unbekannt (Gesangbuch der Herzoglichen Hofkapelle, Württemberg), 1784</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: Gesangbuch der Herzogl. Hofkapelle, Wurttemberg, 1784 («Ellacombe») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

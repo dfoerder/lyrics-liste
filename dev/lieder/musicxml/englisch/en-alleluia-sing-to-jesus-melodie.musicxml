@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Alleluia, Sing To Jesus!</work-title></work>
-<identification><creator type="lyricist">William Chatterton Dix (1837–1865)</creator><creator type="composer">Rowland H. Prichard (1811–1887) («HyFrydol»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Chatterton Dix (1837–1865). Melodie: Rowland H. Prichard (1811–1887) («HyFrydol») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William Chatterton Dix (1867)</creator><creator type="composer">Rowland H. Prichard (1830)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Chatterton Dix (1837–1865). Melodie: Rowland H. Prichard (1811–1887) («HyFrydol») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

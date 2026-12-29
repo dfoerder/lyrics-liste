@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Praise The Lord, Ye Heavens Adore Him</work-title></work>
-<identification><creator type="lyricist">Edward Osler (1798–1863)</creator><creator type="composer">Franz Joseph Haydn (1732–1809) («Austria (Haydn)»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Osler (1798–1863). Melodie: Franz Joseph Haydn (1732–1809) («Austria (Haydn)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt (Strophen 1–2), Edward Osler (Strophe 3), 1796 und 1836</creator><creator type="composer">Franz Joseph Haydn (1797)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Osler (1798–1863). Melodie: Franz Joseph Haydn (1732–1809) («Austria (Haydn)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

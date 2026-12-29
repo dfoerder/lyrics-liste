@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Gracious Spirit, Dwell with Me</work-title></work>
-<identification><creator type="lyricist">Thomas T. Lynch (1818–1871)</creator><creator type="composer">Richard Redhead (1820–1901)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Thomas T. Lynch (1818–1871). Melodie: Richard Redhead (1820–1901) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas T. Lynch (1855)</creator><creator type="composer">Richard Redhead (1853)</creator><creator type="arranger">unbekannt (aus «Hymnsinger»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Thomas T. Lynch (1818–1871). Melodie: Richard Redhead (1820–1901) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

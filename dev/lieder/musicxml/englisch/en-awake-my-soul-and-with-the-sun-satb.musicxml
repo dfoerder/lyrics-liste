@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Awake, My Soul, And With The Sun</work-title></work>
-<identification><creator type="lyricist">Thomas Ken (1637–1711)</creator><creator type="composer">Genevan Psalter, Louis Bourgeois (1510–1561), Satz: Thomas Sternhold (1500–1549), John Hopkins (um 1570) («Old 100th»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Ken (1637–1711). Melodie: Genevan Psalter, Louis Bourgeois (1510–1561), Satz: Thomas Sternhold (1500–1549), John Hopkins (um 1570) («Old 100th») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas Ken (1674)</creator><creator type="composer">Louis Bourgeois zugeschrieben (Genfer Psalter), um 1551</creator><creator type="arranger">unbekannt (aus dem Psalter von Sternhold und Hopkins), 1561</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Ken (1637–1711). Melodie: Genevan Psalter, Louis Bourgeois (1510–1561), Satz: Thomas Sternhold (1500–1549), John Hopkins (um 1570) («Old 100th») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

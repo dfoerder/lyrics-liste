@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>We Gather Together</work-title></work>
-<identification><creator type="lyricist">unbekannt, englisch von Theodore Baker (1851–1934)</creator><creator type="composer">überliefert (niederländisch), Satz: Eduard Kremser (1838–1914) («Kremser»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von Theodore Baker (1851–1934). Melodie: überliefert (niederländisch), Satz: Eduard Kremser (1838–1914) («Kremser») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt (Niederlande); englisch: Theodore Baker (um 1597; englisch 1894)</creator><creator type="composer">überliefert (Niederlande), um 1597</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von Theodore Baker (1851–1934). Melodie: überliefert (niederländisch), Satz: Eduard Kremser (1838–1914) («Kremser») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

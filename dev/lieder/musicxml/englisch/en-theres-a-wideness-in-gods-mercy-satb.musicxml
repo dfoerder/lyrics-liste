@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>There’s a Wideness in God’s Mercy</work-title></work>
-<identification><creator type="lyricist">Frederick W. Faber (1814–1863)</creator><creator type="composer">Lizzie S. Tourjée (1858–1913)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Frederick W. Faber (1814–1863). Melodie: Lizzie S. Tourjée (1858–1913) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Frederick W. Faber (1861)</creator><creator type="composer">Lizzie S. Tourjée (1878)</creator><creator type="arranger">unbekannt (aus «Hymnsinger»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Frederick W. Faber (1814–1863). Melodie: Lizzie S. Tourjée (1858–1913) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

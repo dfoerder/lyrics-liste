@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Guide Me, O Thou Great Jehovah</work-title></work>
-<identification><creator type="lyricist">William Williams (1717–1791), englisch von Peter Williams (1723–1796)</creator><creator type="composer">John Hughes (1873–1932) («Cwm Rhondda»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Williams (1717–1791), englisch von Peter Williams (1723–1796). Melodie: John Hughes (1873–1932) («Cwm Rhondda») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William Williams; englisch: Peter Williams (1745; englisch 1771)</creator><creator type="composer">John Hughes (1907)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Williams (1717–1791), englisch von Peter Williams (1723–1796). Melodie: John Hughes (1873–1932) («Cwm Rhondda») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

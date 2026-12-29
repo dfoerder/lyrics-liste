@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Love, How Deep, How Broad, How High</work-title></work>
-<identification><creator type="lyricist">unbekannt, englisch von Benjamin Webb (1819–1885)</creator><creator type="composer">überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von Benjamin Webb (1819–1885). Melodie: überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt; englisch: Benjamin Webb (15. Jh.; englisch 1852)</creator><creator type="composer">überliefert (England), um 1415</creator><creator type="arranger">Charles Winfred Douglas (1918)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von Benjamin Webb (1819–1885). Melodie: überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

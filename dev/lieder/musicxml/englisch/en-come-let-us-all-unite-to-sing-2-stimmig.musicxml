@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Come, Let Us All Unite to Sing</work-title></work>
-<identification><creator type="lyricist">Howard Kingsbury (1842–1878)</creator><creator type="composer">Edmund S. Lorenz (1854–1942)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Howard Kingsbury (1842–1878). Melodie: Edmund S. Lorenz (1854–1942) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt, Howard Kingsbury zugeschrieben (1876)</creator><creator type="composer">Edmund S. Lorenz (1886)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: Howard Kingsbury (1842–1878). Melodie: Edmund S. Lorenz (1854–1942) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

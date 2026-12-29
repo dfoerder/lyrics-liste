@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lord, Teach Us How to Pray Aright</work-title></work>
-<identification><creator type="lyricist">James Montgomery (1771–1854)</creator><creator type="composer">Edward J. Hopkins (1818–1901) («St. Hugh»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: James Montgomery (1771–1854). Melodie: Edward J. Hopkins (1818–1901) («St. Hugh») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">James Montgomery (1818)</creator><creator type="composer">Edward John Hopkins (1862)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: James Montgomery (1771–1854). Melodie: Edward J. Hopkins (1818–1901) («St. Hugh») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

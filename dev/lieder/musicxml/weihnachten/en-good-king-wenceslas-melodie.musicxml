@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Good King Wenceslas</work-title></work>
-<identification><creator type="lyricist">John Mason Neale (1818–1866)</creator><creator type="composer">Tempus adest floridum, from Piæ Cantiones, 1582. Satz: Sir John Stainer (1840–1901)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: John Mason Neale (1818–1866). Melodie: Tempus adest floridum, from Piæ Cantiones, 1582. Satz: Sir John Stainer (1840–1901) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Mason Neale (1853)</creator><creator type="composer">überliefert, 13. Jh. («Piae Cantiones»), gedruckt 1582</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: John Mason Neale (1818–1866). Melodie: Tempus adest floridum, from Piæ Cantiones, 1582. Satz: Sir John Stainer (1840–1901) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

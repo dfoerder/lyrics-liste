@@ -134,6 +134,12 @@ Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. J
 und `catalogIds` am Import: Lieder des Verzeichnisses werden untereinander nicht als ähnlich gemeldet. Der Service Worker
 speichert nur den Katalog, nicht die einzelnen Lieder.
 
+**Urheber und Jahre** (Entscheid 29.12.2026): `credits` an der Version `{text, textYear, melody, melodyYear}` und am Arrangement
+`{arranger, year}`, alles freier Text („um 1530“, „unbekannt“). `parseCredits` hält die Feldreihenfolge fest (Import-Vergleich);
+Anzeige klein über den Rechten und im Lade-Dialog, Eingabe im `SongEditor` (`CreditField`). Für die gemeinfreien Lieder stehen die
+Angaben samt Quelle in `tools/freie_lieder_angaben.tsv` (Zeile je Lied und Version), `freie_lieder.py` trägt sie in Lieder und
+MusicXML-Kopf ein und setzt `updated` neu, wenn sich etwas ändert. Nie raten: ohne Quelle „unbekannt“, Schranken als „spätestens …“.
+
 **DEV-Version** (Entscheid 10.12.2026): https://dfoerder.github.io/lyrics-liste/dev/ — Ordner `dev/`
 mit `index.html` und `sw.js` (beide **gleich** wie oben; DEV erkennt sich zur Laufzeit am Pfad `/dev/`),
 eigenem `dev/manifest.webmanifest` („Lyrics DEV“) und `dev/icons/` (Symbol mit „DEV“-Band).

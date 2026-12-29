@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>How Firm A Foundation</work-title></work>
-<identification><creator type="lyricist">John Rippon (1751–1836)</creator><creator type="composer">Joseph Funk (1778–1862) («Foundation (Funk)»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Rippon (1751–1836). Melodie: Joseph Funk (1778–1862) («Foundation (Funk)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Rippon (1787)</creator><creator type="composer">Joseph Funk (1832)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Rippon (1751–1836). Melodie: Joseph Funk (1778–1862) («Foundation (Funk)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

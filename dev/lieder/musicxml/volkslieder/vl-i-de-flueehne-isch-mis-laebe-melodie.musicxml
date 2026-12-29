@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I de Flüehne isch mis Läbe</work-title></work>
-<identification><creator type="lyricist">Gottlieb Jakob Kuhn (1775–1849)</creator><creator type="composer">Ferdinand Huber (1791–1863), 1805</creator><rights>Gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text: Gottlieb Jakob Kuhn (1775–1849), Melodie: Ferdinand Huber (1791–1863), 1805. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
+<identification><creator type="lyricist">Gottlieb Jakob Kuhn (1805, gedruckt 1819)</creator><creator type="composer">Ferdinand Huber (gedruckt 1826)</creator><rights>Gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text: Gottlieb Jakob Kuhn (1775–1849), Melodie: Ferdinand Huber (1791–1863), 1805. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

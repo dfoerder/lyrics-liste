@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Know That My Redeemer Lives</work-title></work>
-<identification><creator type="lyricist">Samuel Medley (1738–1799)</creator><creator type="composer">John Hatton (1710–1793) («Duke Street»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Samuel Medley (1738–1799). Melodie: John Hatton (1710–1793) («Duke Street») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Samuel Medley (1775)</creator><creator type="composer">John Hatton (1793)</creator><creator type="arranger">unbekannt (aus «The Church Hymnal, Revised and Enlarged»), 1905</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Samuel Medley (1738–1799). Melodie: John Hatton (1710–1793) («Duke Street») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

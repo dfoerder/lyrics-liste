@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>What A Friend We Have In Jesus</work-title></work>
-<identification><creator type="lyricist">Joseph Medlicott Scriven (1819–1886)</creator><creator type="composer">Charles Crozat Converse (1834–1918)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Medlicott Scriven (1819–1886). Melodie: Charles Crozat Converse (1834–1918) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Joseph M. Scriven (1855)</creator><creator type="composer">Charles C. Converse (1868)</creator><creator type="arranger">unbekannt (aus «Book of hymns and tunes»), 1874</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Medlicott Scriven (1819–1886). Melodie: Charles Crozat Converse (1834–1918) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Christ Returneth</work-title></work>
-<identification><creator type="lyricist">H. L. Turner (19. Jh.)</creator><creator type="composer">James McGranahan (1840–1907)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: H. L. Turner (19. Jh.). Melodie: James McGranahan (1840–1907) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">H. L. Turner (1878)</creator><creator type="composer">James McGranahan (1891)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: H. L. Turner (19. Jh.). Melodie: James McGranahan (1840–1907) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

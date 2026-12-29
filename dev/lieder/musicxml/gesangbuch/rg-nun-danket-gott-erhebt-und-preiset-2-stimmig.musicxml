@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Nun danket Gott, erhebt und preiset</work-title></work>
-<identification><creator type="lyricist">Johannes Stapfer (1775), Matthias Jorissen (1798)</creator><creator type="composer">Genfer Psalter, Pierre Davantès (1562)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Johannes Stapfer (1775), Matthias Jorissen (1798). Melodie: Genfer Psalter, Pierre Davantès (1562). Im Reformierten Gesangbuch Nr. 66 · Textquelle: verglichen mit evangeliums.net</source></identification>
+<identification><creator type="lyricist">Johannes Stapfer, Matthias Jorissen (1775 und 1798)</creator><creator type="composer">Genfer Psalter, Pierre Davantès (1562)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Claude Goudimel, Ausgabe von Wilbert Berendsen (github.com/wbsoft/lilymusic). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Johannes Stapfer (1775), Matthias Jorissen (1798). Melodie: Genfer Psalter, Pierre Davantès (1562). Im Reformierten Gesangbuch Nr. 66 · Textquelle: verglichen mit evangeliums.net</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

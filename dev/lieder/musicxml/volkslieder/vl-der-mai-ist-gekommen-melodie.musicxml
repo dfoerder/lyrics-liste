@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Der Mai ist gekommen</work-title></work>
-<identification><creator type="lyricist">Emanuel Geibel (1815–1884)</creator><creator type="composer">Justus Wilhelm Lyra (1822–1882), 1843</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text: Emanuel Geibel (1815–1884), Melodie: Justus Wilhelm Lyra (1822–1882), 1843. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">Emanuel Geibel (spätestens 1843)</creator><creator type="composer">Justus Wilhelm Lyra (1843)</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text: Emanuel Geibel (1815–1884), Melodie: Justus Wilhelm Lyra (1822–1882), 1843. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

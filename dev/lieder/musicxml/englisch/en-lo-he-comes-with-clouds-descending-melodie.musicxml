@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lo! He Comes With Clouds Descending</work-title></work>
-<identification><creator type="lyricist">John Cennick (1718–1755), Charles Wesley (1707–1788)</creator><creator type="composer">Thomas Olivers (1725–1799) («Helmsley»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Cennick (1718–1755), Charles Wesley (1707–1788). Melodie: Thomas Olivers (1725–1799) («Helmsley») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Cennick, bearbeitet von Charles Wesley (1752, bearbeitet 1758)</creator><creator type="composer">Thomas Olivers zugeschrieben (1765)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Cennick (1718–1755), Charles Wesley (1707–1788). Melodie: Thomas Olivers (1725–1799) («Helmsley») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

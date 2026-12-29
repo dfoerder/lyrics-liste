@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>How Sweet the Name of Jesus Sounds</work-title></work>
-<identification><creator type="lyricist">John Newton (1725–1807)</creator><creator type="composer">Alexander R. Reinagle (1799–1877) («St. Peter»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Newton (1725–1807). Melodie: Alexander R. Reinagle (1799–1877) («St. Peter») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">John Newton (1779)</creator><creator type="composer">Alexander R. Reinagle (1836)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Newton (1725–1807). Melodie: Alexander R. Reinagle (1799–1877) («St. Peter») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

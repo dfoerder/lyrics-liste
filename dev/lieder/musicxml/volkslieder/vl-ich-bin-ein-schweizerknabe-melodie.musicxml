@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ich bin ein Schweizerknabe</work-title></work>
-<identification><creator type="lyricist">überliefert</creator><creator type="composer">Franz Josef Greith (1798–1869)</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text: überliefert, Melodie: Franz Josef Greith (1798–1869). Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
+<identification><creator type="lyricist">überliefert (gedruckt 1931)</creator><creator type="composer">Franz Josef Greith (spätestens 1869)</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text: überliefert, Melodie: Franz Josef Greith (1798–1869). Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

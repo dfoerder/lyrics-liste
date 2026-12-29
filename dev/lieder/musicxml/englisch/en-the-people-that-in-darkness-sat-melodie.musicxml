@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The People That in Darkness Sat</work-title></work>
-<identification><creator type="lyricist">John Morison (1746–1798)</creator><creator type="composer">Nikolaus Hermann (1500–1561) («Lobt Gott, ihr Christen Allzugleich»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Morison (1746–1798). Melodie: Nikolaus Hermann (1500–1561) («Lobt Gott, ihr Christen Allzugleich») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Morison (1781)</creator><creator type="composer">Nikolaus Herman (1554)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Morison (1746–1798). Melodie: Nikolaus Hermann (1500–1561) («Lobt Gott, ihr Christen Allzugleich») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Faith of Our Fathers</work-title></work>
-<identification><creator type="lyricist">Frederick William Faber (1814–1863), James George Walton (1821–1905)</creator><creator type="composer">Henri Frederick Hemy (1818–1888), Satz: James George Walton (1821–1905) («St. Catherine»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frederick William Faber (1814–1863), James George Walton (1821–1905). Melodie: Henri Frederick Hemy (1818–1888), Satz: James George Walton (1821–1905) («St. Catherine») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Frederick W. Faber, Refrain James G. Walton (1849, Refrain 1874)</creator><creator type="composer">Henri F. Hemy (spätestens 1888)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frederick William Faber (1814–1863), James George Walton (1821–1905). Melodie: Henri Frederick Hemy (1818–1888), Satz: James George Walton (1821–1905) («St. Catherine») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

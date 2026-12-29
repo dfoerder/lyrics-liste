@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesu, meine Freude</work-title></work>
-<identification><creator type="lyricist">Johann Franck (1618–1677)</creator><creator type="composer">Johann Crüger (1598–1662)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 227 und 358. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Johann Franck (1618–1677). Melodie: Johann Crüger (1598–1662). Im Reformierten Gesangbuch Nr. 659 · Textquelle: Franck 1653</source></identification>
+<identification><creator type="lyricist">Johann Franck (1653)</creator><creator type="composer">Johann Crüger (1653)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 227 und 358. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Johann Franck (1618–1677). Melodie: Johann Crüger (1598–1662). Im Reformierten Gesangbuch Nr. 659 · Textquelle: Franck 1653</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

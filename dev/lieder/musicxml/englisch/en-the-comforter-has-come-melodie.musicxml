@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Comforter Has Come</work-title></work>
-<identification><creator type="lyricist">Frank Bottome (1823–1894)</creator><creator type="composer">William James Kirkpatrick (1838–1921)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frank Bottome (1823–1894). Melodie: William James Kirkpatrick (1838–1921) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Frank Bottome (1890)</creator><creator type="composer">William J. Kirkpatrick (1890)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Frank Bottome (1823–1894). Melodie: William James Kirkpatrick (1838–1921) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

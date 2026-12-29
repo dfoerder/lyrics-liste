@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ich weiss nicht, was soll es bedeuten (Loreley)</work-title></work>
-<identification><creator type="lyricist">Heinrich Heine (1797–1856)</creator><creator type="composer">Friedrich Silcher (1789–1860), 1837</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text: Heinrich Heine (1797–1856), Melodie: Friedrich Silcher (1789–1860), 1837. Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
+<identification><creator type="lyricist">Heinrich Heine (spätestens 1837)</creator><creator type="composer">Friedrich Silcher (1837)</creator><rights>Gemeinfrei: Melodie aus: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text). Tonart geändert.</rights><source>Text: Heinrich Heine (1797–1856), Melodie: Friedrich Silcher (1789–1860), 1837. Quelle: „Unsere Schweizerlieder“, Lausanne: Foetisch 1931 (nur Melodie und Text).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -409,7 +409,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-29-2';
+const APP_VERSION = '2026-12-29-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -702,6 +702,26 @@ function parseRights(r){
 }
 function rightsText(r){ return r ? [RIGHTS[r.status], r.note].filter(Boolean).join(' · ') : ''; }
 
+// Urheberangaben (Entscheid 29.12.2026): an der Version Text und Melodie, am Arrangement der Satz, je mit Erscheinungsjahr.
+// Alles freier Text, weil oft nur „um 1530“ oder „unbekannt“ bekannt ist. Feste Reihenfolge der Felder (Import-Vergleich).
+const CREDIT_KEYS = ['text', 'textYear', 'melody', 'melodyYear'], ARR_CREDIT_KEYS = ['arranger', 'year'];
+function parseCredits(c, keys){
+  const out = {};
+  if(c && typeof c==='object') keys.forEach(k=>{ if(str(c[k])) out[k] = str(c[k]); });
+  return Object.keys(out).length ? out : null;
+}
+function creditText(who, year){
+  const y = !year ? '' : /^unbekannt$/i.test(year) ? 'Jahr unbekannt' : year;
+  return who && y ? (/\)$/.test(who) ? `${who}, ${y}` : `${who} (${y})`) : who || y;
+}
+// [Beschriftung, Angabe] zum Anzeigen; gleiche Angaben für Text und Melodie stehen in einer Zeile
+function creditLines(c){
+  if(!c) return [];
+  const t = creditText(c.text, c.textYear), m = creditText(c.melody, c.melodyYear);
+  return t && t===m ? [['Text und Melodie', t]] : [['Text', t], ['Melodie', m]].filter(x=>x[1]);
+}
+function arrangementCreditText(c){ return c ? creditText(c.arranger, c.year) : ''; }
+
 // Noten und Übungsstimmen eines Liedes oder einer Fassung prüfen und übernehmen
 function parseMedia(s){
   const out = {};
@@ -717,10 +737,10 @@ function parseMedia(s){
 }
 // ---------- Aufbau eines Liedes (Entscheid 15.12.2026):
 // Lied {id, title, writers, rights?, tags, updated, edited, versions}
-//   Version {name, performer, year, lyrics, link?, chords?, arrangements?, writers?, rights?, from?}
+//   Version {name, performer, year, lyrics, link?, chords?, arrangements?, writers?, rights?, from?, credits? {text, textYear, melody, melodyYear}}
 //     (writers, rights, from nur bei Versionen, die ein Import mit gleichem Titel gebracht hat, siehe addVersions)
 //     Akkorde {name, chords, capo?}   (Gitarrenakkorde: ChordPro, ohne [..] genau gleich dem Text der Version)
-//     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
+//     Arrangement {name, rights?, credits? {arranger, year}, musicxml?, voices?, scores?, chords?}   (Noten und Übungsstimmen)
 // Akkorde gehören zur Version und gelten für alle ihre Arrangements (Entscheid 29.12.2026). Nur ein Arrangement mit anderen
 // Harmonien hat eigene (chords am Arrangement), sie ersetzen dort die der Version. Bis dahin hingen sie an jedem Arrangement:
 // shareChords fasst sie beim Lesen zusammen, expandChords schreibt sie in Dateien zusätzlich an jedes Arrangement.
@@ -746,7 +766,7 @@ function parseChordVariants(list, lyrics){
 }
 // Akkord-Varianten, die für ein Arrangement (oder ohne Arrangement) gelten
 function chordVariantsOf(v, a){ return (a && a.chords && a.chords.length ? a.chords : v && v.chords) || []; }
-function arrangementFilled(a){ return !!(a.musicxml || a.voices || a.scores || a.rights || (a.chords && a.chords.length)); }
+function arrangementFilled(a){ return !!(a.musicxml || a.voices || a.scores || a.rights || a.credits || (a.chords && a.chords.length)); }
 // Version in die gespeicherte Form bringen. Mit chords an der Version: Arrangements mit denselben Akkorden verlieren ihre Kopie.
 // Ohne (Stand vor dem 29.12.2026): Die Akkorde, die am meisten Arrangements abdecken, kommen an die Version, abweichende bleiben
 // als eigene am Arrangement – verloren geht nichts. chords: [] = die Version hat keine, nur einzelne Arrangements.
@@ -787,6 +807,8 @@ function parseArrangementV3(a, lyrics){
   if(chords.length) out.chords = chords;
   const rights = parseRights(a.rights);
   if(rights) out.rights = rights;
+  const credits = parseCredits(a.credits, ARR_CREDIT_KEYS);
+  if(credits) out.credits = credits;
   return out;
 }
 function parseVersion(v){
@@ -797,6 +819,8 @@ function parseVersion(v){
   const rights = parseRights(v.rights);
   if(rights) out.rights = rights;
   if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
+  const credits = parseCredits(v.credits, CREDIT_KEYS);
+  if(credits) out.credits = credits;
   if(Array.isArray(v.chords)) out.chords = parseChordVariants(v.chords, out.lyrics);
   out.arrangements = uniqueNamed((Array.isArray(v.arrangements) ? v.arrangements : []).map(a=>parseArrangementV3(a, out.lyrics)).filter(Boolean));
   return shareChords(out);
@@ -858,6 +882,8 @@ function flatSong(song, sel){
   ['tags','updated','edited','rights'].forEach(k=>{ if(song[k]) out[k] = song[k]; });
   if(v.rights) out.rights = v.rights;
   if(a && a.rights) out.arrangementRights = a.rights;
+  if(v.credits) out.credits = v.credits;
+  if(a && a.credits) out.arrangementCredits = a.credits;
   if(v.link) out.link = v.link;
   if(a){ ['scores','voices','musicxml'].forEach(k=>{ if(a[k]) out[k] = a[k]; }); }
   if(c){ out.chords = c.chords; if(c.capo) out.capo = c.capo; }
@@ -3983,7 +4009,7 @@ function blankArrangement(name){ return {name, chords: []}; }
 function editorDraft(song){
   const vs = song.versions && song.versions.length ? song.versions : [{name: DEFAULT_NAME, performer: '', year: '', lyrics: ''}];
   return {title: song.title || '', writers: song.writers || '', rights: song.rights || null, versions: vs.map(v=>({name: v.name, performer: v.performer || '', year: v.year || '',
-    lyrics: v.lyrics || '', link: v.link || '', ...(v.writers ? {writers: v.writers} : {}), ...(v.rights ? {rights: v.rights} : {}), ...(v.from ? {from: v.from} : {}),
+    lyrics: v.lyrics || '', link: v.link || '', ...(v.writers ? {writers: v.writers} : {}), ...(v.rights ? {rights: v.rights} : {}), ...(v.from ? {from: v.from} : {}), credits: v.credits || {},
     chords: (v.chords || []).map(c=>({...c})),
     arrangements: (v.arrangements && v.arrangements.length ? v.arrangements : [blankArrangement(DEFAULT_NAME)])
       .map(a=>({...a, chords: (a.chords || []).map(c=>({...c}))}))}))};
@@ -4002,6 +4028,15 @@ function RightsField({label, value, onChange}){
       <input aria-label={label + ' – Angaben'} value={r.note || ''} onChange={e=>onChange({...r, note: e.target.value})}
         placeholder="Angaben, z.B. © 2005 Verlag, CCLI-Nr." />
       {help && <RightsHelp onClose={()=>setHelp(false)} />}</div>
+  );
+}
+// Wer und wann: ein Name und das Jahr der ersten Veröffentlichung
+function CreditField({label, yearLabel, who, year, onWho, onYear, placeholder}){
+  return (
+    <div className="editor-row">
+      <div className="field"><label>{label}</label><input aria-label={label} value={who || ''} onChange={e=>onWho(e.target.value)} placeholder={placeholder || ''} /></div>
+      <div className="field year"><label>Erschienen</label><input aria-label={yearLabel} value={year || ''} onChange={e=>onYear(e.target.value)} placeholder="Jahr" /></div>
+    </div>
   );
 }
 function nextName(list, base){
@@ -4062,6 +4097,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
   }
   const setSongField = k => e => { const val = e.target.value; edit(x=>({...x, [k]: val})); };
   const setV = k => e => { const val = e.target.value; updV(v=>({...v, [k]: val})); };
+  const setCredit = (k, val) => updV(v=>({...v, credits: {...v.credits, [k]: val}}));
   const setLyrics = t => updV(v=>({...v, lyrics: typeof t==='function' ? t(v.lyrics) : t}));
   const [adding,setAdding] = useState(null);         // 'version' | 'arrangement' | 'chords' | 'own'
   const [removing,setRemoving] = useState(null);     // 'version' | 'arrangement' | 'chords' | 'own' | 'allOwn'
@@ -4135,7 +4171,7 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
     const kind = adding; setAdding(null);
     if(kind==='version'){
       // neue Version mit dem Text der gewählten als Ausgangspunkt (meist ist er ähnlich)
-      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', chords: [], arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
+      edit(x=>({...x, versions: [...x.versions, {name, performer: '', year: '', lyrics: V.lyrics, link: '', credits: {}, chords: [], arrangements: [blankArrangement(DEFAULT_NAME)]}]}));
       setVi(d.versions.length); setAi(0); setCi(0); setOi(0);
     }else if(kind==='arrangement'){
       updV(v=>({...v, arrangements: [...v.arrangements, blankArrangement(name)]}));
@@ -4174,6 +4210,8 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
         if(chords.length) out.chords = chords;
         const rights = parseRights(a.rights);
         if(rights) out.rights = rights;
+        const credits = parseCredits(a.credits, ARR_CREDIT_KEYS);
+        if(credits) out.credits = credits;
         return out;
       });
       const out = {name: v.name.trim() || DEFAULT_NAME, performer: v.performer.trim(), year: v.year.trim(), lyrics};
@@ -4182,6 +4220,8 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
       const vRights = parseRights(v.rights);
       if(vRights) out.rights = vRights;
       if(v.from) out.from = v.from;
+      const credits = parseCredits(v.credits, CREDIT_KEYS);
+      if(credits) out.credits = credits;
       return shareChords({...out, chords: cleanChords(v.chords), arrangements});
     });
     const {versions: _v, title: _t, writers: _w, performer: _p, year: _y, lyrics: _l, link: _k, scores: _s, voices: _vo, musicxml: _m,
@@ -4236,6 +4276,10 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
           </div>
           {V.writers!==undefined && <div className="field"><label>Songwriter dieser Version</label><input value={V.writers} onChange={setV('writers')} /></div>}
           {V.rights!==undefined && <RightsField label="Rechte an dieser Version" value={V.rights} onChange={x=>updV(v=>({...v, rights: x}))} />}
+          <CreditField label="Autor des Textes" yearLabel="Text erschienen" who={V.credits.text} year={V.credits.textYear}
+            onWho={x=>setCredit('text', x)} onYear={x=>setCredit('textYear', x)} />
+          <CreditField label="Komponist der Melodie" yearLabel="Melodie erschienen" who={V.credits.melody} year={V.credits.melodyYear}
+            onWho={x=>setCredit('melody', x)} onYear={x=>setCredit('melodyYear', x)} />
           <div className="field"><label>Liedtext (Strophen durch eine Leerzeile trennen)</label>
             <div className="lyrics-clip">
               <button className="btn btn-secondary" onMouseDown={e=>e.preventDefault()} onClick={copyLyrics}>Kopieren</button>
@@ -4264,6 +4308,8 @@ function SongEditor({song, start, onSave, onCancel, onDelete}){
           <ChipRow names={V.arrangements.map(a=>a.name)} active={aIdx} onPick={i=>{ setAi(i); setOi(0); }}
             addLabel="+ Arrangement" onAdd={()=>setAdding('arrangement')} />
           <div className="field"><label>Bezeichnung</label><input value={A.name} onChange={e=>{ const val = e.target.value; updA(a=>({...a, name: val})); }} placeholder={DEFAULT_NAME} /></div>
+          <CreditField label="Satz / Arrangement von" yearLabel="Arrangement erschienen" who={(A.credits || {}).arranger} year={(A.credits || {}).year}
+            onWho={x=>updA(a=>({...a, credits: {...a.credits, arranger: x}}))} onYear={x=>updA(a=>({...a, credits: {...a.credits, year: x}}))} />
           <RightsField label="Rechte am Arrangement" value={A.rights} onChange={r=>updA(a=>({...a, rights: r}))} />
           <div className="field"><label>Noten (PDF oder Bild)</label>
             <div className="file-row">
@@ -4621,6 +4667,10 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         {hasChords && chordsVisible
           ? <ChordSheet text={song.chords} shift={shiftChords} german={german} flat={chordFlat} />
           : (song.lyrics || !hasScores) && <Lyrics text={song.lyrics} />}
+        {(song.credits || song.arrangementCredits) && <div className="text-stamp">
+          {creditLines(song.credits).map(([k, t])=><div key={k}>{k}: {t}</div>)}
+          {song.arrangementCredits && <div>Satz{song.arrangementName!==DEFAULT_NAME ? ` „${song.arrangementName}“` : ''}: {arrangementCreditText(song.arrangementCredits)}</div>}
+        </div>}
         {(song.rights || song.arrangementRights) && <div className="text-stamp">
           {song.rights && <div>Rechte: {rightsText(song.rights)}</div>}
           {song.arrangementRights && <div>Rechte am Arrangement{song.arrangementName!==DEFAULT_NAME ? ` „${song.arrangementName}“` : ''}: {rightsText(song.arrangementRights)}</div>}
@@ -4923,6 +4973,11 @@ function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
           ))}</div>
           <div className="lib-info">
             {(e.c || []).map(c=><div key={c}><strong>Notensatz: <a href={LIB_LICENSES[c][0]} target="_blank" rel="noopener noreferrer">{c}</a></strong> ({LIB_LICENSES[c][1]})</div>)}
+            {song.versions.map((v,i)=>{
+              const lines = [...creditLines(v.credits), ...(v.arrangements || []).filter(a=>a.credits).map(a=>[`Satz „${a.name}“`, arrangementCreditText(a.credits)])];
+              return lines.length>0 && <div key={i} className="lib-credits">{song.versions.length>1 && <strong>{v.name}</strong>}
+                {lines.map(([k, t])=><div key={k}>{k}: {t}</div>)}</div>;
+            })}
             <div>Rechte: {rightsText(song.rights)}</div>
             {notes.map(n=><div key={n}>{n}</div>)}
           </div>

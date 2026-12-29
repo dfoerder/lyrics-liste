@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Day Thou Gavest</work-title></work>
-<identification><creator type="lyricist">John Ellerton (1826–1893)</creator><creator type="composer">Clement C. Scholefield (1839–1904) («St. Clement»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Ellerton (1826–1893). Melodie: Clement C. Scholefield (1839–1904) («St. Clement») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">John Ellerton (1870)</creator><creator type="composer">Clement C. Scholefield (1874)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Ellerton (1826–1893). Melodie: Clement C. Scholefield (1839–1904) («St. Clement») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

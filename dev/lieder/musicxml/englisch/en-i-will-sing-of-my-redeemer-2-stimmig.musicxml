@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Will Sing of My Redeemer</work-title></work>
-<identification><creator type="lyricist">Philip P. Bliss (1838–1876)</creator><creator type="composer">James McGranahan (1840–1907)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Philip P. Bliss (1838–1876). Melodie: James McGranahan (1840–1907) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Philip P. Bliss (1876)</creator><creator type="composer">James McGranahan (1877)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Philip P. Bliss (1838–1876). Melodie: James McGranahan (1840–1907) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

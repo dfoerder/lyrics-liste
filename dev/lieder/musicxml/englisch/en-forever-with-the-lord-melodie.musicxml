@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Forever with the Lord</work-title></work>
-<identification><creator type="lyricist">James Montgomery (1771–1854)</creator><creator type="composer">Isaac B. Woodbury (1819–1858)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: James Montgomery (1771–1854). Melodie: Isaac B. Woodbury (1819–1858) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">James Montgomery (1835)</creator><creator type="composer">Isaac B. Woodbury (1852)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: James Montgomery (1771–1854). Melodie: Isaac B. Woodbury (1819–1858) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

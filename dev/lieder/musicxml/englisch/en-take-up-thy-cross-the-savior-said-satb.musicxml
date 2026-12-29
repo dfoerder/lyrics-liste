@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>’Take Up Thy Cross’, the Savior Said</work-title></work>
-<identification><creator type="lyricist">Charles William Everest (1814–1877)</creator><creator type="composer">George Rhau (1488–1548) («Nun Lasst Uns Den Leib Begraben»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles William Everest (1814–1877). Melodie: George Rhau (1488–1548) («Nun Lasst Uns Den Leib Begraben») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Charles W. Everest (1833)</creator><creator type="composer">unbekannt (bei Georg Rhau), 1544</creator><creator type="arranger">unbekannt (aus «Evangelical Lutheran Hymn-Book»), 1931</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles William Everest (1814–1877). Melodie: George Rhau (1488–1548) («Nun Lasst Uns Den Leib Begraben») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

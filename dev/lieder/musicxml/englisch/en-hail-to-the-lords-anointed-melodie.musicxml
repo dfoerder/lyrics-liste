@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Hail to the Lord’s Anointed</work-title></work>
-<identification><creator type="lyricist">James Montgomery (1771–1854)</creator><creator type="composer">Johann Crüger (1598–1662), Satz: William H. Monk (1823–1889) («Crueger»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: James Montgomery (1771–1854). Melodie: Johann Crüger (1598–1662), Satz: William H. Monk (1823–1889) («Crueger») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">James Montgomery (1821)</creator><creator type="composer">Johann Crüger, eingerichtet von William Henry Monk (1640, spätere Form 1861)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: James Montgomery (1771–1854). Melodie: Johann Crüger (1598–1662), Satz: William H. Monk (1823–1889) («Crueger») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

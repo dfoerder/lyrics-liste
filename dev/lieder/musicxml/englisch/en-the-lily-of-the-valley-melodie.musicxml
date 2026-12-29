@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Lily of the Valley</work-title></work>
-<identification><creator type="lyricist">Charles William Fry (1838–1882)</creator><creator type="composer">William Shakespeare Hays (1837–1907), Satz: Ira David Sankey (1840–1908) («Salvation»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles William Fry (1838–1882). Melodie: William Shakespeare Hays (1837–1907), Satz: Ira David Sankey (1840–1908) («Salvation») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">C. W. Fry (1881)</creator><creator type="composer">William S. Hays (1881)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles William Fry (1838–1882). Melodie: William Shakespeare Hays (1837–1907), Satz: Ira David Sankey (1840–1908) («Salvation») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

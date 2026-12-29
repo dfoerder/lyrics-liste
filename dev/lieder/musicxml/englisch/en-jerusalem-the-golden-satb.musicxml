@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jerusalem the Golden</work-title></work>
-<identification><creator type="lyricist">Bernard of Cluny oder Bernard of Morlaix (12. Jh.), englisch von John Mason Neale (1818–1866)</creator><creator type="composer">Alexander C. Ewing (1830–1895) («Ewing»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Bernard of Cluny oder Bernard of Morlaix (12. Jh.), englisch von John Mason Neale (1818–1866). Melodie: Alexander C. Ewing (1830–1895) («Ewing») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Bernhard von Cluny; englisch: John Mason Neale (1146; englisch 1858)</creator><creator type="composer">Alexander C. Ewing (1853)</creator><creator type="arranger">unbekannt (aus «Hymns Ancient and Modern»), 1861</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Bernard of Cluny oder Bernard of Morlaix (12. Jh.), englisch von John Mason Neale (1818–1866). Melodie: Alexander C. Ewing (1830–1895) («Ewing») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

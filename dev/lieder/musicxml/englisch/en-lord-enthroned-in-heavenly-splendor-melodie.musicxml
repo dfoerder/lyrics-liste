@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lord, Enthroned in Heavenly Splendor</work-title></work>
-<identification><creator type="lyricist">George Hugh Bourne (1840–1925)</creator><creator type="composer">William Owen (1813–1893) («Bryn Calfaria»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: George Hugh Bourne (1840–1925). Melodie: William Owen (1813–1893) («Bryn Calfaria») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">George H. Bourne (1874)</creator><creator type="composer">William Owen (1852)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: George Hugh Bourne (1840–1925). Melodie: William Owen (1813–1893) («Bryn Calfaria») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

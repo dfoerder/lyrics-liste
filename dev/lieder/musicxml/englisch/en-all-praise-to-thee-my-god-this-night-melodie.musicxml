@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>All Praise To Thee, My God, This Night</work-title></work>
-<identification><creator type="lyricist">Thomas Ken (1637–1711)</creator><creator type="composer">Thomas Tallis (1505–1585) («Tallis’ Canon»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Ken (1637–1711). Melodie: Thomas Tallis (1505–1585) («Tallis’ Canon») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas Ken (um 1674)</creator><creator type="composer">Thomas Tallis (um 1567)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Ken (1637–1711). Melodie: Thomas Tallis (1505–1585) («Tallis’ Canon») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

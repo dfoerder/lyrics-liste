@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Father, All Creating</work-title></work>
-<identification><creator type="lyricist">John Ellerton (1826–1893)</creator><creator type="composer">Samuel Sebastian Wesley (1810–1876) («Aurelia»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Ellerton (1826–1893). Melodie: Samuel Sebastian Wesley (1810–1876) («Aurelia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Ellerton (1876)</creator><creator type="composer">Samuel Sebastian Wesley (1864)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: John Ellerton (1826–1893). Melodie: Samuel Sebastian Wesley (1810–1876) («Aurelia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>In Tenderness He Sought Me</work-title></work>
-<identification><creator type="lyricist">W. Spencer Walton (1850–1906)</creator><creator type="composer">Adoniram J. Gordon (1836–1895)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: W. Spencer Walton (1850–1906). Melodie: Adoniram J. Gordon (1836–1895) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">W. Spencer Walton (1894)</creator><creator type="composer">Adoniram J. Gordon (spätestens 1895)</creator><creator type="arranger">unbekannt (aus «Echoes of Grace»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: W. Spencer Walton (1850–1906). Melodie: Adoniram J. Gordon (1836–1895) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

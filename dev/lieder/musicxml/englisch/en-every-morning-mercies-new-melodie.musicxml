@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Every Morning Mercies New</work-title></work>
-<identification><creator type="lyricist">Greville Phillimore (1821–1884)</creator><creator type="composer">Edward John Hopkins (1818–1901) («Kelso»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Greville Phillimore (1821–1884). Melodie: Edward John Hopkins (1818–1901) («Kelso») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Greville Phillimore (1863)</creator><creator type="composer">Edward J. Hopkins (1872)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Greville Phillimore (1821–1884). Melodie: Edward John Hopkins (1818–1901) («Kelso») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

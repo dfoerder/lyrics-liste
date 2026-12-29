@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ich bete an die Macht der Liebe</work-title></work>
-<identification><creator type="lyricist">Gerhard Tersteegen (1697–1769), Druck von 1757, gemeinfrei, mit Hilfe von KI in heutige Sprache übertragen</creator><creator type="composer">Dmitri Bortnjanski (1751–1825), gemeinfrei</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Dmitri Bortnjanski (1751–1825).</rights><source>Text: Gerhard Tersteegen (1697–1769), Druck von 1757, gemeinfrei, mit Hilfe von KI in heutige Sprache übertragen. Melodie: Dmitri Bortnjanski (1751–1825), gemeinfrei</source></identification>
+<identification><creator type="lyricist">Gerhard Tersteegen, mit Hilfe von KI in heutige Sprache übertragen (1757, neue Fassung 2026)</creator><creator type="composer">Dmitri Bortnjanski (1822)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Dmitri Bortnjanski (1751–1825).</rights><source>Text: Gerhard Tersteegen (1697–1769), Druck von 1757, gemeinfrei, mit Hilfe von KI in heutige Sprache übertragen. Melodie: Dmitri Bortnjanski (1751–1825), gemeinfrei</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

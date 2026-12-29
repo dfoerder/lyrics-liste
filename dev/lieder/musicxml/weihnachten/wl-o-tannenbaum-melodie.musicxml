@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Tannenbaum</work-title></work>
-<identification><creator type="lyricist">August Zarnack (1777–1827), Ernst Anschütz (1780–1861)</creator><creator type="composer">Volksweise, vor 1799</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: August Zarnack (1777–1827), Ernst Anschütz (1780–1861). Melodie: Volksweise, vor 1799 · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">Joachim August Zarnack (Strophe 1), Ernst Anschütz (1820 und 1824)</creator><creator type="composer">überliefert (vor 1799)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: August Zarnack (1777–1827), Ernst Anschütz (1780–1861). Melodie: Volksweise, vor 1799 · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

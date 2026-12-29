@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Alle Jahre wieder</work-title></work>
-<identification><creator type="lyricist">Wilhelm Hey (1789–1854)</creator><creator type="composer">Friedrich Silcher (1789–1860)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Wilhelm Hey (1789–1854). Melodie: Friedrich Silcher (1789–1860) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">Wilhelm Hey (1837)</creator><creator type="composer">Friedrich Silcher (1842)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Wilhelm Hey (1789–1854). Melodie: Friedrich Silcher (1789–1860) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

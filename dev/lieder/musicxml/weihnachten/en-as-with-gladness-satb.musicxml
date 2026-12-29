@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>As With Gladness Men of Old</work-title></work>
-<identification><creator type="lyricist">William C. Dix (1837–1898)</creator><creator type="composer">Konrad Kocher (1786–1872)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: William C. Dix (1837–1898). Melodie: Konrad Kocher (1786–1872) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William C. Dix (1860, gedruckt 1861)</creator><creator type="composer">Conrad Kocher, eingerichtet von William Henry Monk (1838, spätere Form 1861)</creator><creator type="arranger">unbekannt (aus «Christmas Carols and Hymns for School and Choir»), 1910</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: William C. Dix (1837–1898). Melodie: Konrad Kocher (1786–1872) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

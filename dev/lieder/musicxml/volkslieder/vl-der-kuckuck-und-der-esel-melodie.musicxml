@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Der Kuckuck und der Esel</work-title></work>
-<identification><creator type="lyricist">August Heinrich Hoffmann von Fallersleben (1798–1874)</creator><creator type="composer">Carl Friedrich Zelter (1758–1832), 1835</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text: August Heinrich Hoffmann von Fallersleben (1798–1874), Melodie: Carl Friedrich Zelter (1758–1832), 1835. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">August Heinrich Hoffmann von Fallersleben (1835)</creator><creator type="composer">Carl Friedrich Zelter (1810)</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text: August Heinrich Hoffmann von Fallersleben (1798–1874), Melodie: Carl Friedrich Zelter (1758–1832), 1835. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

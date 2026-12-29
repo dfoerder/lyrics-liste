@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus, In Thy Dying Woes</work-title></work>
-<identification><creator type="lyricist">Thomas Benson Pollock (1836–1896)</creator><creator type="composer">William Henry Monk (1823–1889) («Words on the Cross - The Litany»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Benson Pollock (1836–1896). Melodie: William Henry Monk (1823–1889) («Words on the Cross - The Litany») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas B. Pollock (1870)</creator><creator type="composer">William H. Monk (1889)</creator><creator type="arranger">unbekannt (aus «A Hymnal»), 1916</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Benson Pollock (1836–1896). Melodie: William Henry Monk (1823–1889) («Words on the Cross - The Litany») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

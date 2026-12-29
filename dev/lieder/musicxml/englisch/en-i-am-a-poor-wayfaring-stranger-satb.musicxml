@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Am a Poor Wayfaring Stranger</work-title></work>
-<identification><creator type="lyricist">überliefert (amerikanisch, 1858)</creator><creator type="composer">überliefert (amerikanisch)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: überliefert (amerikanisch, 1858). Melodie: überliefert (amerikanisch) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">überliefert (USA), im «Christian Songster» (gedruckt 1858)</creator><creator type="composer">überliefert (USA), Jahr unbekannt</creator><creator type="arranger">unbekannt (aus «Hymnsinger»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: überliefert (amerikanisch, 1858). Melodie: überliefert (amerikanisch) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

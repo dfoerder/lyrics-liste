@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Joy to the World!</work-title></work>
-<identification><creator type="lyricist">Isaac Watts (1674–1748)</creator><creator type="composer">Lowell Mason (1792–1872)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: Lowell Mason (1792–1872) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Isaac Watts (1719)</creator><creator type="composer">nach Georg Friedrich Händel, eingerichtet von Lowell Mason (1741, eingerichtet 1836)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: Lowell Mason (1792–1872) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

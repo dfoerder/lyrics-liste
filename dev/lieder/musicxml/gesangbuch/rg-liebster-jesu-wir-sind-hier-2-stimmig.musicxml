@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Liebster Jesu, wir sind hier</work-title></work>
-<identification><creator type="lyricist">Tobias Clausnitzer (1619–1684)</creator><creator type="composer">Johann Rudolf Ahle (1625–1673)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Tobias Clausnitzer (1619–1684). Melodie: Johann Rudolf Ahle (1625–1673). Im Reformierten Gesangbuch Nr. 159 · Textquelle: Clausnitzer 1663</source></identification>
+<identification><creator type="lyricist">Tobias Clausnitzer (1663)</creator><creator type="composer">Johann Rudolf Ahle (1662, spätere Form 1664)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Tobias Clausnitzer (1619–1684). Melodie: Johann Rudolf Ahle (1625–1673). Im Reformierten Gesangbuch Nr. 159 · Textquelle: Clausnitzer 1663</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

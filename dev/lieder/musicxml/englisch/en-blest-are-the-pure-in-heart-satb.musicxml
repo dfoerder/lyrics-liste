@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Blest Are the Pure in Heart</work-title></work>
-<identification><creator type="lyricist">John Keble (1792–1866)</creator><creator type="composer">Johann B. König (1691–1758), Satz: William H. Havergal (1793–1870) («Franconia»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Keble (1792–1866). Melodie: Johann B. König (1691–1758), Satz: William H. Havergal (1793–1870) («Franconia») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">John Keble (Strophen 1 und 3), unbekannt (1827)</creator><creator type="composer">Johann Balthasar König, eingerichtet von William Henry Havergal (1738, spätere Form 1847)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: John Keble (1792–1866). Melodie: Johann B. König (1691–1758), Satz: William H. Havergal (1793–1870) («Franconia») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

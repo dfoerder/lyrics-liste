@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Will Your Anchor Hold?</work-title></work>
-<identification><creator type="lyricist">Priscilla J. Owens (1829–1907)</creator><creator type="composer">William J. Kirkpatrick (1838–1921)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Priscilla J. Owens (1829–1907). Melodie: William J. Kirkpatrick (1838–1921) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Priscilla J. Owens (1882)</creator><creator type="composer">William J. Kirkpatrick (1882)</creator><creator type="arranger">unbekannt (aus «Echoes of Grace»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Priscilla J. Owens (1829–1907). Melodie: William J. Kirkpatrick (1838–1921) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

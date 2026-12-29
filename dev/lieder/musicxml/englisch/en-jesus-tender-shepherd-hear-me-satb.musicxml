@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus, Tender Shepherd, Hear Me</work-title></work>
-<identification><creator type="lyricist">Mary Lundie Duncan (1814–1840)</creator><creator type="composer">John Stainer (1840–1901) («Evening Prayer»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Mary Lundie Duncan (1814–1840). Melodie: John Stainer (1840–1901) («Evening Prayer») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Mary L. Duncan (1839)</creator><creator type="composer">John Stainer (1898)</creator><creator type="arranger">John Stainer (1898)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Mary Lundie Duncan (1814–1840). Melodie: John Stainer (1840–1901) («Evening Prayer») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

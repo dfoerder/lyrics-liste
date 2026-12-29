@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Welcome, Happy Morning</work-title></work>
-<identification><creator type="lyricist">Venantius Fortunatus (6. Jh.), englisch von John Ellerton (1826–1893)</creator><creator type="composer">Arthur Sullivan (1842–1900) («Fortunatus»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Venantius Fortunatus (6. Jh.), englisch von John Ellerton (1826–1893). Melodie: Arthur Sullivan (1842–1900) («Fortunatus») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Venantius Fortunatus; englisch: John Ellerton (6. Jh.; englisch 1869)</creator><creator type="composer">Arthur Sullivan (1872)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Venantius Fortunatus (6. Jh.), englisch von John Ellerton (1826–1893). Melodie: Arthur Sullivan (1842–1900) («Fortunatus») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

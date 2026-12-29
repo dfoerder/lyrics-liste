@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Not Worthy, Lord, to Gather Up the Crumbs</work-title></work>
-<identification><creator type="lyricist">Edward Henry Bickersteth (1825–1906)</creator><creator type="composer">William Henry Monk (1823–1889) («Eventide»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Henry Bickersteth (1825–1906). Melodie: William Henry Monk (1823–1889) («Eventide») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Edward Henry Bickersteth (1872)</creator><creator type="composer">William H. Monk (1861)</creator><creator type="arranger">William H. Monk (1861)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Edward Henry Bickersteth (1825–1906). Melodie: William Henry Monk (1823–1889) («Eventide») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

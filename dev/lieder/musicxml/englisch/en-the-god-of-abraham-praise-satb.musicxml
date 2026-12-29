@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The God of Abraham Praise</work-title></work>
-<identification><creator type="lyricist">Daniel ben Judah (um 1400), englisch von Thomas Olivers (1725–1799)</creator><creator type="composer">überliefert (hebräisch), Satz: Meyer Lyon (1751–1797) («Yigdal»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Daniel ben Judah (um 1400), englisch von Thomas Olivers (1725–1799). Melodie: überliefert (hebräisch), Satz: Meyer Lyon (1751–1797) («Yigdal») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Daniel ben Judah; englisch: Thomas Olivers (um 1400; englisch um 1765)</creator><creator type="composer">überliefert (jüdisch), Jahr unbekannt</creator><creator type="arranger">Meyer Lyon (1780)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Daniel ben Judah (um 1400), englisch von Thomas Olivers (1725–1799). Melodie: überliefert (hebräisch), Satz: Meyer Lyon (1751–1797) («Yigdal») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

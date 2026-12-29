@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Es war einmal ein junger Knab</work-title></work>
-<identification><creator type="lyricist">überliefert</creator><creator type="composer">überliefert</creator><rights>Gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text und Melodie: überliefert. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
+<identification><creator type="lyricist">überliefert (vor 1813, gedruckt 1911)</creator><creator type="composer">überliefert (gedruckt 1906)</creator><rights>Gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text und Melodie: überliefert. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

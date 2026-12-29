@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Wachet auf, ruft uns die Stimme</work-title></work>
-<identification><creator type="lyricist">Philipp Nicolai (1556–1608)</creator><creator type="composer">Philipp Nicolai (1556–1608), Form nach J. S. Bach</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 140. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Philipp Nicolai (1556–1608). Melodie: Philipp Nicolai (1556–1608), Form nach J. S. Bach. Im Reformierten Gesangbuch Nr. 850 · Textquelle: Nicolai 1599</source></identification>
+<identification><creator type="lyricist">Philipp Nicolai (1599)</creator><creator type="composer">Philipp Nicolai, Form nach Johann Sebastian Bach (1599)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 140. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Philipp Nicolai (1556–1608). Melodie: Philipp Nicolai (1556–1608), Form nach J. S. Bach. Im Reformierten Gesangbuch Nr. 850 · Textquelle: Nicolai 1599</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

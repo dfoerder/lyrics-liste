@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lord, Who at Cana’s Wedding Feast</work-title></work>
-<identification><creator type="lyricist">Adelaide Thrupp (1831–1908)</creator><creator type="composer">Frederick Westlake (1840–1898) («St. Ursula»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Adelaide Thrupp (1831–1908). Melodie: Frederick Westlake (1840–1898) («St. Ursula») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Adelaide Thrupp (1853)</creator><creator type="composer">Frederick Westlake (1863)</creator><creator type="arranger">unbekannt (aus «The Church Hymnal, Revised and Enlarged»), 1896</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Adelaide Thrupp (1831–1908). Melodie: Frederick Westlake (1840–1898) («St. Ursula») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

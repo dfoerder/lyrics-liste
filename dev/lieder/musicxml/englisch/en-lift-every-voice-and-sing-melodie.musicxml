@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lift Every Voice and Sing</work-title></work>
-<identification><creator type="lyricist">James Weldon Johnson (1871–1938)</creator><creator type="composer">J. Rosamond Johnson (1873–1954)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: James Weldon Johnson (1871–1938). Melodie: J. Rosamond Johnson (1873–1954) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">James Weldon Johnson (1900)</creator><creator type="composer">J. Rosamond Johnson (um 1900)</creator><rights>Gemeinfrei: Notensatz: Hymnsinger (Kenan Schaefkofer, gemeinfrei).</rights><source>Text: James Weldon Johnson (1871–1938). Melodie: J. Rosamond Johnson (1873–1954) · Quelle: Hymnsinger (Kenan Schaefkofer, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

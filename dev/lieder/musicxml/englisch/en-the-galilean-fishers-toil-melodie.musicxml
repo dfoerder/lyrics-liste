@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Galilean Fishers Toil</work-title></work>
-<identification><creator type="lyricist">Christopher Wordsworth (1807–1885)</creator><creator type="composer">Day's Psalter, 1563 («Old 137th»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Day's Psalter, 1563 («Old 137th») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christopher Wordsworth (1865)</creator><creator type="composer">unbekannt (aus dem Psalter von John Day), 1563</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Day's Psalter, 1563 («Old 137th») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

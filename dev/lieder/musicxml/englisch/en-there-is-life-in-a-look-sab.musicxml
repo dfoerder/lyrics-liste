@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>There Is Life in a Look</work-title></work>
-<identification><creator type="lyricist">Amelia M. Hull (1812–1884)</creator><creator type="composer">Edward G. Taylor (19. Jh.)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Amelia M. Hull (1812–1884). Melodie: Edward G. Taylor (19. Jh.) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Amelia M. Hull (spätestens 1880)</creator><creator type="composer">Edward G. Taylor (spätestens 1887)</creator><creator type="arranger">unbekannt (aus «Echoes of Grace»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Amelia M. Hull (1812–1884). Melodie: Edward G. Taylor (19. Jh.) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

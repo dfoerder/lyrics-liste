@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Blind Bartimaeus</work-title></work>
-<identification><creator type="lyricist">Henry Wadsworth Longfellow (1807–1882)</creator><creator type="composer">Jeremiah Ingalls (1764–1828) («Fillmore»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Henry Wadsworth Longfellow (1807–1882). Melodie: Jeremiah Ingalls (1764–1828) («Fillmore») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Henry Wadsworth Longfellow (1842)</creator><creator type="composer">Jeremiah Ingalls (spätestens 1828)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Henry Wadsworth Longfellow (1807–1882). Melodie: Jeremiah Ingalls (1764–1828) («Fillmore») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

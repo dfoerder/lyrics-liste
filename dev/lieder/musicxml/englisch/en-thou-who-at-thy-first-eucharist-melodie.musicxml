@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Thou, Who at Thy First Eucharist</work-title></work>
-<identification><creator type="lyricist">William H. Turton (1856–1938)</creator><creator type="composer">William Henry Monk (1823–1889) («Unde Et Memores»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William H. Turton (1856–1938). Melodie: William Henry Monk (1823–1889) («Unde Et Memores») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William H. Turton (1881)</creator><creator type="composer">William Henry Monk (1875)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William H. Turton (1856–1938). Melodie: William Henry Monk (1823–1889) («Unde Et Memores») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lobe den Herren, den mächtigen König der Ehren</work-title></work>
-<identification><creator type="lyricist">Joachim Neander (1650–1680)</creator><creator type="composer">Stralsund 1665</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.), Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Joachim Neander (1650–1680). Melodie: Stralsund 1665. Im Reformierten Gesangbuch Nr. 242 · Textquelle: Neander, Ausgabe 1686 (Wikisource); «Lobgesang» statt «Musicam»</source></identification>
+<identification><creator type="lyricist">Joachim Neander (1680)</creator><creator type="composer">unbekannt (Stralsund, Halle), 1665, spätere Form 1741</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.), Open Hymnal. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Joachim Neander (1650–1680). Melodie: Stralsund 1665. Im Reformierten Gesangbuch Nr. 242 · Textquelle: Neander, Ausgabe 1686 (Wikisource); «Lobgesang» statt «Musicam»</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ach bleib mit deiner Gnade</work-title></work>
-<identification><creator type="lyricist">Josua Stegmann (1588–1632)</creator><creator type="composer">Melchior Vulpius (um 1570–1615)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 281. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Josua Stegmann (1588–1632). Melodie: Melchior Vulpius (um 1570–1615). Im Reformierten Gesangbuch Nr. 342 · Textquelle: Stegmann 1627</source></identification>
+<identification><creator type="lyricist">Josua Stegmann (1627)</creator><creator type="composer">Melchior Vulpius (1609)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 281. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Josua Stegmann (1588–1632). Melodie: Melchior Vulpius (um 1570–1615). Im Reformierten Gesangbuch Nr. 342 · Textquelle: Stegmann 1627</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

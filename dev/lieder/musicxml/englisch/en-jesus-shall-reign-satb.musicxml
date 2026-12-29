@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus Shall Reign</work-title></work>
-<identification><creator type="lyricist">Isaac Watts (1674–1748)</creator><creator type="composer">John Hatton (1710–1793) («Duke Street»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: John Hatton (1710–1793) («Duke Street») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Isaac Watts (1719)</creator><creator type="composer">John Hatton (1793)</creator><creator type="arranger">unbekannt (aus «Christian Hymns»), 1908</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: John Hatton (1710–1793) («Duke Street») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

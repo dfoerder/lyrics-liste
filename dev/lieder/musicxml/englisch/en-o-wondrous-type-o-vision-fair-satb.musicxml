@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Wondrous Type, O Vision Fair</work-title></work>
-<identification><creator type="lyricist">überliefert lateinisch, englisch von John Mason Neale (1818–1866)</creator><creator type="composer">überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: überliefert lateinisch, englisch von John Mason Neale (1818–1866). Melodie: überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt («Sarum Breviary»); englisch: John Mason Neale (1495; englisch 1851)</creator><creator type="composer">überliefert (England), um 1415</creator><creator type="arranger">Charles Winfred Douglas (1918)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: überliefert lateinisch, englisch von John Mason Neale (1818–1866). Melodie: überliefert (englisch), Satz: Charles Winfred Douglas (1867–1944) («Deo Gracias») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

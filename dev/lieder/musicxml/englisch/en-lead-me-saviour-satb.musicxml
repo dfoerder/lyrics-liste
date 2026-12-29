@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lead Me, Saviour</work-title></work>
-<identification><creator type="lyricist">Frank M. Davis (1839–1896)</creator><creator type="composer">Frank M. Davis (1839–1896)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Frank M. Davis (1839–1896). Melodie: Frank M. Davis (1839–1896) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Frank M. Davis (1882)</creator><creator type="composer">Frank M. Davis (1882)</creator><creator type="arranger">unbekannt (aus «Echoes of Grace»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Frank M. Davis (1839–1896). Melodie: Frank M. Davis (1839–1896) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

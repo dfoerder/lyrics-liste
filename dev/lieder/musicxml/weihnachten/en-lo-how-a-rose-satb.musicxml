@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Lo, How a Rose E’er Blooming</work-title></work>
-<identification><creator type="lyricist">15th Century German, englisch von Theodore Baker (1851–1934), Harriet Reynolds Krauth (1845–1925)</creator><creator type="composer">Traditional. Satz: Michael Praetorius (1571–1621)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: 15th Century German, englisch von Theodore Baker (1851–1934), Harriet Reynolds Krauth (1845–1925). Melodie: Traditional. Satz: Michael Praetorius (1571–1621) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt (Deutschland); englisch: Theodore Baker, Harriet Reynolds Krauth (1587; englisch 1894 und 1875)</creator><creator type="composer">unbekannt (Speyerer Gesangbuch, Köln), 1599</creator><creator type="arranger">Michael Praetorius (1609)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: 15th Century German, englisch von Theodore Baker (1851–1934), Harriet Reynolds Krauth (1845–1925). Melodie: Traditional. Satz: Michael Praetorius (1571–1621) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Nun danket alle Gott</work-title></work>
-<identification><creator type="lyricist">Martin Rinckart (1586–1649)</creator><creator type="composer">Johann Crüger (1598–1662)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Martin Rinckart (1586–1649). Melodie: Johann Crüger (1598–1662). Im Reformierten Gesangbuch Nr. 233 · Textquelle: alte Fassung, wie in Bachs Kantate BWV 192</source></identification>
+<identification><creator type="lyricist">Martin Rinckart (1636)</creator><creator type="composer">Johann Crüger (1647)</creator><rights>Gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.). Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Martin Rinckart (1586–1649). Melodie: Johann Crüger (1598–1662). Im Reformierten Gesangbuch Nr. 233 · Textquelle: alte Fassung, wie in Bachs Kantate BWV 192</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>We Know Thee Who Thou Art</work-title></work>
-<identification><creator type="lyricist">William Bright (1824–1901)</creator><creator type="composer">John Pyke Hullah (1812–1884) («Sellinge»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Bright (1824–1901). Melodie: John Pyke Hullah (1812–1884) («Sellinge») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William Bright (1865)</creator><creator type="composer">John Pyke Hullah (1868)</creator><creator type="arranger">unbekannt (aus «Hymns Ancient and Modern»), 1904</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: William Bright (1824–1901). Melodie: John Pyke Hullah (1812–1884) («Sellinge») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

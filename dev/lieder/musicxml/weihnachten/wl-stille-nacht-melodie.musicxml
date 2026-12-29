@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Stille Nacht, heilige Nacht</work-title></work>
-<identification><creator type="lyricist">Joseph Mohr (1792–1848)</creator><creator type="composer">Franz Xaver Gruber (1787–1863)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Joseph Mohr (1792–1848). Melodie: Franz Xaver Gruber (1787–1863) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
+<identification><creator type="lyricist">Joseph Mohr (1816, gedruckt 1833)</creator><creator type="composer">Franz Xaver Gruber (1818, gedruckt 1833)</creator><rights>Gemeinfrei: Notensatz: «Singen im Advent» (Musikpiraten, Public Domain).</rights><source>Text: Joseph Mohr (1792–1848). Melodie: Franz Xaver Gruber (1787–1863) · Quelle: «Singen im Advent» (Musikpiraten, Public Domain)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

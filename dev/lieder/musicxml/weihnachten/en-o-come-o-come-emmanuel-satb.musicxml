@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Come, O Come, Emmanuel</work-title></work>
-<identification><creator type="lyricist">englisch von John Mason Neale (1818–1866)</creator><creator type="composer">15th Century French</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: englisch von John Mason Neale (1818–1866). Melodie: 15th Century French · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt (lateinisch); englisch: John Mason Neale (um 12. Jh.; englisch 1851)</creator><creator type="composer">überliefert (Frankreich), 15. Jh.</creator><creator type="arranger">unbekannt (aus «A Collection of Christmas Carols»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: englisch von John Mason Neale (1818–1866). Melodie: 15th Century French · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

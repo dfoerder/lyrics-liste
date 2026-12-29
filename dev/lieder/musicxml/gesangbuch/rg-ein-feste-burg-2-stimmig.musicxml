@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ein feste Burg ist unser Gott</work-title></work>
-<identification><creator type="lyricist">Martin Luther (1483–1546)</creator><creator type="composer">Martin Luther (1483–1546), ausgeglichene Form</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.), Mutopia. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Martin Luther (1483–1546). Melodie: Martin Luther (1483–1546), ausgeglichene Form. Im Reformierten Gesangbuch Nr. 32 · Textquelle: Luther 1529 (Wikisource)</source></identification>
+<identification><creator type="lyricist">Martin Luther (1529)</creator><creator type="composer">Martin Luther, ausgeglichene Form (1529)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Erk (19. Jh.), Mutopia. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Martin Luther (1483–1546). Melodie: Martin Luther (1483–1546), ausgeglichene Form. Im Reformierten Gesangbuch Nr. 32 · Textquelle: Luther 1529 (Wikisource)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

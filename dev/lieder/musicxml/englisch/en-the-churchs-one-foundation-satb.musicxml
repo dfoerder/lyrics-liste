@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Church’s One Foundation</work-title></work>
-<identification><creator type="lyricist">Samuel John Stone (1839–1900)</creator><creator type="composer">Samuel Sebastian Wesley (1810–1876) («Aurelia»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Samuel John Stone (1839–1900). Melodie: Samuel Sebastian Wesley (1810–1876) («Aurelia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Samuel John Stone (1866)</creator><creator type="composer">Samuel Sebastian Wesley (1864)</creator><creator type="arranger">unbekannt (aus «Order of worship for the Reformed Church in the United States»), 1866</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Samuel John Stone (1839–1900). Melodie: Samuel Sebastian Wesley (1810–1876) («Aurelia») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

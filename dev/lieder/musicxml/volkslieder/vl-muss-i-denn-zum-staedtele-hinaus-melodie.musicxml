@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Muss i denn zum Städtele hinaus</work-title></work>
-<identification><creator type="other">Friedrich Silcher, Heinrich Wagner</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org.</rights><source>Friedrich Silcher (1789–1860), Strophen 2–3: Heinrich Wagner (1783–1863), 1827. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">überliefert (Strophe 1), Heinrich Wagner (Strophen 2–3), spätestens 1827</creator><creator type="composer">überliefert, aufgezeichnet von Friedrich Silcher (1827)</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org.</rights><source>Friedrich Silcher (1789–1860), Strophen 2–3: Heinrich Wagner (1783–1863), 1827. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Jesu Christ, mein schönstes Licht</work-title></work>
-<identification><creator type="lyricist">Paul Gerhardt (1653)</creator><creator type="composer">Hagenau (1526), Wittenberg (1529)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Neues Thüringer Choralbuch digital, Nr. 110 (Axel Berndt, Aida Amiryan-Stein; CC BY 4.0; geändert: nur die Melodie, neu gesetzt). Nicht aus dem Gesangbuch abgeschrieben. Lizenz: https://creativecommons.org/licenses/by/4.0/</rights><source>Text: Paul Gerhardt (1653). Melodie: Hagenau (1526), Wittenberg (1529). Im Reformierten Gesangbuch Nr. 654 · Textquelle: verglichen mit evangeliums.net</source></identification>
+<identification><creator type="lyricist">Paul Gerhardt (1653)</creator><creator type="composer">unbekannt (Hagenau), Fassung Wittenberg (1526, spätere Form 1529)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Neues Thüringer Choralbuch digital, Nr. 110 (Axel Berndt, Aida Amiryan-Stein; CC BY 4.0; geändert: nur die Melodie, neu gesetzt). Nicht aus dem Gesangbuch abgeschrieben. Lizenz: https://creativecommons.org/licenses/by/4.0/</rights><source>Text: Paul Gerhardt (1653). Melodie: Hagenau (1526), Wittenberg (1529). Im Reformierten Gesangbuch Nr. 654 · Textquelle: verglichen mit evangeliums.net</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

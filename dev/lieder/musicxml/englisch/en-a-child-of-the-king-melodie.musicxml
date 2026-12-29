@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>A Child of The King</work-title></work>
-<identification><creator type="lyricist">Harriet Eugenia Peck Buell (1834–1910)</creator><creator type="composer">John Bunnell Sumner (1838–1918) («Binghamton»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Harriet Eugenia Peck Buell (1834–1910). Melodie: John Bunnell Sumner (1838–1918) («Binghamton») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Harriet E. Buell (1877)</creator><creator type="composer">John Bunnell Sumner (1877)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Harriet Eugenia Peck Buell (1834–1910). Melodie: John Bunnell Sumner (1838–1918) («Binghamton») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Good Christian Men, Rejoice</work-title></work>
-<identification><creator type="lyricist">John Mason Neale (1818–1866)</creator><creator type="composer">14th Century German Melody</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: John Mason Neale (1818–1866). Melodie: 14th Century German Melody · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">John Mason Neale, nach «In dulci jubilo» (1853)</creator><creator type="composer">überliefert (Deutschland), 14. Jh., Handschrift um 1400</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: John Mason Neale (1818–1866). Melodie: 14th Century German Melody · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

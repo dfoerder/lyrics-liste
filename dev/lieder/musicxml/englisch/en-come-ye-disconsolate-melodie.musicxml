@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Come, Ye Disconsolate</work-title></work>
-<identification><creator type="lyricist">Thomas Moore (1779–1852), Thomas Hastings (1784–1872)</creator><creator type="composer">Samuel Webbe (1740–1816) («Consolator (Webbe)»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Moore (1779–1852), Thomas Hastings (1784–1872). Melodie: Samuel Webbe (1740–1816) («Consolator (Webbe)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Thomas Moore (Strophen 1–2), Thomas Hastings (Strophe 3), 1816 und 1831</creator><creator type="composer">Samuel Webbe (1792)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Thomas Moore (1779–1852), Thomas Hastings (1784–1872). Melodie: Samuel Webbe (1740–1816) («Consolator (Webbe)») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

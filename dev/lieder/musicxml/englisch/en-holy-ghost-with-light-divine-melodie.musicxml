@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Holy Ghost, with Light Divine</work-title></work>
-<identification><creator type="lyricist">Andrew Reed (1787–1862), Samuel Longfellow (1819–1892)</creator><creator type="composer">Orlando Gibbons (1583–1625) («Canterbury»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Andrew Reed (1787–1862), Samuel Longfellow (1819–1892). Melodie: Orlando Gibbons (1583–1625) («Canterbury») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Andrew Reed (Strophen 1–6), Samuel Longfellow (Strophen 7–13), 1817 und 1864</creator><creator type="composer">Orlando Gibbons (1623)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Andrew Reed (1787–1862), Samuel Longfellow (1819–1892). Melodie: Orlando Gibbons (1583–1625) («Canterbury») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

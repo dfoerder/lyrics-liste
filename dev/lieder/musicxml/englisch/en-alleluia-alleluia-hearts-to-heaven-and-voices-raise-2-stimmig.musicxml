@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Alleluia, Alleluia! Hearts to Heaven and Voices Raise</work-title></work>
-<identification><creator type="lyricist">Christopher Wordsworth (1807–1885)</creator><creator type="composer">Ludwig van Beethoven (1770–1827), Edward Hodges (1796–1867) («Ode to Joy»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Ludwig van Beethoven (1770–1827), Edward Hodges (1796–1867) («Ode to Joy») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christopher Wordsworth (1865)</creator><creator type="composer">Ludwig van Beethoven, bearbeitet von Edward Hodges (1824)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Ludwig van Beethoven (1770–1827), Edward Hodges (1796–1867) («Ode to Joy») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

@@ -9,6 +9,18 @@ Im Ordner [`musicxml`](musicxml) liegen dieselben Noten einzeln als MusicXML, je
 `…-melodie`, `…-2-stimmig`, `…-satb` (vierstimmig) oder `…-sab` (dreistimmig). Urheber, Rechte und Lizenz stehen im Dateikopf.
 Die Gitarrenakkorde sind darin nicht enthalten, sie stehen in den JSON-Dateien.
 
+## Urheber und Jahre
+
+Bei jedem Lied stehen unter `credits` der Autor des Textes und der Komponist der Melodie, beim mehrstimmigen Satz auch, von wem er ist,
+je mit dem Jahr der ersten Veröffentlichung. Die ganze Tabelle samt Quellen: [`freie_lieder_angaben.tsv`](https://github.com/dfoerder/lyrics-liste/blob/main/tools/freie_lieder_angaben.tsv).
+
+- „unbekannt“: Wir haben keine verlässliche Angabe gefunden. Es wird nichts geraten.
+- „um …“, „vor …“: ungefähr. „spätestens …“: Todesjahr oder ältester Druck, den wir kennen.
+- „gedruckt …“ bei Volksliedern: Jahr des ältesten Drucks, den unsere Quelle nennt, oder der Quelle selbst. Das Lied ist meist älter.
+- „spätere Form …“: Jahr der Fassung, die heute gesungen wird.
+- „unbekannt (aus «…»)“ beim Satz: Das Buch oder die Sammlung, aus der er stammt, nennt niemanden.
+- Zweite Stimmen („2-stimmig“) hat Claude (KI) 2026 geschrieben. Das Arrangement „Melodie“ hat keinen eigenen Satz.
+
 ## Rechte
 
 Texte und Melodien sind nach unserer Prüfung in der Schweiz gemeinfrei (Urheber seit mehr als 70 Jahren tot oder

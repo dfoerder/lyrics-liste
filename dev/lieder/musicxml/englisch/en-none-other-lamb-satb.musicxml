@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>None Other Lamb</work-title></work>
-<identification><creator type="lyricist">Christina Georgina Rossetti (1830–1894)</creator><creator type="composer">William Jeater (1858–?) («Rossetti»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christina Georgina Rossetti (1830–1894). Melodie: William Jeater (1858–?) («Rossetti») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christina Rossetti (1892)</creator><creator type="composer">William Jeater (1907)</creator><creator type="arranger">unbekannt (aus «The Hymnal», Presbyterian), 1911</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christina Georgina Rossetti (1830–1894). Melodie: William Jeater (1858–?) («Rossetti») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

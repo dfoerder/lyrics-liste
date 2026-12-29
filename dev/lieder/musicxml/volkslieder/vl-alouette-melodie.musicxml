@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Alouette, gentille alouette</work-title></work>
-<identification><creator type="lyricist">überliefert, 19. Jh.</creator><creator type="composer">überliefert, 19. Jh.</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text und Melodie: überliefert, 19. Jh. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">überliefert (Kanada, Frankreich), gedruckt 1879</creator><creator type="composer">überliefert (Kanada, Frankreich), gedruckt 1879</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Text und Melodie: überliefert, 19. Jh. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

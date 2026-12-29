@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The Advent of Our God</work-title></work>
-<identification><creator type="lyricist">Charles Coffin (1676–1749), englisch von John Chandler (1806–1876)</creator><creator type="composer">Aaron Williams (1731–1776) («St. Thomas»)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Coffin (1676–1749), englisch von John Chandler (1806–1876). Melodie: Aaron Williams (1731–1776) («St. Thomas») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Charles Coffin; englisch: John Chandler (1736; englisch 1837)</creator><creator type="composer">Aaron Williams (1770)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Charles Coffin (1676–1749), englisch von John Chandler (1806–1876). Melodie: Aaron Williams (1731–1776) («St. Thomas») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

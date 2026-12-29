@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>See the Conqueror Mounts in Triumph</work-title></work>
-<identification><creator type="lyricist">Christopher Wordsworth (1807–1885)</creator><creator type="composer">überliefert (niederländisch), Satz: Julius Röntgen (1855–1932) («In Babilone»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: überliefert (niederländisch), Satz: Julius Röntgen (1855–1932) («In Babilone») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Christopher Wordsworth (1862)</creator><creator type="composer">überliefert (Niederlande), 1710</creator><creator type="arranger">Julius Röntgen (spätestens 1932)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: überliefert (niederländisch), Satz: Julius Röntgen (1855–1932) («In Babilone») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

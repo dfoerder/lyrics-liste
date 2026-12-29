@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I Was a Wandering Sheep</work-title></work>
-<identification><creator type="lyricist">Horatius Bonar (1808–1889)</creator><creator type="composer">John Zundel (1815–1882)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Horatius Bonar (1808–1889). Melodie: John Zundel (1815–1882) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Horatius Bonar (1843)</creator><creator type="composer">John Zundel (Jahr unbekannt)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: Horatius Bonar (1808–1889). Melodie: John Zundel (1815–1882) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

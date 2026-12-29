@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>I’ve Found a Friend</work-title></work>
-<identification><creator type="lyricist">James G. Small (1817–1888)</creator><creator type="composer">George C. Stebbins (1846–1945)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: James G. Small (1817–1888). Melodie: George C. Stebbins (1846–1945) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">James G. Small (1863)</creator><creator type="composer">George C. Stebbins (Jahr unbekannt)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: James G. Small (1817–1888). Melodie: George C. Stebbins (1846–1945) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

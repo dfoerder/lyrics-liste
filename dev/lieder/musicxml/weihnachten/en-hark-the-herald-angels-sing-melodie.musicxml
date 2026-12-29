@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Hark! the Herald Angels Sing</work-title></work>
-<identification><creator type="lyricist">Charles Wesley (1707–1788)</creator><creator type="composer">Felix Mendelssohn (1809–1847)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788). Melodie: Felix Mendelssohn (1809–1847) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Charles Wesley (1739)</creator><creator type="composer">Felix Mendelssohn, eingerichtet von William H. Cummings (1840, eingerichtet 1857)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Charles Wesley (1707–1788). Melodie: Felix Mendelssohn (1809–1847) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

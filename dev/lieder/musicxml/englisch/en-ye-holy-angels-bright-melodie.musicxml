@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Ye Holy Angels Bright</work-title></work>
-<identification><creator type="lyricist">Richard Baxter (1615–1691) und andere</creator><creator type="composer">John Darwall (1731–1789) («Darwall’s 148Th»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Richard Baxter (1615–1691) und andere. Melodie: John Darwall (1731–1789) («Darwall’s 148Th») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Richard Baxter und andere (1672)</creator><creator type="composer">John Darwall (1770)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Richard Baxter (1615–1691) und andere. Melodie: John Darwall (1731–1789) («Darwall’s 148Th») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Stets in Trure muess i lebe</work-title></work>
-<identification><creator type="lyricist">überliefert</creator><creator type="composer">überliefert</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text und Melodie: überliefert. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
+<identification><creator type="lyricist">überliefert (Glarus), gedruckt 1884</creator><creator type="composer">überliefert (Davos), gedruckt 1911</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Melodie aus: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.). Tonart geändert.</rights><source>Text und Melodie: überliefert. Quelle: „Im Röseligarte“, hrsg. von Otto von Greyerz, 4. Bändchen (1908 ff.).</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

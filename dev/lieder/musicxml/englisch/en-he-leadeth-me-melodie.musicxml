@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>He Leadeth Me</work-title></work>
-<identification><creator type="lyricist">Joseph Henry Gilmore (1834–1918)</creator><creator type="composer">William Batchelder Bradbury (1816–1868)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Henry Gilmore (1834–1918). Melodie: William Batchelder Bradbury (1816–1868) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Joseph H. Gilmore (1862)</creator><creator type="composer">William B. Bradbury (1864)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Henry Gilmore (1834–1918). Melodie: William Batchelder Bradbury (1816–1868) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Angels We Have Heard on High</work-title></work>
-<identification><creator type="lyricist">Les Anges dans nos Campagnes, 18th Century, englisch von James Chadwick (1813–1882)</creator><creator type="composer">18th Century French Carol</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Les Anges dans nos Campagnes, 18th Century, englisch von James Chadwick (1813–1882). Melodie: 18th Century French Carol · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">überliefert (Frankreich); englisch: James Chadwick (gedruckt 1842; englisch 1862)</creator><creator type="composer">überliefert (Frankreich), gedruckt 1842</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Les Anges dans nos Campagnes, 18th Century, englisch von James Chadwick (1813–1882). Melodie: 18th Century French Carol · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Jesus Is All the World To Me</work-title></work>
-<identification><creator type="lyricist">Will Lamartine Thompson (1847–1909)</creator><creator type="composer">Will Lamartine Thompson (1847–1909)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Will Lamartine Thompson (1847–1909). Melodie: Will Lamartine Thompson (1847–1909) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Will L. Thompson (1904)</creator><creator type="composer">Will L. Thompson (1904)</creator><creator type="arranger">Will L. Thompson (1904)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Will Lamartine Thompson (1847–1909). Melodie: Will Lamartine Thompson (1847–1909) · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

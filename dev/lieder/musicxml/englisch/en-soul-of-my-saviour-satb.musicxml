@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Soul of My Saviour</work-title></work>
-<identification><creator type="lyricist">lateinisch (14. Jh.), englisch überliefert</creator><creator type="composer">William J. Maher (1823–1877) («Anima Christi»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: lateinisch (14. Jh.), englisch überliefert. Melodie: William J. Maher (1823–1877) («Anima Christi») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">unbekannt («Anima Christi»); englisch: unbekannt (14. Jh.; englisch gedruckt 1882)</creator><creator type="composer">William J. Maher (spätestens 1877)</creator><creator type="arranger">unbekannt (aus «English Hymns»), Jahr unbekannt</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: lateinisch (14. Jh.), englisch überliefert. Melodie: William J. Maher (1823–1877) («Anima Christi») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

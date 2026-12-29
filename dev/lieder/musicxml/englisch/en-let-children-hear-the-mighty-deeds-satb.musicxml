@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Let Children Hear The Mighty Deeds</work-title></work>
-<identification><creator type="lyricist">Isaac Watts (1674–1748)</creator><creator type="composer">James Lea Summers (1837–1881) («Lea»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: James Lea Summers (1837–1881) («Lea») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Isaac Watts (1719)</creator><creator type="composer">James Lea Summers (spätestens 1881)</creator><creator type="arranger">unbekannt (aus «The Evangelical Lutheran Hymnal»), 1908</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Isaac Watts (1674–1748). Melodie: James Lea Summers (1837–1881) («Lea») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

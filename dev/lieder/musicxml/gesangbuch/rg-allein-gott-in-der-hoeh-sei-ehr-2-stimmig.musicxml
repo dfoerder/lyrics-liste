@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Allein Gott in der Höh sei Ehr</work-title></work>
-<identification><creator type="lyricist">Nikolaus Decius (um 1485–nach 1546), 4. Strophe Joachim Slüter (um 1490–1532)</creator><creator type="composer">Nikolaus Decius, nach einem alten Gloria</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 104 und 260. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Nikolaus Decius (um 1485–nach 1546), 4. Strophe Joachim Slüter (um 1490–1532). Melodie: Nikolaus Decius, nach einem alten Gloria. Im Reformierten Gesangbuch Nr. 221 · Textquelle: alte Fassung</source></identification>
+<identification><creator type="lyricist">Nikolaus Decius, 4. Strophe Joachim Slüter (1523)</creator><creator type="composer">Nikolaus Decius, nach einem alten Gloria (1523)</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, neu gesetzt nach: Bach, BWV 104 und 260. Nicht aus dem Gesangbuch abgeschrieben.</rights><source>Text: Nikolaus Decius (um 1485–nach 1546), 4. Strophe Joachim Slüter (um 1490–1532). Melodie: Nikolaus Decius, nach einem alten Gloria. Im Reformierten Gesangbuch Nr. 221 · Textquelle: alte Fassung</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

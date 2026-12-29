@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Christe, du Lamm Gottes</work-title></work>
-<identification><creator type="lyricist">Martin Luther (1528)</creator><creator type="composer">Braunschweig (1528)</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Neues Thüringer Choralbuch digital, Nr. 022 (Axel Berndt, Aida Amiryan-Stein; CC BY 4.0; geändert: nur die Melodie, neu gesetzt). Nicht aus dem Gesangbuch abgeschrieben. Lizenz: https://creativecommons.org/licenses/by/4.0/</rights><source>Text: Martin Luther (1528). Melodie: Braunschweig (1528). Im Reformierten Gesangbuch Nr. 314 · Textquelle: Neues Thüringer Choralbuch, liturgischer Text</source></identification>
+<identification><creator type="lyricist">Martin Luther (1528)</creator><creator type="composer">unbekannt (Braunschweig), 1528</creator><creator type="arranger">2. Stimme: Claude (KI), 2026</creator><rights>Neuer Satz mit Hilfe von KI: 2. Stimme neu geschrieben mit Hilfe von KI. Melodie gemeinfrei: Alte Melodie, nach: Neues Thüringer Choralbuch digital, Nr. 022 (Axel Berndt, Aida Amiryan-Stein; CC BY 4.0; geändert: nur die Melodie, neu gesetzt). Nicht aus dem Gesangbuch abgeschrieben. Lizenz: https://creativecommons.org/licenses/by/4.0/</rights><source>Text: Martin Luther (1528). Melodie: Braunschweig (1528). Im Reformierten Gesangbuch Nr. 314 · Textquelle: Neues Thüringer Choralbuch, liturgischer Text</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie/2. Stimme</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>In the Bleak Midwinter</work-title></work>
-<identification><creator type="lyricist">Christina Rossetti (1830–1894)</creator><creator type="composer">Gustav Holst (1874–1934)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Christina Rossetti (1830–1894). Melodie: Gustav Holst (1874–1934) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christina Rossetti (1872)</creator><creator type="composer">Gustav Holst (1906)</creator><creator type="arranger">Gustav Holst (1906)</creator><rights>Gemeinfrei: Notensatz: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei).</rights><source>Text: Christina Rossetti (1830–1894). Melodie: Gustav Holst (1874–1934) · Quelle: «A Collection of Christmas Carols» (Benjamin Bloomfield, gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

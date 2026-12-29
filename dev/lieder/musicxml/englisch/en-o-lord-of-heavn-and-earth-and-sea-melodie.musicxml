@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Lord of Heav’n and Earth and Sea</work-title></work>
-<identification><creator type="lyricist">Christopher Wordsworth (1807–1885)</creator><creator type="composer">Johann David Meyer (1636–1696) («Es Ist Kein Tag»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Johann David Meyer (1636–1696) («Es Ist Kein Tag») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Christopher Wordsworth (1863)</creator><creator type="composer">Johann D. Meyer (1692)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Christopher Wordsworth (1807–1885). Melodie: Johann David Meyer (1636–1696) («Es Ist Kein Tag») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

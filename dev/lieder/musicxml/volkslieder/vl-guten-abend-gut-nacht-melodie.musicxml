@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Guten Abend, gut Nacht</work-title></work>
-<identification><creator type="lyricist">Des Knaben Wunderhorn 1808, Strophe 2: Georg Scherer (1824–1909), 1868</creator><creator type="composer">Johannes Brahms (1833–1897)</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Melodie: Johannes Brahms (1833–1897), Text: Des Knaben Wunderhorn 1808, Strophe 2: Georg Scherer (1824–1909), 1868. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
+<identification><creator type="lyricist">überliefert («Des Knaben Wunderhorn»), 2. Strophe Georg Scherer (1808, 2. Strophe spätestens 1868)</creator><creator type="composer">Johannes Brahms (1868)</creator><rights>Gemeinfrei: Melodie aus: Liederprojekt, liederprojekt.org. Tonart geändert.</rights><source>Melodie: Johannes Brahms (1833–1897), Text: Des Knaben Wunderhorn 1808, Strophe 2: Georg Scherer (1824–1909), 1868. Quelle: Liederprojekt, liederprojekt.org.</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Brightest and Best of the Sons of the Morning</work-title></work>
-<identification><creator type="lyricist">Reginald Heber (1783–1826)</creator><creator type="composer">Himmels-Lust, 1675, Satz: Johann Sebastian Bach (1685–1750) («Liebster Immanuel»)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Reginald Heber (1783–1826). Melodie: Himmels-Lust, 1675, Satz: Johann Sebastian Bach (1685–1750) («Liebster Immanuel») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
+<identification><creator type="lyricist">Reginald Heber (1811)</creator><creator type="composer">unbekannt («Himmels-Lust», Leipzig), 1675</creator><creator type="arranger">Johann Sebastian Bach (spätestens 1750)</creator><rights>Gemeinfrei: Notensatz: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0). Lizenz: https://creativecommons.org/licenses/by-nc/4.0/</rights><source>Text: Reginald Heber (1783–1826). Melodie: Himmels-Lust, 1675, Satz: Johann Sebastian Bach (1685–1750) («Liebster Immanuel») · Quelle: Musicam Ecclesiae, English Hymns (CC BY-NC 4.0)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

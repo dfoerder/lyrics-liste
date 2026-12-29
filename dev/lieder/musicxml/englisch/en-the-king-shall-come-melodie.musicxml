@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>The King Shall Come</work-title></work>
-<identification><creator type="lyricist">unbekannt, englisch von John Brownlie (1857–1925)</creator><creator type="composer">John Wyeth (1770–1858) («Consolation»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von John Brownlie (1857–1925). Melodie: John Wyeth (1770–1858) («Consolation») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">unbekannt; englisch: John Brownlie (unbekannt; englisch 1907)</creator><creator type="composer">John Wyeth (1813)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: unbekannt, englisch von John Brownlie (1857–1925). Melodie: John Wyeth (1770–1858) («Consolation») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

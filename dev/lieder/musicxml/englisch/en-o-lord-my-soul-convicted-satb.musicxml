@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>O Lord My Soul Convicted</work-title></work>
-<identification><creator type="lyricist">James Maxwell</creator><creator type="composer">"Musikalisches Handbuch", Hamburg, 1690, Satz: Charles Lewis Hutchins (1838–1920) («Winchester New»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: James Maxwell. Melodie: "Musikalisches Handbuch", Hamburg, 1690, Satz: Charles Lewis Hutchins (1838–1920) («Winchester New») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">James Maxwell (1759)</creator><creator type="composer">unbekannt (Musikalisches Handbuch, Hamburg), 1690</creator><creator type="arranger">Charles Lewis Hutchins (1896)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: James Maxwell. Melodie: "Musikalisches Handbuch", Hamburg, 1690, Satz: Charles Lewis Hutchins (1838–1920) («Winchester New») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>

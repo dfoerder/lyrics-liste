@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Our Times Are in Thy Hand</work-title></work>
-<identification><creator type="lyricist">William F. Lloyd (1791–1853)</creator><creator type="composer">Hans Georg Nägeli (1773–1836), Satz: Lowell Mason (1792–1872)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: William F. Lloyd (1791–1853). Melodie: Hans Georg Nägeli (1773–1836), Satz: Lowell Mason (1792–1872) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
+<identification><creator type="lyricist">William F. Lloyd (1838)</creator><creator type="composer">Hans Georg Nägeli, eingerichtet von Lowell Mason (um 1828)</creator><rights>Gemeinfrei: Notensatz: «Echoes of Grace» (Darren Kulp, gemeinfrei).</rights><source>Text: William F. Lloyd (1791–1853). Melodie: Hans Georg Nägeli (1773–1836), Satz: Lowell Mason (1792–1872) · Quelle: «Echoes of Grace» (Darren Kulp, gemeinfrei)</source></identification>
 <part-list>
 <score-part id="P1"><part-name>Melodie</part-name></score-part>
 </part-list>

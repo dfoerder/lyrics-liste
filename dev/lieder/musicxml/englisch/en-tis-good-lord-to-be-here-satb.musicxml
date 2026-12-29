@@ -2,7 +2,7 @@
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="3.1">
 <work><work-title>Tis Good, Lord, To Be Here</work-title></work>
-<identification><creator type="lyricist">Joseph Armitage Robinson (1858–1933)</creator><creator type="composer">Johann Sebastian Bach (1685–1750), Satz: John Goss (1800–1880) («Potsdam»)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Armitage Robinson (1858–1933). Melodie: Johann Sebastian Bach (1685–1750), Satz: John Goss (1800–1880) («Potsdam») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
+<identification><creator type="lyricist">Joseph Armitage Robinson (1888)</creator><creator type="composer">nach Johann Sebastian Bach, eingerichtet von John Goss (1854)</creator><creator type="arranger">John Goss (1854)</creator><rights>Gemeinfrei: Notensatz: Open Hymnal Project (gemeinfrei).</rights><source>Text: Joseph Armitage Robinson (1858–1933). Melodie: Johann Sebastian Bach (1685–1750), Satz: John Goss (1800–1880) («Potsdam») · Quelle: Open Hymnal Project (gemeinfrei)</source></identification>
 <part-list>
 <part-group type="start" number="1"><group-symbol>bracket</group-symbol></part-group>
 <score-part id="P1"><part-name>Sopran/Alt</part-name></score-part>
