@@ -6,7 +6,7 @@ Je Lied eine Datei, `katalog.json` ist das Verzeichnis. Gebaut mit `tools/freie_
 ## Noten für MuseScore und andere Notenprogramme
 
 Im Ordner [`musicxml`](musicxml) liegen dieselben Noten einzeln als MusicXML, je Lied und Arrangement eine Datei:
-`…-melodie`, `…-2-stimmig`, `…-satb` (vierstimmig) oder `…-sab` (dreistimmig). Urheber, Rechte und Lizenz stehen im Dateikopf.
+`…-melodie`, `…-2-stimmig`, `…-4-stimmig` (Sopran, Alt, Tenor, Bass) oder `…-3-stimmig`. Urheber, Rechte und Lizenz stehen im Dateikopf.
 Die Gitarrenakkorde sind darin nicht enthalten, sie stehen in den JSON-Dateien.
 
 ## Urheber und Jahre

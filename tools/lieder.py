@@ -68,7 +68,22 @@ def rights_text(r):
     return ' · '.join(x for x in (RIGHTS.get((r or {}).get('status')), (r or {}).get('note')) if x)
 
 
+def plain_name(n):
+    """„SATB“/„SAB“ → „4-stimmig“/„3-stimmig“ (Entscheid 29.12.2026, wie plainArrangementName in der App)."""
+    return re.sub(r'(?<!\w)(SATB|SAB)(?!\w)', lambda m: '4-stimmig' if len(m[1]) == 4 else '3-stimmig', n or '', flags=re.I)
+
+
+def plain_names(s):
+    if s.get('arrangementName'):
+        s['arrangementName'] = plain_name(s['arrangementName'])
+    for v in [s] + list(s.get('versions') or []):
+        for a in v.get('arrangements') or []:
+            if a.get('name'):
+                a['name'] = plain_name(a['name'])
+
+
 def flatten_song(s):
+    plain_names(s)
     if not isinstance(s.get('versions'), list) or not s['versions']:
         return s                                    # alte flache Datei
     out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'partial', 'tags', 'updated', 'edited') if k in s}
@@ -1449,7 +1464,7 @@ def main_arrangement(s):
 
 
 def arrangements_info(s):
-    """z.B. 'SATB (Haupt), 2-stimmig [Noten, Stimmen: Melodie, 2. Stimme]' – ohne Inhalt."""
+    """z.B. '4-stimmig (Haupt), 2-stimmig [Noten, Stimmen: Melodie, 2. Stimme]' – ohne Inhalt."""
     parts = [f'{main_arrangement(s)} (Haupt)']
     for a in s.get('arrangements', []):
         what = [w for w in ('Noten' if a.get('musicxml') else '', 'Notenbild' if a.get('scores') else '',
@@ -1499,7 +1514,7 @@ def read_arrangement_voices(files, split):
 
 
 def cmd_fassung(args, data):
-    """Weitere Fassung eines Liedes (z.B. „2-stimmig“ neben „SATB“): eigene Noten und Übungsstimmen,
+    """Weitere Fassung eines Liedes (z.B. „2-stimmig“ neben „4-stimmig“): eigene Noten und Übungsstimmen,
     Text und Akkorde gelten für alle. Die Hauptfassung sind Noten/Stimmen des Liedes selbst."""
     s = require_song(data, args.id)
     changed = False
@@ -1795,7 +1810,7 @@ def main(argv=None):
     fa.add_argument('--midi', nargs='+', metavar='DATEI', help='eine mehrstimmige Datei (eine Spur je Stimme) oder einzelne Dateien')
     fa.add_argument('--aufteilen', action='store_true', help='mehrstimmige MIDI-Datei muss aufgeteilt werden')
     fa.add_argument('--bilder', nargs='+', metavar='DATEI', help='Notenbilder/PDF dieser Fassung')
-    fa.add_argument('--hauptname', metavar='NAME', help='Name der Hauptfassung, z.B. SATB ("" entfernt ihn)')
+    fa.add_argument('--hauptname', metavar='NAME', help='Name der Hauptfassung, z.B. 4-stimmig ("" entfernt ihn)')
     fa.add_argument('--entfernen', action='store_true')
 
     i = sub.add_parser('ignorieren', help='Dateigruppe beim Scan übergehen')

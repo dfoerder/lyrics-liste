@@ -183,7 +183,9 @@ Ebene eindeutig, fehlt einer = „Standard“ (`DEFAULT_NAME`). So speichert die
 `type` ist Absicht: ältere App-Stände lehnen solche Dateien ab, statt Lieder ohne Text zu übernehmen. Alte flache Dateien
 (`type: "lyrics-liste-sammlung"`, unten) liest die App weiter: `normalizeSong`/`songFromFlat` macht daraus eine Version
 „Standard“, Hauptfassung + `arrangements` → Arrangements, die Akkorde kommen an die Version.
-Gespeicherte alte Stände rechnet `migrateCollection` beim Laden um. Listen, Suche (über alle Versionen: `searchLyrics`,
+Gespeicherte alte Stände rechnet `migrateCollection` beim Laden um. **Bezeichnungen** (Entscheid 29.12.2026): nie „SATB“/„SAB“,
+sondern „4-stimmig“/„3-stimmig“ – `plainArrangementName` benennt Arrangements bei jedem Lesen um (auch Dateien und Backups),
+`renameStoredArrangements` die gemerkte Auswahl; `lieder.py` ebenso (`plain_name`). Listen, Suche (über alle Versionen: `searchLyrics`,
 `searchPeople`), Druck und Startseite sehen je Lied `flatSong(song)` (erste Version/erstes Arrangement/erste Akkorde, flach
 wie früher); `App` hält dazu `songs`/`viewColl`, gespeichert und weitergegeben wird `collection.songs` (`exportSong`).
 Der Import-Vergleich (`sameContent`) vergleicht Titel, Songwriter und alle Versionen.
@@ -201,7 +203,7 @@ optionale Gitarrenakkorde: derselbe Text wie `lyrics` mit ChordPro-Akkorden („
 ohne die `[..]` genau gleich `lyrics` (sonst verworfen); deutsche (H, Fis, fis = Moll) oder
 englische Schreibweise; `capo` = Kapodaster-Bund; `musicxml` = optionale Partitur als
 MusicXML-Text (Probelauf: die App zeichnet sie statt des Notenbilds, `MusicXmlScore`). **Fassungen**
-(Entscheid 13.12.2026, z.B. „SATB“ und „2-stimmig“): `scores`/`voices`/`musicxml` des Liedes sind die
+(Entscheid 13.12.2026, z.B. „4-stimmig“ und „2-stimmig“): `scores`/`voices`/`musicxml` des Liedes sind die
 Hauptfassung (Name `arrangementName`, fehlt = „Standard“), weitere in `arrangements = [{name, musicxml?, voices?,
 scores?}]` (Namen eindeutig, mind. Noten oder Stimmen). Text und Akkorde gelten für alle Fassungen. Ältere
 App-Stände ignorieren das Feld und zeigen die Hauptfassung. Den Link setzt
@@ -436,7 +438,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   (`ChordFields`: Chips + „+ Variante“, neue = Kopie der gewählten; Bezeichnung, `ChordEditor`) und „Arrangement“ (Chips + „+ Arrangement“;
   Bezeichnung, Notenbild, MusicXML, MIDI; bei mehreren Arrangements „Eigene Akkorde“, Kopie der Version als Ausgangspunkt). Leere Arrangements (ohne Noten, Stimmen, Akkorde, Rechte) fallen
   beim Speichern weg, Akkorde, die nicht mehr zum Text passen, ebenso (`reconcileChords`). Auf dem Mac:
-  `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname SATB`
+  `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname 4-stimmig`
   (weiteres Arrangement der ersten Version; übernimmt die Akkorde); Neu-Einlesen behält Arrangements, weitere Versionen
   und Akkord-Varianten.
 - **lieder.py und das neue Modell:** `privat/familien-lieder.json` ist im neuen Aufbau (`type` v3). Die Befehle arbeiten
@@ -453,7 +455,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Töne des ersten Hauptdreiklangs (I, V, IV) mit dem Melodieton; Sopran und Alt im Einklang: leitereigene Terz (nur wenn sie mit dem Basston einen Dreiklang bildet); Oktaven vermeiden; Schlusston im Einklang mit der Melodie, wenn sie auf dem Grundton (Basston) endet, sonst der Grundton darunter;
   `--rhythmus-melodie ID…` (z.B. o-du-froehliche): 2. Stimme im Rhythmus der Melodie statt des Alts;
   `--einklang ID:TAKT.SCHLAG…` (z.B. tochter-zion:2.3 tochter-zion:18.3): dort singt die 2. Stimme den Melodieton. MIDI: Sopran/Alt-Spuren mit neuen Tönen; MusicXML: Sopran/Alt-System des Chorsatzes
-  („Melodie/2. Stimme“), Wiederholungen über `playback_order`. Hauptfassung heißt dann „SATB“/„SAB“.
+  („Melodie/2. Stimme“), Wiederholungen über `playback_order`. Hauptfassung heißt dann „4-stimmig“/„3-stimmig“.
 - `SongView` / `SongMeta` — Liedtext mit Titel, Interpret · Jahr und „Songwriter: …“;
   ohne Interpret (Choräle) stattdessen „Songwriter · Jahr“ in einer Zeile ohne Beschriftung;
   „▶ Song spielen“ öffnet `song.link` (falls vorhanden); „Zu Liste hinzufügen" öffnet `ListChooser` (Lied in eigene Listen legen/

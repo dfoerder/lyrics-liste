@@ -236,7 +236,7 @@ def katalog(zu):
         if nr:
             e['rg'] = int(nr[1])
         e['m'] = [k for k, ok in (('noten', any(a.get('musicxml') for a in arr)), ('zwei', '2-stimmig' in namen),
-                                  ('chor', bool(namen & {'SATB', 'SAB'})), ('akkorde', any(a.get('chords') for a in arr))) if ok]
+                                  ('chor', bool(namen & {'4-stimmig', '3-stimmig'})), ('akkorde', any(a.get('chords') for a in arr))) if ok]
         lic = [c for c in ('CC BY-NC 4.0', 'CC BY 4.0') if c in notes]
         if lic:
             e['c'] = lic

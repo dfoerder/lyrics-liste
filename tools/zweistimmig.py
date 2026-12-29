@@ -2,7 +2,7 @@
 """Aus einem Chorsatz (Übungsstimmen Sopran, Alt, Bass und meist Tenor) eine einfache 2-stimmige Fassung
 ableiten: Melodie (= Sopran) und eine 2. Stimme im Rhythmus des Alts.
 
-Aufruf: python3 tools/zweistimmig.py <sammlung.json> [--id ID …] [--ziel DATEI] [--name 2-stimmig] [--hauptname SATB]
+Aufruf: python3 tools/zweistimmig.py <sammlung.json> [--id ID …] [--ziel DATEI] [--name 2-stimmig] [--hauptname 4-stimmig]
 
 Die 2. Stimme nimmt an jeder Stelle einen Ton aus dem Akkord, den alle vier Stimmen dort bilden, und
 liegt möglichst eine Terz oder Sexte unter der Melodie. Gesucht wird die Tonfolge mit den kleinsten
@@ -13,7 +13,7 @@ Schlusston: Einklang mit der Melodie, wenn sie auf dem Grundton endet, sonst der
 Ergebnis je Lied: ein weiteres Arrangement der ersten Version (Datei mit Versionen) bzw. eine Fassung in song.arrangements (alte flache Datei) mit den Übungsstimmen „Melodie“ und „2. Stimme“
 (MIDI, Zeitwerte unverändert aus Sopran/Alt) und, wenn das Lied einen Chorsatz als MusicXML hat, einem
 System „Melodie/2. Stimme“ (Sopran/Alt-System des Chorsatzes mit den neuen Tönen). Hat die Hauptfassung
-noch keinen Namen, heißt sie „SATB“ (bzw. „SAB“). Gibt keine Liedtexte aus. Ohne --ziel wird die
+noch keinen Namen, heißt sie „4-stimmig“ (bzw. „3-stimmig“). Gibt keine Liedtexte aus. Ohne --ziel wird die
 Sammlung überschrieben.
 """
 import argparse
@@ -462,7 +462,7 @@ def main():
             continue
         names = {v['name'] for v in s['voices']}
         if not s.get('arrangementName') or a.hauptname:
-            s['arrangementName'] = a.hauptname or ('SATB' if 'Tenor' in names else 'SAB')
+            s['arrangementName'] = a.hauptname or ('4-stimmig' if 'Tenor' in names else '3-stimmig')
         if s.get('chords'):   # Akkorde des Haupt-Arrangements gelten auch hier (gleicher Text)
             arr['chords'] = [{'name': (s.get('_rest') or {}).get('chords_name') or 'Standard', 'chords': s['chords'],
                               **({'capo': s['capo']} if s.get('capo') else {})}]
