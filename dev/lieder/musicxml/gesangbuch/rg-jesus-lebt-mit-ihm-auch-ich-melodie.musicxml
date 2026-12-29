@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1">
+<work><work-title>Jesus lebt, mit ihm auch ich</work-title></work>
+<identification><creator type="lyricist">Christian Fürchtegott Gellert (1757)</creator><creator type="composer">Johann Crüger (1653)</creator><rights>Gemeinfrei: Alte Melodie, nach: Neues Thüringer Choralbuch digital, Nr. 134a (Axel Berndt, Aida Amiryan-Stein; CC BY 4.0; geändert: nur die Melodie, neu gesetzt). Nicht aus dem Gesangbuch abgeschrieben. Lizenz: https://creativecommons.org/licenses/by/4.0/</rights><source>Text: Christian Fürchtegott Gellert (1757). Melodie: Johann Crüger (1653). Im Reformierten Gesangbuch Nr. 482 · Textquelle: Cantara Songrepo</source></identification>
+<part-list>
+<score-part id="P1"><part-name>Melodie</part-name></score-part>
+</part-list>
+<part id="P1">
+<measure number="1">
+<attributes><divisions>24</divisions><key><fifths>0</fifths><mode>major</mode></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<sound tempo="116"/>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>Je</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>end</syllabic><text>sus</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>lebt,</text></lyric></note>
+<note><pitch><step>B</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>mit</text></lyric></note>
+</measure>
+<measure number="2">
+<attributes><time print-object="no"><beats>6</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>ihm</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>auch</text></lyric></note>
+<note><pitch><step>B</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>single</syllabic><text>ich!</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>Tod,</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>wo</text></lyric></note>
+</measure>
+<measure number="3">
+<attributes><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>sind</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>nun</text></lyric></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>dei</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>end</syllabic><text>ne</text></lyric></note>
+</measure>
+<measure number="4">
+<note><pitch><step>D</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>begin</syllabic><text>Schre</text></lyric></note>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>end</syllabic><text>cken?</text></lyric></note>
+</measure>
+<measure number="5">
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>Er,</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>er</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>lebt</text></lyric></note>
+<note><pitch><step>B</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>und</text></lyric></note>
+</measure>
+<measure number="6">
+<attributes><time print-object="no"><beats>6</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>wird</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>auch</text></lyric></note>
+<note><pitch><step>B</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>single</syllabic><text>mich</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>von</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>den</text></lyric></note>
+</measure>
+<measure number="7">
+<attributes><time print-object="no"><beats>4</beats><beat-type>4</beat-type></time></attributes>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>To</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>end</syllabic><text>ten</text></lyric></note>
+<note><pitch><step>F</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>auf</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>middle</syllabic><text>er</text></lyric></note>
+</measure>
+<measure number="8">
+<note><pitch><step>D</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>middle</syllabic><text>we</text></lyric></note>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>end</syllabic><text>cken.</text></lyric></note>
+</measure>
+<measure number="9">
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>Er</text></lyric></note>
+<note><pitch><step>F</step><alter>1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>ver</text></lyric></note>
+<note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>end</syllabic><text>klärt</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>mich</text></lyric></note>
+</measure>
+<measure number="10">
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>in</text></lyric></note>
+<note><pitch><step>G</step><alter>1</alter><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>sein</text></lyric></note>
+<note><pitch><step>A</step><octave>4</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>single</syllabic><text>Licht,</text></lyric></note>
+</measure>
+<measure number="11">
+<note><pitch><step>B</step><octave>4</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>dies</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>single</syllabic><text>ist</text></lyric></note>
+<note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>mei</text></lyric></note>
+<note><pitch><step>E</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>end</syllabic><text>ne</text></lyric></note>
+</measure>
+<measure number="12">
+<note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>begin</syllabic><text>Zu</text></lyric></note>
+<note><pitch><step>D</step><octave>5</octave></pitch><duration>24</duration><voice>1</voice><type>quarter</type><lyric number="1"><syllabic>middle</syllabic><text>ver</text></lyric></note>
+<note><pitch><step>C</step><octave>5</octave></pitch><duration>48</duration><voice>1</voice><type>half</type><lyric number="1"><syllabic>end</syllabic><text>sicht.</text></lyric></note>
+<barline location="right"><bar-style>light-heavy</bar-style></barline>
+</measure>
+</part>
+</score-partwise>

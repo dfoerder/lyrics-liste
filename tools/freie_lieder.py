@@ -9,9 +9,11 @@ und Arrangements den Rechte-Status „gemeinfrei“, „frei“ oder „ki“ ha
 geschützte Texte gehören nie hinein.
 
 Je Lied entsteht dev/lieder/<sammlung>/<id>.json (eine ganz normale Lieder-Datei), dazu dev/lieder/katalog.json mit den
-Angaben zum Stöbern (ohne Texte und Noten), damit die App nicht alles laden muss.
+Angaben zum Stöbern (ohne Texte und Noten), damit die App nicht alles laden muss. Zusätzlich die Noten für MuseScore & Co.:
+dev/lieder/musicxml/<sammlung>/<id>[-<version>]-<arrangement>.musicxml, mit Urhebern, Rechten und Lizenz im Dateikopf.
 """
-import json, os, re, sys
+import json, os, re, sys, unicodedata
+from xml.sax.saxutils import escape
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'dev', 'lieder')
@@ -41,6 +43,8 @@ THEMEN = [('abendmahl', 'Abendmahl'), ('ewigkeit', 'Abschied und Ewigkeit'), ('a
           ('trauung', 'Trauung'), ('vertrauen', 'Vertrauen und Trost'), ('wandern', 'Wandern und Reisen'), ('weihnachten', 'Weihnachten')]
 LISTEN = {'weihnachten': 'Weihnachtslieder (gemeinfrei)', 'gesangbuch': 'Gesangbuch (gemeinfrei)',
           'englisch': 'Englische Kirchenlieder (gemeinfrei)', 'volkslieder': 'Volkslieder (gemeinfrei)'}
+STATUS = {'gemeinfrei': 'Gemeinfrei', 'frei': 'Freie Lizenz', 'ki': 'Neuer Satz mit Hilfe von KI'}
+LIZENZEN = {'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/'}
 FELDER = ('id', 'title', 'writers', 'updated', 'rights', 'versions')
 
 
@@ -72,7 +76,10 @@ def rechte(song):
 
 
 def dump(obj, path):
-    text = json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n'
+    schreiben(json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + '\n', path)
+
+
+def schreiben(text, path):
     if os.path.exists(path) and open(path, encoding='utf-8').read() == text:
         return
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -95,19 +102,77 @@ def aufnehmen(datei, zu):
              os.path.join(OUT, zu[s['id']][0], s['id'] + '.json'))
 
 
+def slug(s):
+    s = s.lower()
+    for a, b in (('ä', 'ae'), ('ö', 'oe'), ('ü', 'ue'), ('ß', 'ss')):
+        s = s.replace(a, b)
+    s = unicodedata.normalize('NFD', s)
+    return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if not unicodedata.combining(c))).strip('-')
+
+
+def dateikopf(song, version, arr):
+    """<identification>: Urheber, Rechte samt Lizenz-Adresse und Quelle – die Datei kann einzeln weitergegeben werden."""
+    lied = version.get('rights') or song['rights']
+    note, anote = lied.get('note', ''), arr['rights'].get('note', '')
+    # Die Gitarrenakkorde stehen nicht in der Notendatei
+    anote = re.sub(r'\s*(Gitarrena|A)kkorde neu gesetzt mit Hilfe von KI\.?', '', anote).replace('2. Stimme und Gitarrenakkorde neu', '2. Stimme neu')
+    anote = anote.replace('2. Stimme und Akkorde neu', '2. Stimme neu').rstrip()
+    if anote and anote[-1] not in '.!?':
+        anote += '.'
+    # Lied mit zwei Melodien: „Hamburg: Text: … — Rockingham: Text: …“, nur der Teil dieser Version gilt
+    for teil in note.split(' — '):
+        if teil.startswith(version['name'] + ': '):
+            note = teil[len(version['name']) + 2:]
+    ende = r'(?=[.,] (?:Text|Melodie|Musik): | · |\. Im Reformierten|\. Quelle|\.?$)'
+    urheber = []
+    for rolle, wort in (('lyricist', 'Text'), ('composer', 'Melodie')):
+        m = re.search(rf'(?:{wort}|Text und Melodie): (.+?){ende}', note)
+        if m:
+            urheber.append((rolle, re.sub(r'\bJh$', 'Jh.', m[1])))
+    namen = version.get('writers') or song.get('writers')
+    if not urheber and namen:   # Rollen nicht einzeln angegeben
+        urheber = [('other', namen)]
+    rechte_text = STATUS[arr['rights']['status']] + (': ' + anote if anote else '')
+    urls = [u for k, u in LIZENZEN.items() if k in anote]
+    if urls:
+        rechte_text += ' Lizenz: ' + ', '.join(urls)
+    return ('<identification>' + ''.join(f'<creator type="{k}">{escape(v)}</creator>' for k, v in urheber)
+            + f'<rights>{escape(rechte_text)}</rights>' + (f'<source>{escape(note)}</source>' if note else '') + '</identification>\n')
+
+
+def musicxml(song, sam):
+    """Je Version und Arrangement eine eigene Notendatei. → Pfade"""
+    out = []
+    for v in song['versions']:
+        for a in v.get('arrangements', []):
+            if not a.get('musicxml'):
+                continue
+            teile = [song['id']] + ([slug(v['name'])] if len(song['versions']) > 1 else []) + [slug(a['name'])]
+            xml = re.sub(r'<identification>.*?</identification>\s*', '', a['musicxml'], count=1, flags=re.S)
+            if xml.count('<part-list>') != 1:
+                sys.exit(f'{song["id"]}: unerwarteter Aufbau der Noten')
+            path = os.path.join(OUT, 'musicxml', sam, '-'.join(teile) + '.musicxml')
+            if path in out:
+                sys.exit(f'{song["id"]}: zwei Notendateien mit gleichem Namen')
+            schreiben(xml.replace('<part-list>', dateikopf(song, v, a) + '<part-list>'), path)
+            out.append(path)
+    return out
+
+
 def erste_zeile(song):
     zeilen = [z.strip() for z in song['versions'][0]['lyrics'].split('\n')]
     return next((z for z in zeilen if z and not re.fullmatch(r'(strophe|refrain|chorus|vers|verse)?\s*\d*[.:]?', z, re.I)), '')
 
 
 def katalog(zu):
-    lieder = []
+    lieder, noten = [], set()
     for sid, (sam, grp, spr, themen) in zu.items():
         path = os.path.join(OUT, sam, sid + '.json')
         if not os.path.exists(path):
             print('Noch keine Datei:', sid)
             continue
         s = json.load(open(path, encoding='utf-8'))['songs'][0]
+        noten.update(musicxml(s, sam))
         arr = [a for v in s['versions'] for a in v.get('arrangements', [])]
         namen = {a['name'] for a in arr}
         notes = ' '.join(r.get('note', '') for r in rechte(s))
@@ -132,7 +197,11 @@ def katalog(zu):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if zu.get(f[:-5], ('',))[0] != sam:
                 print('Nicht im Katalog:', sam + '/' + f)
-    print(len(lieder), 'Lieder im Katalog')
+        d = os.path.join(OUT, 'musicxml', sam)
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if os.path.join(d, f) not in noten:
+                print('Notendatei ohne Lied:', sam + '/' + f)
+    print(len(lieder), 'Lieder im Katalog,', len(noten), 'Notendateien')
 
 
 if __name__ == '__main__':

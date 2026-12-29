@@ -123,7 +123,8 @@ Babel-Standalone über CDN, kein Build-Schritt, kein npm).
 
 **Gemeinfreie Lieder zum Laden** (Entscheid 29.12.2026, Ausnahme von „keine Texte im Repo“, nur für Gemeinfreies):
 Öffentlicher Ordner `dev/lieder/` (nach der Freigabe auch `lieder/`): `katalog.json` (Angaben ohne Texte) und je Lied
-`<sammlung>/<id>.json` (normale Lieder-Datei). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Gruppe, Sprache
+`<sammlung>/<id>.json` (normale Lieder-Datei), dazu die Noten einzeln für MuseScore & Co. in `musicxml/<sammlung>/` (je Version und
+Arrangement eine Datei, Urheber und Lizenz im Kopf; die App nutzt sie nicht). Gebaut mit `tools/freie_lieder.py <lieder-datei>…`; Sammlung, Gruppe, Sprache
 und Themen je Lied stehen in `tools/freie_lieder.tsv`. Das Skript nimmt nur Lieder, bei denen Lied und alle Arrangements als
 `gemeinfrei`, `frei` oder `ki` markiert sind. Private Sammlung und geschützte Lieder gehören nie dorthin. Lizenzvermerke (CC BY 4.0,
 CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. In der App: Startseite ⋯ → „Gemeinfreie

@@ -3,6 +3,12 @@
 704 Lieder zum Laden in die App: Weihnachtslieder, Gesangbuch, Englische Kirchenlieder und Volkslieder.
 Je Lied eine Datei, `katalog.json` ist das Verzeichnis. Gebaut mit `tools/freie_lieder.py`.
 
+## Noten für MuseScore und andere Notenprogramme
+
+Im Ordner [`musicxml`](musicxml) liegen dieselben Noten einzeln als MusicXML, je Lied und Arrangement eine Datei:
+`…-melodie`, `…-2-stimmig`, `…-satb` (vierstimmig) oder `…-sab` (dreistimmig). Urheber, Rechte und Lizenz stehen im Dateikopf.
+Die Gitarrenakkorde sind darin nicht enthalten, sie stehen in den JSON-Dateien.
+
 ## Rechte
 
 Texte und Melodien sind nach unserer Prüfung in der Schweiz gemeinfrei (Urheber seit mehr als 70 Jahren tot oder
