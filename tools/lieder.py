@@ -48,12 +48,15 @@ def empty_collection():
 
 # ---------------------------------------------------------------- Aufbau eines Liedes (seit 15.12.2026)
 # In der Datei: Lied {id, title, writers, rights?, tags, updated, versions}
-#   Version {name, performer, year, lyrics, link?, arrangements?}
-#     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}
-#       Akkorde {name, chords, capo?}
+#   Version {name, performer, year, lyrics, link?, chords?, arrangements?}
+#     Akkorde {name, chords, capo?}   (gelten für alle Arrangements der Version, seit 29.12.2026)
+#     Arrangement {name, rights?, musicxml?, voices?, scores?, chords?}   (chords nur bei abweichenden Harmonien)
+# In Dateien stehen die Akkorde der Version zusätzlich an jedem Arrangement (expand_chords), weil ältere App-Stände nur
+# diese lesen; share_chords fasst sie beim Lesen wieder zusammen. Beides genau wie shareChords/expandChords in der App.
 # Die Befehle hier arbeiten wie bisher mit einem flachen Lied: erste Version (performer, year, lyrics, link),
-# erstes Arrangement (scores, voices, musicxml, Name in arrangementName), dessen erste Akkorde (chords, capo)
-# und die weiteren Arrangements der ersten Version in arrangements (je mit eigenen chords).
+# erstes Arrangement (scores, voices, musicxml, Name in arrangementName), die ersten Akkorde der Version (chords, capo)
+# und die weiteren Arrangements der ersten Version in arrangements (chords nur, wenn sie eigene haben).
+# Eigene Akkorde des ersten Arrangements liegen in _rest.main_chords.
 # Rechte (rights = {status?, note?}): am Lied in rights, am ersten Arrangement flach in arrangementRights.
 # Weitere Versionen und Akkord-Varianten liegen unverändert in _rest. load() macht flach, save() baut zurück.
 
@@ -68,16 +71,61 @@ def rights_text(r):
     return ' · '.join(x for x in (RIGHTS.get((r or {}).get('status')), (r or {}).get('note')) if x)
 
 
+def _filled(a):
+    return any(a.get(k) for k in MEDIA_KEYS + ('rights', 'chords'))
+
+
+def share_chords(v):
+    """Akkorde einmal an die Version; Arrangements behalten nur abweichende eigene (siehe shareChords in der App)."""
+    def keys(chords):
+        return [(c.get('name') or DEFAULT_NAME, c.get('chords'), c.get('capo') or 0) for c in chords]
+    arrs = [{k: x for k, x in a.items() if k != 'chords' or x} for a in v.get('arrangements') or []]
+    if isinstance(v.get('chords'), list):
+        shared = v['chords']
+
+        def same(own, base):
+            return keys(own) == keys(base)
+    else:
+        def same(own, base):
+            return set(keys(own)) <= set(keys(base))
+        with_chords = [a for a in arrs if a.get('chords')]
+        with_notes = [a for a in with_chords if any(a.get(k) for k in MEDIA_KEYS + ('rights',))]
+        shared, best = [], 0
+        for a in with_notes or with_chords:
+            n = sum(same(x['chords'], a['chords']) for x in with_chords)
+            if n > best:
+                shared, best = a['chords'], n
+    for a in arrs:
+        if a.get('chords') and same(a['chords'], shared):
+            del a['chords']
+    filled = [a for a in arrs if _filled(a)]
+    needed = next((a for a in arrs if not _filled(a)), None) if shared and filled and all(a.get('chords') for a in filled) else None
+    arrs = [a for a in arrs if _filled(a) or a is needed]
+    out = {k: x for k, x in v.items() if k not in ('chords', 'arrangements')}
+    if shared or any(a.get('chords') for a in arrs):
+        out['chords'] = shared
+    if arrs:
+        out['arrangements'] = arrs
+    return out
+
+
+def expand_chords(v):
+    if not v.get('chords'):
+        return v
+    arrs = v.get('arrangements') or [{'name': DEFAULT_NAME}]
+    return {**v, 'arrangements': [a if a.get('chords') else {**a, 'chords': v['chords']} for a in arrs]}
+
+
 def flatten_song(s):
     if not isinstance(s.get('versions'), list) or not s['versions']:
         return s                                    # alte flache Datei
     out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'partial', 'tags', 'updated', 'edited') if k in s}
-    v = s['versions'][0]
+    v = share_chords(s['versions'][0])
     out.update(performer=v.get('performer', ''), year=v.get('year', ''), lyrics=v.get('lyrics', ''))
     if v.get('link'):
         out['link'] = v['link']
     arrs = v.get('arrangements') or []
-    rest = {'version': v.get('name') or DEFAULT_NAME, 'versions': s['versions'][1:], 'chords_name': DEFAULT_NAME, 'chords_more': []}
+    rest = {'version': v.get('name') or DEFAULT_NAME, 'versions': [share_chords(x) for x in s['versions'][1:]], 'chords_name': DEFAULT_NAME, 'chords_more': []}
     if arrs:
         a = arrs[0]
         out.update({k: a[k] for k in MEDIA_KEYS if a.get(k)})
@@ -85,15 +133,17 @@ def flatten_song(s):
             out['arrangementRights'] = a['rights']
         if a.get('name') and a['name'] != DEFAULT_NAME:
             out['arrangementName'] = a['name']
-        ch = a.get('chords') or []
-        if ch:
-            out['chords'] = ch[0]['chords']
-            if ch[0].get('capo'):
-                out['capo'] = ch[0]['capo']
-            rest['chords_name'] = ch[0].get('name') or DEFAULT_NAME
-            rest['chords_more'] = ch[1:]
+        if a.get('chords'):
+            rest['main_chords'] = a['chords']
         if arrs[1:]:
             out['arrangements'] = [dict(x) for x in arrs[1:]]
+    ch = v.get('chords') or []
+    if ch:
+        out['chords'] = ch[0]['chords']
+        if ch[0].get('capo'):
+            out['capo'] = ch[0]['capo']
+        rest['chords_name'] = ch[0].get('name') or DEFAULT_NAME
+        rest['chords_more'] = ch[1:]
     out['_rest'] = rest
     return out
 
@@ -114,27 +164,22 @@ def fold_song(s):
         main['rights'] = s['arrangementRights']
     chords = ([{'name': rest.get('chords_name') or DEFAULT_NAME, 'chords': s['chords'], **({'capo': s['capo']} if s.get('capo') else {})}]
               if s.get('chords') else []) + list(rest.get('chords_more') or [])
-    chords = fitting(chords, main['name'])
-    if chords:
-        main['chords'] = chords
-    arrs = [main] if (chords or main.get('rights') or any(s.get(k) for k in MEDIA_KEYS)) else []
+    chords = fitting(chords, 'der Version')
+    if rest.get('main_chords'):
+        main['chords'] = fitting(rest['main_chords'], main['name'])
+    arrs = [main]
     for a in s.get('arrangements') or []:
         a = dict(a)
-        if '_rest' not in s and chords and 'chords' not in a:
-            a['chords'] = chords                    # alte flache Sammlung: Akkorde galten für alle Fassungen (wie in der App)
         if a.get('chords'):
             a['chords'] = fitting(a['chords'], a.get('name'))
-            if not a['chords']:
-                a.pop('chords')
         arrs.append(a)
     v = {'name': rest.get('version') or DEFAULT_NAME, 'performer': s.get('performer', ''), 'year': s.get('year', ''), 'lyrics': lyrics}
     if s.get('link'):
         v['link'] = s['link']
-    if arrs:
-        v['arrangements'] = arrs
+    v = share_chords({**v, 'chords': chords, 'arrangements': arrs})
     out = {k: s[k] for k in ('id', 'title', 'writers', 'rights', 'partial', 'tags', 'updated') if k in s}
     out.setdefault('writers', '')
-    out['versions'] = [v] + list(rest.get('versions') or [])
+    out['versions'] = [expand_chords(x) for x in [v] + list(rest.get('versions') or [])]
     return out
 
 
@@ -1454,6 +1499,7 @@ def arrangements_info(s):
     for a in s.get('arrangements', []):
         what = [w for w in ('Noten' if a.get('musicxml') else '', 'Notenbild' if a.get('scores') else '',
                             f'Stimmen: {", ".join(v["name"] for v in a.get("voices", []))}' if a.get('voices') else '',
+                            'eigene Akkorde' if a.get('chords') else '',
                             f'Rechte: {rights_text(a["rights"])}' if a.get('rights') else '') if w]
         parts.append(f'{a["name"]} [{", ".join(what)}]')
     return ', '.join(parts)
@@ -1525,9 +1571,6 @@ def cmd_fassung(args, data):
                 raise Fehler('Bitte --musicxml, --midi und/oder --bilder angeben (oder --entfernen).')
             if not a:
                 a = {'name': name}
-                if s.get('chords'):   # Akkorde des Haupt-Arrangements als Ausgangspunkt (zum gleichen Text)
-                    a['chords'] = [{'name': (s.get('_rest') or {}).get('chords_name') or DEFAULT_NAME, 'chords': s['chords'],
-                                    **({'capo': s['capo']} if s.get('capo') else {})}]
                 arrs.append(a)
             if args.musicxml:
                 path = Path(args.musicxml).expanduser()
@@ -1573,18 +1616,30 @@ def complete_partial(song, old):
     fehlen, bleiben erhalten (wie completePartial in der App)."""
     if not song.get('partial') or not old:
         return song
-    mac = {v.get('name'): v for v in fold_song(old).get('versions') or []}
+    mac = {v.get('name'): share_chords(v) for v in fold_song(old).get('versions') or []}
     versions = []
     for v in song.get('versions') or []:
-        mine = v.get('arrangements') or []
-        have = mac.get(v.get('name'), {})
-        before = have.get('arrangements') or []
+        have = mac.get(v.get('name'))
+        if not have:
+            versions.append(v)
+            continue
+        v = share_chords(v)
+        mine, chords = v.get('arrangements') or [], v.get('chords') or []
+        before, mac_chords = have.get('arrangements') or [], have.get('chords') or []
         if have.get('lyrics') != v.get('lyrics'):   # Akkorde passen nur zum gleichen Text
-            before = [{k: x for k, x in a.items() if k != 'chords'} for a in before]
+            before, mac_chords = [{k: x for k, x in a.items() if k != 'chords'} for a in before], []
+        own = {a.get('name') for a in before if a.get('chords')}
+        using = [a for a in mine if not a.get('chords')]
+        if not chords:
+            chords = mac_chords
+        elif mac_chords and using and all(a.get('name') in own for a in using):
+            # Datei eines älteren App-Stands: hier sind das eigene Akkorde dieser Arrangements
+            mine = [a if a.get('chords') else {**a, 'chords': chords} for a in mine]
+            chords = mac_chords
         by_name = {a.get('name'): a for a in mine}
         names = {a.get('name') for a in before}
         merged = [by_name.get(a.get('name'), a) for a in before] + [a for a in mine if a.get('name') not in names]
-        versions.append({**v, 'arrangements': merged} if merged else v)
+        versions.append(share_chords({**v, 'chords': chords, 'arrangements': merged}))
     return {**song, 'versions': versions}
 
 
