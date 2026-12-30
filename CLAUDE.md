@@ -27,6 +27,8 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
   hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“ oder „Zum Ausdrucken (PDF)“, es wird nur die
   gewählte Datei geteilt.
+  **Speicher** (30.12.2026): iOS bricht ab, wenn zu viele Zeichenflächen offen sind. `sheetPages` nutzt eine einzige Fläche und verpackt jede Seite
+  sofort als JPEG (`canvasJpeg`, `pagesToPdf`), Noten werden je Lied gezeichnet und gleich freigegeben (`prepare`, `freeCanvas`); Fortschritt und Abbrechen im Dialog.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
 - **Teilen in Chrome/Android** (26.12.2026): Chrome teilt nur bestimmte Dateiarten; bei `.json`, `.mid`, `.musicxml` sagt

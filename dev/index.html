@@ -154,7 +154,9 @@ const I18N = {
 " MB": [" MB", " Mo", " MB"],
 "Liederheft: {0}": ["Songbook: {0}", "Carnet de chants : {0}", "Libretto: {0}"],
 "Liederheft wird erstellt …": ["Creating the songbook …", "Création du carnet de chants …", "Creazione del libretto …"],
-"„{0}“ – mit Noten kann das einige Sekunden dauern.": ["“{0}” – with sheet music this can take a few seconds.", "« {0} » – avec les partitions, cela peut prendre quelques secondes.", "«{0}» – con gli spartiti può durare qualche secondo."],
+"„{0}“ – mit Noten dauert das bei vielen Liedern eine Weile. Bitte die App so lange offen lassen.": ["“{0}” – with sheet music and many songs this takes a while. Please keep the app open.", "« {0} » – avec partitions et beaucoup de chants, cela prend un moment. Merci de laisser l’app ouverte.", "«{0}» – con spartiti e molti canti ci vuole un po’. Lascia aperta l’app nel frattempo."],
+"Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.": ["This device does not have enough memory. Please choose fewer songs at a time.", "La mémoire de l’appareil ne suffit pas. Merci de choisir moins de chants à la fois.", "La memoria del dispositivo non basta. Scegli meno canti alla volta."],
+"Die Noten liessen sich nicht zeichnen, diese Lieder sind ohne Noten im Heft: {0}": ["The sheet music could not be drawn; these songs are in the booklet without it: {0}", "Les partitions n’ont pas pu être dessinées ; ces chants sont dans le livret sans partition : {0}", "Non è stato possibile disegnare gli spartiti; questi canti sono nel libretto senza: {0}"],
 "Liederheft ist bereit": ["The songbook is ready", "Le carnet de chants est prêt", "Il libretto è pronto"],
 "„{0}“ ({1}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.": ["“{0}” ({1}). Which version would you like to send? Then choose WhatsApp and your guests in the share window. Send it only to people you sing with.", "« {0} » ({1}). Quelle version veux-tu envoyer ? Choisis ensuite WhatsApp et les invités dans la fenêtre de partage. Envoie-le seulement aux personnes avec qui vous chantez.", "«{0}» ({1}). Quale versione vuoi inviare? Poi scegli WhatsApp e gli ospiti nella finestra di condivisione. Invialo solo alle persone con cui cantate."],
 "📱 Zum Lesen auf dem Handy (HTML)": ["📱 To read on the phone (HTML)", "📱 À lire sur le téléphone (HTML)", "📱 Da leggere sul telefono (HTML)"],
@@ -1130,7 +1132,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-30-2';
+const APP_VERSION = '2026-12-30-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1315,6 +1317,9 @@ function formatDate(value){
   return isNaN(d) ? value : d.toLocaleDateString(LANG==='de' ? 'de-DE' : LOCALE);
 }
 
+function blobToDataUri(blob){
+  return new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = ()=>rej(fr.error); fr.readAsDataURL(blob); });
+}
 function readFileAsText(file){
   return new Promise((resolve,reject)=>{
     const reader = new FileReader();
@@ -2118,18 +2123,43 @@ function voicesToMidi(voices){
   return buildMidi(first.division, [...conductor, ...noteTracks]);
 }
 
+// Zeichenflächen kosten viel Speicher (eine A4-Seite rund 8 MB), iOS erlaubt nur wenige hundert MB auf einmal und bricht sonst
+// ab. Deshalb jede Seite gleich als JPEG verpacken und die Fläche freigeben (Entscheid 30.12.2026).
+function newCanvas(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if(!ctx) throw new Error(tl('Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.'));
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  return [c, ctx];
+}
+function freeCanvas(c){ c.width = 0; c.height = 0; }
+// OSMD legt beim Zeichnen eigene grosse Flächen an (Abstände zwischen den Systemen) und lässt sie liegen – danach freigeben
+function freeAfter(draw){
+  const made = [], create = document.createElement;
+  document.createElement = function(...a){ const e = create.apply(this, a); if(e instanceof HTMLCanvasElement) made.push(e); return e; };
+  try{ return draw(); }
+  finally{ delete document.createElement; made.filter(c=>!c.isConnected && c.width*c.height>45000).forEach(freeCanvas); }
+}
+function canvasJpeg(c, quality){
+  return new Promise((res, rej)=>c.toBlob(b=>b ? res({w: c.width, h: c.height, jpg: b})
+    : rej(new Error(tl('Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.'))), 'image/jpeg', quality));
+}
 // Notenbilder als ein PDF (je Bild eine Seite, 144 dpi) – ohne Bibliothek
 async function scoresToPdf(scores){
-  const imgs = [];
+  const pages = [];
   for(const src of scores){
-    const img = await new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = rej; i.src = src; });
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0);
-    imgs.push({w: c.width, h: c.height, jpg: dataUriToBytes(c.toDataURL('image/jpeg', 0.9))});
+    const img = await loadImage(src), [c, ctx] = newCanvas(img.naturalWidth, img.naturalHeight);
+    ctx.drawImage(img,0,0);
+    pages.push(await canvasJpeg(c, 0.9));
+    freeCanvas(c);
   }
+  return pagesToPdf(pages);
+}
+// pages = [{w, h, jpg: Blob}] → PDF als Blob
+function pagesToPdf(imgs){
   const enc = new TextEncoder(), chunks = [], offsets = [];
   let len = 0;
-  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b instanceof Blob ? b.size : b.length; };
   const obj = (n, body)=>{ offsets[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
   add('%PDF-1.4\n');
   const kids = imgs.map((_,i)=>`${3+3*i} 0 R`).join(' ');
@@ -2140,14 +2170,12 @@ async function scoresToPdf(scores){
     const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
     obj(pg, ()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${pg+2} 0 R >> >> /Contents ${pg+1} 0 R >>`));
     obj(pg+1, ()=>add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
-    obj(pg+2, ()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.length} >>\nstream\n`); add(im.jpg); add('\nendstream'); });
+    obj(pg+2, ()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.size} >>\nstream\n`); add(im.jpg); add('\nendstream'); });
   });
   const n = 3 + 3*imgs.length, xref = len;
   add(`xref\n0 ${n}\n0000000000 65535 f \n` + offsets.slice(1).map(o=>String(o).padStart(10,'0') + ' 00000 n \n').join(''));
   add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  const out = new Uint8Array(len); let o = 0;
-  chunks.forEach(c=>{ out.set(c, o); o += c.length; });
-  return out;
+  return new Blob(chunks, {type: 'application/pdf'});
 }
 
 // MusicXML-Partitur als PDF (A4 hoch), gezeichnet wie in der Liedansicht: in der gewählten Tonart
@@ -2158,8 +2186,8 @@ function loadImage(src){
 async function musicXmlToPdf(xml, title){
   return scoresToPdf(await musicXmlPages(xml, title));
 }
-// Gezeichnete Partitur als Seitenbilder (JPEG, 1190 px breit = A4)
-async function musicXmlPages(xml, title){
+// Gezeichnete Partitur als Seitenbilder (JPEG, 1190 px breit = A4); use(canvas) kann etwas anderes daraus machen
+async function musicXmlPages(xml, title, use = cv=>cv.toDataURL('image/jpeg', 0.92)){
   const lib = await loadOsmd();
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const root = doc.documentElement;
@@ -2175,7 +2203,7 @@ async function musicXmlPages(xml, title){
       drawPartNames: false, drawMeasureNumbers: false
     });
     await osmd.load(new XMLSerializer().serializeToString(doc));
-    osmd.render();
+    freeAfter(()=>osmd.render());
     const pages = [];
     for(const svg of host.querySelectorAll('svg')){
       const box = svg.getBoundingClientRect();
@@ -2183,11 +2211,10 @@ async function musicXmlPages(xml, title){
       svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       svg.setAttribute('width', w); svg.setAttribute('height', h);
       const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)));
-      const c = document.createElement('canvas');
-      c.width = 1190; c.height = Math.round(1190 * h / w);   // 1190 px = 595 pt = A4-Breite in scoresToPdf
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+      const [c, ctx] = newCanvas(1190, Math.round(1190 * h / w));   // 1190 px = 595 pt = A4-Breite in pagesToPdf
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      pages.push(c.toDataURL('image/jpeg', 0.92));
+      pages.push(await use(c));
+      freeCanvas(c);
     }
     if(!pages.length) throw new Error(tl('Die Noten ergaben keine Seite.'));
     return pages;
@@ -2196,52 +2223,58 @@ async function musicXmlPages(xml, title){
 
 // Akkordblatt als PDF (A4 hoch), wie die Akkord-Ansicht: Akkorde in der gewählten Tonart über der
 // Silbe, Wörter brechen nie mittendrin. Gezeichnet auf Canvas (1190 px = 595 pt Breite), Seiten → scoresToPdf.
-function chordSheetToPdf({title, sub, text, shift, german, flat}){
-  return scoresToPdf(sheetPages([{title, sub, text, shift, german, flat}]).map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+async function chordSheetToPdf({title, sub, text, shift, german, flat}){
+  return pagesToPdf(await sheetPages([{title, sub, text, shift, german, flat}], '', 0.92));
 }
-// Liedblätter als Canvas-Seiten (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
+// Liedblätter als JPEG-Seiten {w, h, jpg} (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
 // beginnt auf einer neuen Seite; text = Liedtext, mit ChordPro-Akkorden („Her[E]bei“) über der Silbe.
 // toc = Titel eines Inhaltsverzeichnisses auf der ersten Seite (Liederheft).
 const SHEET = {W: 1190, H: 1684, M: 100, FONT: '-apple-system, "Helvetica Neue", Arial, sans-serif'};
-function sheetPages(items, toc){
+// prepare(it, i) läuft erst, wenn das Lied an der Reihe ist (Noten zeichnen → it.noteCanvases); danach werden sie freigegeben.
+async function sheetPages(items, toc, quality, prepare){
   const {W, H, M, FONT} = SHEET;
   const pages = [];
-  let c = null, y = 0;
-  const newPage = ()=>{
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
-    pages.push(cv); y = M;
-  };
+  const [cv, c] = newCanvas(W, H);   // eine Fläche für alle Seiten
+  let y = 0, open = false;
+  const endPage = async ()=>{ if(open) pages.push(await canvasJpeg(cv, quality)); open = false; };
+  const newPage = async ()=>{ await endPage(); c.fillStyle = '#fff'; c.fillRect(0,0,W,H); open = true; y = M; };
   if(toc){
-    newPage();
+    await newPage();
     c.fillStyle = '#111'; c.font = `bold 48px ${FONT}`; c.fillText(toc, M, y + 44); y += 90;
-    items.forEach((it, i)=>{
-      if(y + 46 > H - M){ newPage(); }
+    for(const [i, it] of items.entries()){
+      if(y + 46 > H - M) await newPage();
       c.font = `30px ${FONT}`; c.fillStyle = '#666'; c.fillText(String(i+1), M, y + 32);
       c.fillStyle = '#111'; c.fillText(it.title, M + 70, y + 32); y += 46;
-    });
+    }
   }
-  items.forEach((it, i)=>{
-    newPage();
+  for(const [i, it] of items.entries()){
+    if(prepare) await prepare(it, i);
+    await newPage();
     const title = toc ? `${i+1}. ${it.title}` : it.title;
     c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
     if(it.sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(it.sub, M, y + 24); y += 40; }
     y += 24;
     // Noten zuerst (zugeschnittene Seiten, auf Satzbreite), danach der Text
-    (it.noteCanvases || []).forEach(nc=>{
-      let w = W - 2*M, h = nc.height * w / nc.width;
+    for(const nc of it.noteCanvases || []){
+      // Gezeichnete Noten alle gleich gross, auch wenn die letzte Seite nur eine kurze Zeile hat
+      let w = it.xml ? Math.min(W - 2*M, nc.width * 0.9) : W - 2*M, h = nc.height * w / nc.width;
       if(h > H - 2*M){ h = H - 2*M; w = nc.width * h / nc.height; }
-      if(y + h > H - M) newPage();
+      if(y + h > H - M) await newPage();
       c.drawImage(nc, M, y, w, h); y += h + 30;
-    });
-    sheetRows(it).forEach(r=>{ if(y + r.h > H - M) newPage(); r.draw(c, y); y += r.h; });
-  });
+      freeCanvas(nc);
+    }
+    delete it.noteCanvases;
+    for(const r of sheetRows(it)){ if(y + r.h > H - M) await newPage(); r.draw(c, y); y += r.h; }
+  }
+  await endPage();
+  freeCanvas(cv);
   return pages;
 }
+let sheetMeasure = null;   // zum Ausmessen der Wörter
 function sheetRows({text, shift, german, flat}){
   const {W, M, FONT} = SHEET, maxW = W - 2*M;
   const TEXT = `30px ${FONT}`, CHORD = `bold 26px ${FONT}`, LABEL = `bold 22px ${FONT}`;
-  const ctx = document.createElement('canvas').getContext('2d');
+  const ctx = sheetMeasure = sheetMeasure || newCanvas(1, 1)[1];
   const width = (str, font)=>{ ctx.font = font; return ctx.measureText(str).width; };
   // Zeilen in Zeichenbefehle zerlegen: {h, draw(ctx, y)}
   const rows = [];
@@ -2281,7 +2314,7 @@ function sheetRows({text, shift, german, flat}){
 // Liederheft für Gäste (Entscheid 18.12.2026): eine Liste als ein PDF mit Inhaltsverzeichnis, je Lied Text
 // (erste Version) und auf Wunsch die ersten Akkorde. Geht über das Teilen-Fenster in WhatsApp; jedes Handy
 // zeigt es ohne App an.
-async function songbookPdf({name, songs, withChords, withNotes, ordered}){
+async function songbookPdf({name, songs, withChords, withNotes, ordered}, onProgress = ()=>{}){
   // Je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde und Tonart (wie in der Liedansicht)
   const keyMap = loadJSON(LS_KEY, {}) || {}, hiddenMap = loadJSON(LS_SCORE_HIDDEN, {}) || {};
   const flat = songs.map(s=>({base: s, f: flatSong(s, loadSelection(s.id))}));
@@ -2299,37 +2332,52 @@ async function songbookPdf({name, songs, withChords, withNotes, ordered}){
     if(withNotes){
       // Gezeichnete Noten in der gewählten Tonart (ohne ausgeblendete Stimmen); sonst das Notenbild im Original
       if(f.musicxml){
-        const nKey = xmlKey(f.musicxml);
-        let xml = f.musicxml;
-        try{ xml = hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }catch(e){}
-        const label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
+        const nKey = xmlKey(f.musicxml), label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
         if(label) item.sub = [item.sub, tl('Noten in ') + label].filter(Boolean).join(' · ');
-        try{ item.notes = await musicXmlPages(xml, ''); }
-        catch(e){ if(f.scores) item.notes = f.scores; }
-      }else if(f.scores && f.scores.length) item.notes = f.scores;
-      // Weissen Rand abschneiden, damit kurze Noten nicht eine ganze Seite brauchen
-      if(item.notes){
-        item.noteCanvases = [];
-        for(const src of item.notes){
-          try{
-            const img = await loadImage(src), cv = document.createElement('canvas');
-            cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-            const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0);
-            item.noteCanvases.push(trimCanvas(cv));
-          }catch(e){}
-        }
-        item.notes = item.noteCanvases.map(cv=>cv.toDataURL('image/jpeg', 0.85));
+        item.xml = ()=>{
+          try{ return hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }
+          catch(e){ return f.musicxml; }
+        };
       }
+      item.scores = f.scores;
     }
     items.push(item);
   }
-  const pages = sheetPages(items, name);
-  const pdf = await scoresToPdf(pages.map(p=>p.toDataURL('image/jpeg', 0.8)));
+  if(items.some(it=>it.xml)) await loadOsmd();   // ohne Notenprogramm (kein Internet) gleich melden statt Noten still weglassen
+  // Immer nur die Noten eines Liedes offen halten: zeichnen, weissen Rand abschneiden, fürs HTML als Bild ablegen
+  const missing = [];
+  async function prepare(it, i){
+    await onProgress(i, items.length);
+    if(!it.xml && !(it.scores && it.scores.length)) return;
+    it.notes = []; it.noteCanvases = [];
+    const keep = async cv=>{
+      const t = trimCanvas(cv);
+      if(t===cv) return;   // leere Seite
+      it.noteCanvases.push(t);
+      it.notes.push(new Blob([await blobToDataUri((await canvasJpeg(t, 0.85)).jpg)]));
+    };
+    const drop = ()=>{ it.noteCanvases.forEach(freeCanvas); it.notes = []; it.noteCanvases = []; };
+    if(it.xml){
+      try{ await musicXmlPages(it.xml(), '', keep); return; }
+      catch(e){ drop(); }
+    }
+    try{
+      for(const src of it.scores || []){
+        const img = await loadImage(src), [cv, cx] = newCanvas(img.naturalWidth, img.naturalHeight);
+        cx.drawImage(img,0,0);
+        await keep(cv); freeCanvas(cv);
+      }
+    }catch(e){ drop(); }
+    if(!it.notes.length) missing.push(it.title);
+  }
+  const pages = await sheetPages(items, name, 0.8, prepare);
+  await onProgress(items.length, items.length);
   const base = `liederheft-${slugify(name) || 'lieder'}`;
-  return {name, count: items.length,
-    pdf: new File([pdf], base + '.pdf', {type: 'application/pdf'}),
-    html: new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})};
+  return {name, count: items.length, missing,
+    pdf: new File([pagesToPdf(pages)], base + '.pdf', {type: 'application/pdf'}),
+    html: new File(songbookHtml(name, items), base + '.html', {type: 'text/html'})};
 }
+// (Teile für eine Datei, die Notenbilder sind Blobs mit data-URI)
 // Dasselbe Liederheft als HTML-Seite zum Lesen auf dem Handy: ohne JavaScript (läuft auch in der Vorschau von
 // WhatsApp), Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS über der Silbe, hell/dunkel nach dem Handy.
 function songbookHtml(name, items){
@@ -2344,14 +2392,14 @@ function songbookHtml(name, items){
       : '<span class="w">' + w.map(p=>`<span class="s"><b>${p.chord ? esc(tr(p.chord)) : '&nbsp;'}</b>${esc(p.text || '') || '&nbsp;'}</span>`).join('') + '</span>').join('') + '</div>';
   };
   // Jedes Lied als aufklappbarer Abschnitt (<details>): Sprungmarken gehen in der WhatsApp-Vorschau nicht
-  const body = items.map((it,i)=>{
+  const body = items.flatMap((it,i)=>{
     tr = c=>transposeChord(c, it.shift, it.german, it.flat);
-    return `<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
+    return [`<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
       + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '')
-      + (it.notes || []).map(src=>`<img class="nt" src="${src}" alt="${esc(tl('Noten'))}">`).join('')
-      + it.text.split('\n').map(line).join('') + '</div></details>';
-  }).join('');
-  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      , ...(it.notes || []).flatMap(src=>['<img class="nt" src="', src, `" alt="${esc(tl('Noten'))}">`]),
+      it.text.split('\n').map(line).join('') + '</div></details>'];
+  });
+  return [`<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><style>
 :root{color-scheme:light dark;--fg:#111;--bg:#fff;--muted:#666;--chord:#b5532a;--lab:#2a6a7a;--line:#ddd}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--bg:#161a1c;--muted:#9aa;--chord:#f0a070;--lab:#7cc4d4;--line:#333}}
@@ -2375,7 +2423,7 @@ main{font-size:19px}#fs1:checked~main{font-size:16px}#fs3:checked~main{font-size
 @media print{details{break-before:page;border:0}.bar{display:none}}
 </style></head><body>${[1,2,3,4,5].map(i=>`<input type="radio" name="fs" class="fs" id="fs${i}"${i===2 ? ' checked' : ''}>`).join('')}<main>
 <h1>${esc(name)}</h1><div class="hint">${esc(tl('Lied antippen zum Öffnen, nochmals antippen zum Schliessen.'))}</div>
-<div class="bar">${esc(tl('Schrift'))} ${['A−','A','A+','A++','A+++'].map((t,i)=>`<label for="fs${i+1}">${t}</label>`).join('')}</div>${body}</main></body></html>`;
+<div class="bar">${esc(tl('Schrift'))} ${['A−','A','A+','A++','A+++'].map((t,i)=>`<label for="fs${i+1}">${t}</label>`).join('')}</div>`, ...body, '</main></body></html>'];
 }
 function SongbookDialog({book, onClose}){
   const [retry,setRetry] = useState(false);
@@ -2388,9 +2436,13 @@ function SongbookDialog({book, onClose}){
     <div className="overlay" onClick={book.busy ? undefined : onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
         {book.busy ? <React.Fragment><h3>{tl('Liederheft wird erstellt …')}</h3>
-          <p>{tl('„{0}“ – mit Noten kann das einige Sekunden dauern.', tn(book.name))}</p></React.Fragment> : <React.Fragment>
+          <p>{tl('„{0}“ – mit Noten dauert das bei vielen Liedern eine Weile. Bitte die App so lange offen lassen.', tn(book.name))}</p>
+          {book.total>0 && <React.Fragment><progress className="lib-progress" max={book.total} value={book.done} />
+            <p>{tl('{0} von {1}', book.done, book.total)}</p></React.Fragment>}
+          <div className="dialog-actions"><button className="btn btn-secondary" onClick={onClose}>{tl('Abbrechen')}</button></div></React.Fragment> : <React.Fragment>
         <h3>{tl('Liederheft ist bereit')}</h3>
         <p>{tl('„{0}“ ({1}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.', tn(book.name), lieder(book.count))}</p>
+        {book.missing.length>0 && <p className="danger-text">{tl('Die Noten liessen sich nicht zeichnen, diese Lieder sind ohne Noten im Heft: {0}', book.missing.join(', '))}</p>}
         <div className="picker-list">
           <div className="picker-item" onClick={()=>shareIt(book.html)}>{tl('📱 Zum Lesen auf dem Handy (HTML)')}<div className="artist">{tl('öffnet sich direkt in WhatsApp, Schrift verstellbar · {0}', mb(book.html))}</div></div>
           <div className="picker-item" onClick={()=>shareIt(book.pdf)}>{tl('🖨 Zum Ausdrucken (PDF)')}<div className="artist">{tl('A4-Seiten · {0}', mb(book.pdf))}</div></div>
@@ -6038,6 +6090,7 @@ function App(){
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
   const [songbook,setSongbook] = useState(null);
+  const songbookRun = useRef(null);   // laufendes Liederheft; „Abbrechen“ setzt es auf null
   const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
   const [libState,setLibState] = useState(LIB_START);   // Gemeinfreie Lieder: Sammlung, Filter, Suche
@@ -6298,9 +6351,13 @@ function App(){
     setShareSel(null);
     try{
       if(sel.book){
-        setSongbook({busy: true, name: sel.name});
-        try{ setSongbook(await songbookPdf(sel)); }
-        catch(e){ setSongbook(null); throw e; }
+        const run = songbookRun.current = {}, step = async (done, total)=>{
+          if(songbookRun.current!==run) throw new DOMException('abgebrochen', 'AbortError');
+          setSongbook({busy: true, name: sel.name, done, total});
+          await new Promise(r=>setTimeout(r));   // anzeigen lassen, Speicher freigeben
+        };
+        try{ await step(0, 0); const book = await songbookPdf(sel, step); if(songbookRun.current===run) setSongbook(book); }
+        catch(e){ if(e.name==='AbortError') return; setSongbook(null); throw e; }
       }
       else{
         const r = await shareSongs({...sel, collection});
@@ -6440,7 +6497,7 @@ function App(){
       {notice && <Confirm title={notice.title} message={notice.message} infoOnly confirmLabel="OK"
         onConfirm={()=>setNotice(null)} onCancel={()=>setNotice(null)} />}
       {shareSel && <ShareRights sel={shareSel} onShare={shareChosen} onClose={()=>setShareSel(null)} />}
-      {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
+      {songbook && <SongbookDialog book={songbook} onClose={()=>{ songbookRun.current = null; setSongbook(null); }} />}
       {saveError && <Confirm title={tl('Hat nicht geklappt')} message={saveError}
         confirmLabel="OK"
         onConfirm={()=>setSaveError('')}
