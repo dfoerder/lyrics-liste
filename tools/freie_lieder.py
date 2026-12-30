@@ -12,6 +12,8 @@ Je Lied entsteht dev/lieder/<sammlung>/<id>.json (eine ganz normale Lieder-Datei
 Angaben zum Stöbern (ohne Texte und Noten), damit die App nicht alles laden muss. Zusätzlich die Noten für MuseScore & Co.:
 dev/lieder/musicxml/<sammlung>/<id>[-<version>]-<arrangement>.musicxml, mit Urhebern, Rechten und Lizenz im Dateikopf.
 
+Dazu dev/lieder/klein/<sammlung>/<id>.json: dasselbe ohne Noten (Text und Akkorde), damit die App dafür nicht die grosse Datei holen muss.
+
 Urheber und Erscheinungsjahre stehen in tools/freie_lieder_angaben.tsv (eine Zeile je Lied und Version). Das Skript trägt sie bei
 jedem Lauf als `credits` in die Lieder ein; ändert sich etwas, bekommt das Lied einen neuen Textstand (`updated`). Was keine
 Quelle hat, heisst dort „unbekannt“, ungefähre Jahre „um …“, „vor …“ oder „spätestens …“ (Todesjahr oder frühester bekannter Druck).
@@ -203,6 +205,23 @@ def erste_zeile(song):
     return next((z for z in zeilen if z and not re.fullmatch(r'(strophe|refrain|chorus|vers|verse)?\s*\d*[.:]?', z, re.I)), '')
 
 
+def klein(song):
+    """Dasselbe Lied nur mit Text und Gitarrenakkorden, ohne Noten – für „Nur Text“ und „Text und Akkorde“ beim Laden in der App.
+    Vom ersten Arrangement mit Akkorden bleiben Name, Rechte und Urheber (der Vermerk gilt auch für die Akkorde), die Akkorde kommen
+    an die Version. partial: Es fehlt etwas, die App nimmt deshalb vorhandene Noten nicht weg und kann sie später ergänzen."""
+    versions = []
+    for v in song['versions']:
+        a = next((a for a in v.get('arrangements', []) if a.get('chords')), None)
+        chords = v.get('chords') or (a or {}).get('chords') or []
+        n = {k: x for k, x in v.items() if k not in ('arrangements', 'chords')}
+        if chords:
+            n['chords'] = chords
+            if a:
+                n['arrangements'] = [{k: a[k] for k in ('name', 'rights', 'credits') if a.get(k)}]
+        versions.append(n)
+    return {**song, 'partial': True, 'versions': versions}
+
+
 def katalog(zu):
     lieder, noten, tab, neu = [], set(), angaben(), 0
     jetzt = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -218,11 +237,13 @@ def katalog(zu):
             dump(datei, path)
             neu += 1
         noten.update(musicxml(s, sam))
+        kpath = os.path.join(OUT, 'klein', sam, sid + '.json')
+        dump({**datei, 'songs': [klein(s)]}, kpath)
         arr = [a for v in s['versions'] for a in v.get('arrangements', [])]
         namen = {a['name'] for a in arr}
         notes = ' '.join(r.get('note', '') for r in rechte(s))
         e = {'id': sid, 't': s['title'], 'w': s.get('writers', ''), 'f': erste_zeile(s), 's': sam, 'l': spr, 'th': themen,
-             'u': s.get('updated', ''), 'b': os.path.getsize(path)}
+             'u': s.get('updated', ''), 'b': os.path.getsize(path), 'k': os.path.getsize(kpath)}
         nr = re.search(r'Reformierten Gesangbuch Nr\.\s*(\d+)', notes)
         if nr:
             e['rg'] = int(nr[1])
@@ -242,6 +263,10 @@ def katalog(zu):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if zu.get(f[:-5], ('',))[0] != sam:
                 print('Nicht im Katalog:', sam + '/' + f)
+        d = os.path.join(OUT, 'klein', sam)
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if zu.get(f[:-5], ('',))[0] != sam:
+                print('Nicht im Katalog:', 'klein/' + sam + '/' + f)
         d = os.path.join(OUT, 'musicxml', sam)
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if os.path.join(d, f) not in noten:

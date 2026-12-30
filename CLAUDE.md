@@ -135,6 +135,11 @@ Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Lied, Suche (au
 Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. Je Sammlung eine Liste „… (gemeinfrei)“; `library`
 und `catalogIds` am Import: Lieder des Verzeichnisses werden untereinander nicht als ähnlich gemeldet. Der Service Worker
 speichert nur den Katalog, nicht die einzelnen Lieder.
+**Umfang beim Laden** (Entscheid 30.12.2026): `LibScope` „Nur Text“ | „Text + Akkorde“ | „Alles“ (`localStorage` `lyrics-laden-umfang`), auf der
+Seite, im Lied-Dialog und in der Rückfrage. Für die ersten zwei holt die App die kleinen Dateien `klein/<sammlung>/<id>.json` (ohne Noten,
+gebaut von `freie_lieder.py`; das Arrangement mit den Akkorden bleibt nur mit Rechten und Urhebern). So geladene Lieder tragen
+`partial: true` (als Version eines vorhandenen Liedes `from.partial`); `libLevels` erkennt daran, was fehlt, der Knopf heisst dann
+„Ergänzen“. Nie weniger laden, als schon auf dem Gerät ist (`scopeOf`).
 **Sammlungen** (Entscheid 29.12.2026): nur noch Deutsche/Englische Kirchenlieder, Deutsche/Englische Weihnachtslieder (samt Advent),
 Deutsche, Schweizer (alle Landessprachen) sowie Französische und italienische Volkslieder, ohne Untergruppen; Feines über den Filter
 Thema. Neujahrslieder sind Kirchenlieder. `migrateLibLists` stellt die Listen der alten Sammlungen auf den Geräten beim Start um.

@@ -3,6 +3,7 @@
 817 Lieder zum Laden in die App: deutsche und englische Kirchenlieder, deutsche und englische Weihnachtslieder, deutsche, Schweizer
 sowie französische und italienische Volkslieder.
 Je Lied eine Datei, `katalog.json` ist das Verzeichnis. Gebaut mit `tools/freie_lieder.py`.
+Im Ordner `klein` liegen dieselben Lieder ohne Noten (nur Text und Gitarrenakkorde), damit man auch nur das laden kann.
 
 ## Noten für MuseScore und andere Notenprogramme
 

@@ -594,6 +594,14 @@ const I18N = {
 "Sprache": ["Language", "Langue", "Lingua"],
 "Thema": ["Topic", "Thème", "Tema"],
 "Mit 2. Stimme": ["With 2nd voice", "Avec 2e voix", "Con 2ª voce"],
+"Was laden?": ["What to load?", "Que charger ?", "Cosa caricare?"],
+"Nur Text": ["Lyrics only", "Paroles seules", "Solo testo"],
+"Text + Akkorde": ["Lyrics + chords", "Paroles + accords", "Testo + accordi"],
+"Alles": ["Everything", "Tout", "Tutto"],
+"Alle {0} Lieder ergänzen": ["Complete all {0} songs", "Compléter les {0} chants", "Completa tutti i {0} canti"],
+"Ergänzen": ["Add the rest", "Compléter", "Completa"],
+"Schon alles da": ["Already on this device", "Tout est déjà là", "C’è già tutto"],
+"Diese Lieder sind in diesem Umfang schon auf dem Gerät.": ["These songs are already on this device in this form.", "Ces chants sont déjà sur cet appareil sous cette forme.", "Questi canti sono già su questo dispositivo in questa forma."],
 "Vierstimmig": ["Four parts", "À quatre voix", "A quattro voci"],
 "Noch nicht geladen": ["Not loaded yet", "Pas encore chargés", "Non ancora caricati"],
 "{0}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne Notensätze haben eine freie Lizenz, das steht beim Lied. Akkorde, zweite Stimmen und viele vierstimmige Sätze sind mit Hilfe von KI geschrieben.": ["{0}, all with sheet music and guitar chords. Lyrics and melodies are in the public domain. Some settings have a free licence, which is stated in the song. Chords, second voices and many four-part settings were written with the help of AI.", "{0}, tous avec partition et accords de guitare. Textes et mélodies sont dans le domaine public. Certaines harmonisations ont une licence libre, c’est indiqué dans le chant. Les accords, les deuxièmes voix et beaucoup d’harmonisations à quatre voix ont été écrits avec l’aide de l’IA.", "{0}, tutti con spartito e accordi per chitarra. Testi e melodie sono di pubblico dominio. Alcune armonizzazioni hanno una licenza libera, indicata nel canto. Accordi, seconde voci e molte armonizzazioni a quattro voci sono stati scritti con l’aiuto dell’IA."],
@@ -1049,6 +1057,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .lib-card{width:100%;text-align:left;font-size:1rem}
 .lib-card .title{white-space:normal;overflow:visible;text-align:left}
 .lib-all{width:100%;margin-bottom:.8rem}
+.lib-scope{margin-bottom:.8rem}
+.lib-scope .vp-label{display:block;margin-bottom:.35rem}
+.lib-scope .tag-cats{margin-bottom:0}
 .lib-get{flex:none;font-size:.8rem;padding:.45rem .7rem}
 .lib-have{flex:none;color:var(--accent-dark);font-weight:700;padding:.3rem .7rem}
 .lib-msg{font-size:.9rem;line-height:1.4;color:var(--accent-dark);background:var(--accent-bg);border-radius:.5rem;padding:.6rem .8rem;margin:0 0 .8rem}
@@ -1103,6 +1114,7 @@ const LS_SCORE_HIDDEN = 'lyrics-noten-stimmen';   // in den Noten ausgeblendete 
 // Darstellung: 'auto' (wie iPhone), 'hell', 'dunkel' – wird auch im <head> vor dem Zeichnen gelesen
 const LS_THEME = 'lyrics-darstellung';
 const THEMES = {auto: tl('Automatisch (wie iPhone)'), hell: tl('Immer hell'), dunkel: tl('Immer dunkel')};
+const LS_LIB_SCOPE = 'lyrics-laden-umfang';   // Gemeinfreie Lieder laden: 'text', 'akkorde' oder 'alles'
 const LS_LANG = 'lyrics-sprache';   // Sprache der Oberfläche: 'auto' (Gerät), de, en, fr, it – gelesen im <head>
 function applyTheme(mode){
   const el = document.documentElement;
@@ -1115,7 +1127,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-29-6';
+const APP_VERSION = '2026-12-30';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1550,7 +1562,7 @@ function parseVersion(v){
   if(str(v.writers)) out.writers = str(v.writers);
   const rights = parseRights(v.rights);
   if(rights) out.rights = rights;
-  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
+  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {}), ...(v.from.partial===true ? {partial: true} : {})};
   const credits = parseCredits(v.credits, CREDIT_KEYS);
   if(credits) out.credits = credits;
   if(Array.isArray(v.chords)) out.chords = parseChordVariants(v.chords, out.lyrics);
@@ -1755,6 +1767,12 @@ function splitImport(current, incoming, choice){
   const lists = (incoming.lists || []).map(l=>({...l, songIds: [...new Set(l.songIds.map(id=>match[id] || id))]}));
   return {rest: {...incoming, songs, lists}, merges};
 }
+// Was ein Lied enthält: 0 nur Text, 1 dazu Akkorde, 2 dazu Noten oder Übungsstimmen
+function contentLevel(versions){
+  const arrs = versions.flatMap(v=>v.arrangements || []);
+  return arrs.some(a=>a.musicxml || (a.scores && a.scores.length) || (a.voices && a.voices.length)) ? 2
+    : versions.some(v=>v.chords && v.chords.length) || arrs.some(a=>a.chords && a.chords.length) ? 1 : 0;
+}
 // Versionen von f an das Lied d anfügen. Kam dieselbe Version schon früher so dazu (from), wird sie erneuert, wenn die
 // Datei neuer ist und das Lied hier nicht seither bearbeitet wurde. → {song, added, updated}
 function addVersions(d, f){
@@ -1762,7 +1780,7 @@ function addVersions(d, f){
   const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.chords || [], v.arrangements || []]);
   let added = 0, updated = 0;
   f.versions.forEach(v=>{
-    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {})};
+    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {}), ...(f.partial ? {partial: true} : {})};
     const nv = {...v, from};
     const rights = v.rights || f.rights || (d.rights ? {status: 'unklar'} : null);
     if(rights) nv.rights = rights;
@@ -1771,7 +1789,9 @@ function addVersions(d, f){
     const i = versions.findIndex(x=>sameFrom(x.from, from));
     if(i>=0){
       const old = versions[i];
-      if(stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated))) return;
+      // Nur mit Text (und Akkorden) geladen, jetzt kommt mehr: ergänzen, solange der Text derselbe ist
+      const more = old.from.partial && contentLevel([v])>contentLevel([old]) && old.lyrics===v.lyrics;
+      if(!more && (stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated)))) return;
       versions[i] = {...(f.partial ? completeArrangements(nv, old) : nv), name: old.name};
       updated++;
       return;
@@ -2484,7 +2504,7 @@ const BACKUP_TYPE = 'lyrics-liste-backup', BACKUP_VERSION = 1;
 // Einstellungen, die mitkommen (Rohwerte aus localStorage). Neue Einstellungen hier ergänzen.
 function backupKeys(){
   return [LS_LANG, LS_FONT_SIZE, LS_FAV_CUSTOM, LS_SHOW_SCORES, LS_SHOW_CHORDS, LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_THEME, LS_AUSWAHL,
-    LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED];
+    LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED, LS_LIB_SCOPE];
 }
 // Davon je Lied gespeichert: {id: …} bzw. {id#Fassung: …}
 function backupSongKeys(){ return [LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_AUSWAHL]; }
@@ -5673,20 +5693,25 @@ async function loadLibCatalog(){
   }
   return libCatalog;
 }
-async function loadLibSong(e, signal){
-  const key = e.id + '|' + e.u;
-  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${e.s}/${e.id}.json`, signal));
+// Umfang beim Laden (Entscheid 30.12.2026): 0 nur Text, 1 Text und Akkorde, 2 alles. Für 0 und 1 gibt es kleine Dateien ohne
+// Noten (klein/…); so geladene Lieder tragen partial: true und lassen sich später ergänzen.
+const LIB_SCOPES = [['text', tl('Nur Text')], ['akkorde', tl('Text + Akkorde')], ['alles', tl('Alles')]];
+function loadLibScope(){ const i = LIB_SCOPES.findIndex(x=>x[0]===loadJSON(LS_LIB_SCOPE, 'alles')); return i<0 ? 2 : i; }
+function onlyText(song){ return {...song, partial: true, versions: song.versions.map(({chords, arrangements, ...v})=>v)}; }
+async function loadLibSong(e, signal, scope = 2){
+  const small = scope<2 && e.k, key = e.id + '|' + e.u + (small ? '|klein' : '');
+  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${small ? 'klein/' : ''}${e.s}/${e.id}.json`, signal));
   const song = parseCollection(libTexts.get(key)).songs[e.id];
   if(!song) throw new Error(tl('„{0}“ konnte nicht gelesen werden.', e.t));
-  return song;
+  return scope===0 ? onlyText(song) : song;
 }
-async function loadLibSongs(entries, onProgress, signal){
+async function loadLibSongs(entries, scopeOf, onProgress, signal){
   const songs = {}, queue = entries.slice();
   let done = 0;
   await Promise.all(Array.from({length: 8}, async ()=>{
     while(queue.length && !signal.aborted){
       const e = queue.shift();
-      try{ songs[e.id] = await loadLibSong(e, signal); }
+      try{ songs[e.id] = await loadLibSong(e, signal, scopeOf(e)); }
       catch(err){ queue.length = 0; throw err; }
       onProgress(++done);
     }
@@ -5733,12 +5758,20 @@ function libStates(coll, catalog){
   });
   return out;
 }
-function libSize(entries){
-  const mb = entries.reduce((n,e)=>n+e.b, 0) / 1e6;
+// Was vom Lied schon auf dem Gerät ist (0–2, wie contentLevel). Nur teilweise Geladenes (partial) lässt sich ergänzen,
+// was sonst fehlt, hat jemand selbst entfernt.
+function libLevels(coll){
+  const out = {}, level = (partial, versions)=>partial ? contentLevel(versions) : 2;
+  Object.values((coll && coll.songs) || {}).forEach(s=>(s.versions || []).forEach(v=>{ if(v.from) out[v.from.id] = level(v.from.partial, [v]); }));
+  Object.values((coll && coll.songs) || {}).forEach(s=>{ out[s.id] = level(s.partial, (s.versions || []).filter(v=>!v.from)); });
+  return out;
+}
+function libSize(entries, scopeOf){
+  const mb = entries.reduce((n,e)=>n + (scopeOf(e)<2 && e.k ? e.k : e.b), 0) / 1e6;
   return mb<1 ? tl('weniger als 1 MB') : tl('rund {0} MB', Math.round(mb));
 }
 
-function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
+function LibSongDialog({entry: e, catalog, state, need, scope, onScope, onLoad, onOpen, onClose}){
   const [song,setSong] = useState(null);
   const [error,setError] = useState('');
   useEffect(()=>{
@@ -5759,6 +5792,7 @@ function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
           <div>{tl('Themen: {0}', themes.join(', '))}</div>
           {names.length>0 && <div>{tl('Noten: {0}{1}', names.map(tn).join(', '), e.m.includes('akkorde') ? tl(' · mit Gitarrenakkorden') : '')}</div>}
         </div>
+        {(need || scope<2) && <LibScope scope={scope} onChange={onScope} />}
         {error && <p className="danger-text">{error}</p>}
         {!song && !error && <p>{tl('Text wird geladen…')}</p>}
         {song && <React.Fragment>
@@ -5778,10 +5812,20 @@ function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
         </React.Fragment>}
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onClose}>{tl('Schliessen')}</button>
-          {state && onOpen && <button className={'btn ' + (state==='have' ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>{tl('Öffnen')}</button>}
-          {state!=='have' && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? tl('Neuere Fassung laden') : tl('Laden')}</button>}
+          {state && onOpen && <button className={'btn ' + (!need ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>{tl('Öffnen')}</button>}
+          {need && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? tl('Neuere Fassung laden') : state ? tl('Ergänzen') : tl('Laden')}</button>}
         </div>
       </div>
+    </div>
+  );
+}
+
+function LibScope({scope, onChange}){
+  return (
+    <div className="lib-scope" role="radiogroup" aria-label={tl('Was laden?')}>
+      <span className="vp-label">{tl('Was laden?')}</span>
+      <div className="tag-cats">{LIB_SCOPES.map(([id, label], i)=>
+        <button key={id} role="radio" aria-checked={scope===i} className={'tag-chip' + (scope===i ? ' on' : '')} onClick={()=>onChange(i)}>{label}</button>)}</div>
     </div>
   );
 }
@@ -5808,6 +5852,12 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
   function loadCatalog(){ setError(''); loadLibCatalog().then(setCatalog).catch(e=>setError(e.message)); }
   useEffect(()=>{ if(!catalog) loadCatalog(); return ()=>{ ctlRef.current && ctlRef.current.abort(); }; },[]);
   const states = useMemo(()=>catalog ? libStates(collection, catalog) : {}, [collection, catalog]);
+  const levels = useMemo(()=>libLevels(collection), [collection]);
+  const [scope,setScopeState] = useState(loadLibScope);
+  function setScope(i){ setScopeState(i); onMessage(''); try{ localStorage.setItem(LS_LIB_SCOPE, JSON.stringify(LIB_SCOPES[i][0])); }catch(e){} }
+  // Nie weniger laden, als schon da ist; „need“ = neu, neuere Fassung oder es fehlt etwas vom gewählten Umfang
+  const scopeOf = e=>states[e.id] ? Math.max(scope, levels[e.id] || 0) : scope;
+  const need = e=>states[e.id]!=='have' || (levels[e.id] || 0)<scope;
   const index = useMemo(()=>catalog ? buildSearchIndex(catalog.lieder.map(e=>({id: e.id, title: e.t + (e.rg ? tl(' RG ') + e.rg : ''), writers: e.w, lyrics: e.f, entry: e}))) : [], [catalog]);
   const hits = useMemo(()=>f.q.trim() ? searchSongs(index, f.q).map(r=>r.song.entry) : null, [index, f.q]);
 
@@ -5825,7 +5875,7 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
     const ctl = ctlRef.current = new AbortController();
     setProgress({done: 0, total: entries.length});
     try{
-      const songs = await loadLibSongs(entries, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
+      const songs = await loadLibSongs(entries, scopeOf, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
       await onImport(libImport(collection, catalog, entries, songs), entries);
       libTexts.clear();
     }catch(e){ if(e.name!=='AbortError') setError(e.message || tl('Laden hat nicht geklappt.')); }
@@ -5840,11 +5890,11 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
   const sam = catalog.sammlungen.find(s=>s.id===f.s);
   const base = (hits || catalog.lieder).filter(e=>!f.s || e.s===f.s);
   const fits = (e, skip)=>(skip==='l' || !f.l || e.l===f.l) && (skip==='th' || !f.th || e.th.includes(f.th))
-    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || states[e.id]!=='have');
+    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || need(e));
   const shown = base.filter(e=>fits(e));
   if(!hits) shown.sort((a,b)=>a.t.localeCompare(b.t, 'de'));
   const options = (all, key, has)=>all.map(o=>({...o, n: base.filter(e=>fits(e, key) && has(e, o.id)).length})).filter(o=>o.n || o.id===f[key]);
-  const missing = shown.filter(e=>states[e.id]!=='have');
+  const missing = shown.filter(need);
   const showList = searching || filtered || !!sam;
   const chip = (key, label)=><button className={'tag-chip' + (f[key] ? ' on' : '')} aria-pressed={f[key]} onClick={()=>change({[key]: !f[key]})}>{label}</button>;
   const card = (key, name, list, onClick)=>{
@@ -5869,14 +5919,15 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
           <LibSelect label={tl('Thema')} all={tl('Alle')} options={options(catalog.themen, 'th', (e,id)=>e.th.includes(id))} value={f.th} onChange={th=>change({th})} />
         </div>
         <div className="tag-cats">{chip('zwei', tl('Mit 2. Stimme'))}{chip('chor', tl('Vierstimmig'))}{chip('neu', tl('Noch nicht geladen'))}</div>
+        <LibScope scope={scope} onChange={setScope} />
         {message && <div className="lib-msg" role="status">✓ {message}</div>}
         {error && <div className="lib-msg danger-text" role="alert">{error}</div>}
         {!showList && <React.Fragment>
           {catalog.sammlungen.map(s=>card(s.id, tk(s.name), catalog.lieder.filter(e=>e.s===s.id), ()=>go({s: s.id})))}
           <div className="hint">{tl('{0}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne Notensätze haben eine freie Lizenz, das steht beim Lied. Akkorde, zweite Stimmen und viele vierstimmige Sätze sind mit Hilfe von KI geschrieben.', lieder(catalog.lieder.length))}</div>
         </React.Fragment>}
-        {showList && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(missing)}>
-          {missing.length===shown.length ? (missing.length===1 ? tl('Dieses Lied laden') : tl('Alle {0} Lieder laden', missing.length)) : tl('{0} laden', missing.length===1 ? tl('Das fehlende Lied') : tl('Die {0} fehlenden Lieder', missing.length))}</button>}
+        {showList && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(shown)}>
+          {missing.length===shown.length ? (missing.length===1 ? tl('Dieses Lied laden') : missing.every(e=>states[e.id]==='have') ? tl('Alle {0} Lieder ergänzen', missing.length) : tl('Alle {0} Lieder laden', missing.length)) : tl('{0} laden', missing.length===1 ? tl('Das fehlende Lied') : tl('Die {0} fehlenden Lieder', missing.length))}</button>}
         {showList && <React.Fragment>
           {shown.length===0 ? <div className="empty">{tl('Kein Lied gefunden.')}</div> : <div className="hint">{lieder(shown.length)}</div>}
           <ul className="song-list">
@@ -5889,19 +5940,26 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
                     <span className="song-name">{e.t}</span>
                     <span className="artist">{[place, e.rg ? tl('RG ') + e.rg : '', ...(e.c || []), e.w].filter(Boolean).join(' · ') || e.f}</span>
                   </div>
-                  {st==='have' ? <span className="lib-have" title={tl('Auf diesem Gerät')} aria-label={tl('Auf diesem Gerät')}>✓</span>
-                    : <button className="btn btn-secondary lib-get" aria-label={tl('„{0}“ laden', e.t)} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? tl('Neuer') : tl('Laden')}</button>}
+                  {!need(e) ? <span className="lib-have" title={tl('Auf diesem Gerät')} aria-label={tl('Auf diesem Gerät')}>✓</span>
+                    : <button className="btn btn-secondary lib-get" aria-label={tl('„{0}“ laden', e.t)} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? tl('Neuer') : st ? tl('Ergänzen') : tl('Laden')}</button>}
                 </li>
               );
             })}
           </ul>
         </React.Fragment>}
       </div>
-      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} onLoad={()=>load([detail])}
+      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} need={need(detail)} scope={scope} onScope={setScope} onLoad={()=>load([detail])}
         onOpen={collection && collection.songs[detail.id] ? ()=>onOpenSong(detail.id) : null} onClose={()=>setDetail(null)} />}
-      {ask && <Confirm title={tl('{0} laden?', lieder(ask.length))}
-        message={tl('Sie brauchen {0} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.', libSize(ask))}
-        confirmLabel={tl('Laden')} onConfirm={()=>load(ask)} onCancel={()=>setAsk(null)} />}
+      {ask && (n=><div className="overlay" onClick={()=>setAsk(null)}><div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>{n.length ? tl('{0} laden?', lieder(n.length)) : tl('Schon alles da')}</h3>
+        <LibScope scope={scope} onChange={setScope} />
+        <p>{n.length ? tl('Sie brauchen {0} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.', libSize(n, scopeOf))
+          : tl('Diese Lieder sind in diesem Umfang schon auf dem Gerät.')}</p>
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={()=>setAsk(null)}>{tl('Abbrechen')}</button>
+          <button className="btn btn-primary" disabled={!n.length} onClick={()=>load(n)}>{tl('Laden')}</button>
+        </div>
+      </div></div>)(ask.filter(need))}
       {progress && <div className="overlay"><div className="dialog">
         <h3>{progress.done<progress.total ? tl('Lieder werden geladen…') : tl('Lieder werden gespeichert…')}</h3>
         <progress className="lib-progress" max={progress.total} value={progress.done} />
