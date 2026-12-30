@@ -1,6 +1,6 @@
 # Gemeinfreie Lieder
 
-808 Lieder zum Laden in die App: deutsche und englische Kirchenlieder, deutsche und englische Weihnachtslieder, deutsche, Schweizer
+817 Lieder zum Laden in die App: deutsche und englische Kirchenlieder, deutsche und englische Weihnachtslieder, deutsche, Schweizer
 sowie französische und italienische Volkslieder.
 Je Lied eine Datei, `katalog.json` ist das Verzeichnis. Gebaut mit `tools/freie_lieder.py`.
 
@@ -28,7 +28,7 @@ je mit dem Jahr der ersten Veröffentlichung. Die ganze Tabelle samt Quellen: [`
 
 Texte und Melodien sind nach unserer Prüfung in der Schweiz gemeinfrei (Urheber seit mehr als 70 Jahren tot oder
 überliefert). In anderen Ländern kann etwas anderes gelten. Quelle und Urheber stehen in jeder Datei unter `rights`.
-Zweite Stimmen, Gitarrenakkorde und die 418 so bezeichneten vierstimmigen Sätze sind mit Hilfe von KI neu gesetzt. Bei den Liedern aus dem Gemeinschaftsliederbuch (`gl-…`) stammen die
+Zweite Stimmen, Gitarrenakkorde und die 427 so bezeichneten vierstimmigen Sätze sind mit Hilfe von KI neu gesetzt. Bei den Liedern aus dem Gemeinschaftsliederbuch (`gl-…`) stammen die
 Akkorde aus dem [Cantara Songrepo](https://github.com/reckel-jm/cantara-songrepo) und sind vereinfacht.
 
 Einzelne Notensätze haben eine Lizenz. Der Vermerk steht beim Lied und muss beim Weitergeben erhalten bleiben:
@@ -40,6 +40,7 @@ Einzelne Notensätze haben eine Lizenz. Der Vermerk steht beim Lied und muss bei
   Melodie einzeln, zweite Stimme und Akkorde ergänzt.
 
 Weitere Quellen: Cantara Songrepo, freehymns, Novo Cântico, Wikimedia Commons, Cyber Hymnal, Open Hymnal Project, «Echoes of Grace», Hymnsinger, «Singen im Advent» (Musikpiraten),
-«A Collection of Christmas Carols», «Im Röseligarte», «Unsere Schweizerlieder», J.-B. Weckerlin und Liederprojekt.
+«A Collection of Christmas Carols», «Im Röseligarte», «Unsere Schweizerlieder», J.-B. Weckerlin, Liederprojekt, Allgemeines Deutsches Kommersbuch (Wikisource),
+Silchers «Volkslieder für vier Männerstimmen» und Wikipedia.
 
 Stimmt ein Vermerk nicht, bitte ein [Issue](https://github.com/dfoerder/lyrics-liste/issues) eröffnen.
