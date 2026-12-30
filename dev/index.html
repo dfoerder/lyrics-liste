@@ -594,6 +594,9 @@ const I18N = {
 "Sprache": ["Language", "Langue", "Lingua"],
 "Thema": ["Topic", "Thème", "Tema"],
 "Mit 2. Stimme": ["With 2nd voice", "Avec 2e voix", "Con 2ª voce"],
+"⬇ Akkorde und Noten nachladen": ["⬇ Load chords and sheet music", "⬇ Charger accords et partitions", "⬇ Carica accordi e spartiti"],
+"⬇ Noten nachladen": ["⬇ Load sheet music", "⬇ Charger les partitions", "⬇ Carica gli spartiti"],
+"Wird geladen …": ["Loading …", "Chargement …", "Caricamento …"],
 "Was laden?": ["What to load?", "Que charger ?", "Cosa caricare?"],
 "Nur Text": ["Lyrics only", "Paroles seules", "Solo testo"],
 "Text + Akkorde": ["Lyrics + chords", "Paroles + accords", "Testo + accordi"],
@@ -1127,7 +1130,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-30';
+const APP_VERSION = '2026-12-30-2';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -5260,7 +5263,7 @@ function selectionMediaKey(base, flat){
   return base.id + '#' + flat.versionName + '#' + (flat.arrangementName || '');
 }
 
-function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, onNotice, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, onNotice, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong, onLoadRest}){
   // Auswahl Version / Arrangement / Akkorde (nach Namen, je Lied auf dem Gerät gemerkt)
   const [sel,setSel] = useState(()=>loadSelection(baseSong.id));
   const song = useMemo(()=>flatSong(baseSong, sel), [baseSong, sel]);
@@ -5268,6 +5271,23 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   const curVersion = versions.find(v=>v.name===song.versionName) || versions[0] || {};
   const arrList = curVersion.arrangements || [];
   const chordList = chordVariantsOf(curVersion, arrList.find(a=>a.name===song.arrangementName));
+  // Aus dem Verzeichnis nur mit Text (und Akkorden) geladen: Rest direkt hier nachladen, sofern es das Lied dort gibt
+  const restId = curVersion.from ? (curVersion.from.partial ? curVersion.from.id : null) : baseSong.partial ? baseSong.id : null;
+  const restLevel = contentLevel([curVersion]);
+  const [restEntry,setRestEntry] = useState(null);
+  const [restBusy,setRestBusy] = useState(false);
+  useEffect(()=>{
+    let on = true;
+    setRestEntry(null);
+    if(restId && restLevel<2) loadLibCatalog().then(c=>on && setRestEntry(c.lieder.find(e=>e.id===restId) || null)).catch(()=>{});
+    return ()=>{ on = false; };
+  },[restId, restLevel]);
+  async function loadRest(){
+    setRestBusy(true);
+    try{ await onLoadRest(restEntry); setScoresVisible(true); }
+    catch(e){ onError(e.message || tl('Laden hat nicht geklappt.')); }
+    setRestBusy(false);
+  }
   // Einstellungen, die von den Stimmen abhängen, je Version/Arrangement getrennt merken
   const mediaKey = selectionMediaKey(baseSong, song);
   function choose(part, name){
@@ -5413,6 +5433,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
             {label: inLists.length ? tl('📋 Listen') : tl('+ Zu Liste hinzufügen'), sub: inLists.length ? tl('In: ') + inLists.join(', ') : '',
               onClick: ()=>setShowChooser(true)},
             {label: tl('🏷 Tags'), sub: tagNames.join(', '), onClick: ()=>setShowTags(true)},
+            restEntry && restLevel<2 && {label: restLevel===0 ? tl('⬇ Akkorde und Noten nachladen') : tl('⬇ Noten nachladen'), onClick: loadRest},
             versionHas.scores && {label: scoresVisible && hasScores ? tl('♪ Noten ausblenden') : tl('♪ Noten einblenden'), onClick: modeScores},
             versionHas.chords && {label: chordsShown ? tl('🎸 Akkorde ausblenden') : tl('🎸 Akkorde anzeigen'), onClick: modeChords},
             versionHas.voices && {label: practiceShown ? tl('♫ Stimmen üben schliessen') : tl('♫ Stimmen üben'), onClick: modePractice},
@@ -5474,6 +5495,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         {song.updated && <div className="text-stamp">{tl('Textstand {0}', formatStamp(song.updated))}</div>}
       </div>
       {showScores && <ScoreViewer scores={song.scores} title={song.title} onClose={()=>setShowScores(false)} />}
+      {restBusy && <div className="overlay"><div className="dialog"><p style={{margin:0}}>{tl('Wird geladen …')}</p></div></div>}
       {saving && <div className="overlay"><div className="dialog"><p style={{margin:0}}>{tl('Dateien werden vorbereitet{0} …', hasMxl ? tl(' – die Noten werden gezeichnet') : '')}</p></div></div>}
       {shareRetry && <Confirm title={tl('Dateien sind bereit')}
         message={tl('Das Vorbereiten hat etwas gedauert. Tippe auf „Teilen“, um die Dateien zu sichern oder zu senden.')}
@@ -6159,6 +6181,12 @@ function App(){
     if(a.conflicts.length || a.versions.length || similar) setPendingImport(data);
     else await confirmImport(data, [], []);
   }
+  // Aus der Liedansicht: ein nur teilweise geladenes Lied ergänzen (Listen bleiben, wie sie sind)
+  async function loadSongRest(entry){
+    const catalog = await loadLibCatalog(), song = await loadLibSong(entry, undefined, 2);
+    await importFromLibrary({...libImport(collRef.current, catalog, [entry], {[entry.id]: song}), lists: []});
+    setLibMsg('');
+  }
   async function createBackup(files){
     try{
       const r = await shareFiles(files || [backupFile({collection, myLists, favorites})], tl('Backup Lyrics-Liste'));
@@ -6363,7 +6391,7 @@ function App(){
       isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
       onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home'); }}
       fontIndex={fontIndex} onFontChange={changeFont}
-      onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} />;
+      onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} onLoadRest={loadSongRest} />;
   }
   else if(phase==='library'){
     view = <LibraryView collection={collection} state={libState} onState={setLibState} message={libMsg} onMessage={setLibMsg}

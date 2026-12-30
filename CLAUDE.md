@@ -139,7 +139,7 @@ speichert nur den Katalog, nicht die einzelnen Lieder.
 Seite, im Lied-Dialog und in der Rückfrage. Für die ersten zwei holt die App die kleinen Dateien `klein/<sammlung>/<id>.json` (ohne Noten,
 gebaut von `freie_lieder.py`; das Arrangement mit den Akkorden bleibt nur mit Rechten und Urhebern). So geladene Lieder tragen
 `partial: true` (als Version eines vorhandenen Liedes `from.partial`); `libLevels` erkennt daran, was fehlt, der Knopf heisst dann
-„Ergänzen“. Nie weniger laden, als schon auf dem Gerät ist (`scopeOf`).
+„Ergänzen“; in der Liedansicht ⋯ „Akkorde und Noten nachladen“ bzw. „Noten nachladen“ (`loadSongRest`). Nie weniger laden, als schon auf dem Gerät ist (`scopeOf`).
 **Sammlungen** (Entscheid 29.12.2026): nur noch Deutsche/Englische Kirchenlieder, Deutsche/Englische Weihnachtslieder (samt Advent),
 Deutsche, Schweizer (alle Landessprachen) sowie Französische und italienische Volkslieder, ohne Untergruppen; Feines über den Filter
 Thema. Neujahrslieder sind Kirchenlieder. `migrateLibLists` stellt die Listen der alten Sammlungen auf den Geräten beim Start um.
