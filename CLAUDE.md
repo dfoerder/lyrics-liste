@@ -82,6 +82,13 @@ und die Lieder sind nummeriert (`songNumbers`: Liste, Suche in der Liste, Liedti
 `songIds` behält die eigene Reihenfolge auch bei ausgeschalteter Option – wieder einschalten holt sie zurück. `custom` reist
 mit der Lieder-Datei und dem Backup mit; `sameList` vergleicht die Reihenfolge nur bei eigener Sortierung.
 
+**Strophen je Liste** (Entscheid 1.1.2027): Lied aus einer eigenen oder mitgeschickten Liste öffnen, ⋯ → „✂ Strophen auswählen“ (`PartsDialog`).
+Gespeichert an der Liste: `parts = {Lied-id: {v: Version, n: Anzahl Teile, off: [weggelassene Teile, ab 0]}}`, Teil = Block zwischen Leerzeilen
+(`splitParts`); das Lied bleibt ganz. `withParts` kürzt Text und Akkorde in Liedansicht (mit „Ganzes Lied zeigen“), Liste, Druck, Liederheft und
+Export der Liste; Noten, Üben, Bearbeiten und der Export aus dem Lied bleiben beim ganzen Lied. Passt Version oder Anzahl Teile nicht mehr, wird
+das ganze Lied gezeigt. Reist mit Lieder-Datei (`parseParts`), Backup und Listenkopie mit, zählt in `sameList`; Lied aus der Liste nehmen
+vergisst die Auswahl. Nicht bei Favoriten, Tags und „Alle Lieder“. `lieder.py` kennt `parts` nicht.
+
 **Rechte** (Entscheid 25.12.2026): `rights = {status?, note?}` am Lied (Text und Melodie) und getrennt an jedem Arrangement;
 `status` aus `RIGHTS` (gemeinfrei, geschuetzt, eigen, ki, erlaubnis, frei, unklar; gleich in `lieder.py`), `note` frei (© …, CCLI-Nr.).
 Eingabe im `SongEditor` (`RightsField`), Anzeige klein unter dem Liedtext. Zweck: wissen, welche Lieder man an wen weitergeben
