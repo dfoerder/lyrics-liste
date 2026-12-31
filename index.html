@@ -154,7 +154,9 @@ const I18N = {
 " MB": [" MB", " Mo", " MB"],
 "Liederheft: {0}": ["Songbook: {0}", "Carnet de chants : {0}", "Libretto: {0}"],
 "Liederheft wird erstellt …": ["Creating the songbook …", "Création du carnet de chants …", "Creazione del libretto …"],
-"„{0}“ – mit Noten kann das einige Sekunden dauern.": ["“{0}” – with sheet music this can take a few seconds.", "« {0} » – avec les partitions, cela peut prendre quelques secondes.", "«{0}» – con gli spartiti può durare qualche secondo."],
+"„{0}“ – mit Noten dauert das bei vielen Liedern eine Weile. Bitte die App so lange offen lassen.": ["“{0}” – with sheet music and many songs this takes a while. Please keep the app open.", "« {0} » – avec partitions et beaucoup de chants, cela prend un moment. Merci de laisser l’app ouverte.", "«{0}» – con spartiti e molti canti ci vuole un po’. Lascia aperta l’app nel frattempo."],
+"Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.": ["This device does not have enough memory. Please choose fewer songs at a time.", "La mémoire de l’appareil ne suffit pas. Merci de choisir moins de chants à la fois.", "La memoria del dispositivo non basta. Scegli meno canti alla volta."],
+"Die Noten liessen sich nicht zeichnen, diese Lieder sind ohne Noten im Heft: {0}": ["The sheet music could not be drawn; these songs are in the booklet without it: {0}", "Les partitions n’ont pas pu être dessinées ; ces chants sont dans le livret sans partition : {0}", "Non è stato possibile disegnare gli spartiti; questi canti sono nel libretto senza: {0}"],
 "Liederheft ist bereit": ["The songbook is ready", "Le carnet de chants est prêt", "Il libretto è pronto"],
 "„{0}“ ({1}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.": ["“{0}” ({1}). Which version would you like to send? Then choose WhatsApp and your guests in the share window. Send it only to people you sing with.", "« {0} » ({1}). Quelle version veux-tu envoyer ? Choisis ensuite WhatsApp et les invités dans la fenêtre de partage. Envoie-le seulement aux personnes avec qui vous chantez.", "«{0}» ({1}). Quale versione vuoi inviare? Poi scegli WhatsApp e gli ospiti nella finestra di condivisione. Invialo solo alle persone con cui cantate."],
 "📱 Zum Lesen auf dem Handy (HTML)": ["📱 To read on the phone (HTML)", "📱 À lire sur le téléphone (HTML)", "📱 Da leggere sul telefono (HTML)"],
@@ -594,6 +596,17 @@ const I18N = {
 "Sprache": ["Language", "Langue", "Lingua"],
 "Thema": ["Topic", "Thème", "Tema"],
 "Mit 2. Stimme": ["With 2nd voice", "Avec 2e voix", "Con 2ª voce"],
+"⬇ Akkorde und Noten nachladen": ["⬇ Load chords and sheet music", "⬇ Charger accords et partitions", "⬇ Carica accordi e spartiti"],
+"⬇ Noten nachladen": ["⬇ Load sheet music", "⬇ Charger les partitions", "⬇ Carica gli spartiti"],
+"Wird geladen …": ["Loading …", "Chargement …", "Caricamento …"],
+"Was laden?": ["What to load?", "Que charger ?", "Cosa caricare?"],
+"Nur Text": ["Lyrics only", "Paroles seules", "Solo testo"],
+"Text + Akkorde": ["Lyrics + chords", "Paroles + accords", "Testo + accordi"],
+"Alles": ["Everything", "Tout", "Tutto"],
+"Alle {0} Lieder ergänzen": ["Complete all {0} songs", "Compléter les {0} chants", "Completa tutti i {0} canti"],
+"Ergänzen": ["Add the rest", "Compléter", "Completa"],
+"Schon alles da": ["Already on this device", "Tout est déjà là", "C’è già tutto"],
+"Diese Lieder sind in diesem Umfang schon auf dem Gerät.": ["These songs are already on this device in this form.", "Ces chants sont déjà sur cet appareil sous cette forme.", "Questi canti sono già su questo dispositivo in questa forma."],
 "Vierstimmig": ["Four parts", "À quatre voix", "A quattro voci"],
 "Noch nicht geladen": ["Not loaded yet", "Pas encore chargés", "Non ancora caricati"],
 "{0}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne Notensätze haben eine freie Lizenz, das steht beim Lied. Akkorde, zweite Stimmen und viele vierstimmige Sätze sind mit Hilfe von KI geschrieben.": ["{0}, all with sheet music and guitar chords. Lyrics and melodies are in the public domain. Some settings have a free licence, which is stated in the song. Chords, second voices and many four-part settings were written with the help of AI.", "{0}, tous avec partition et accords de guitare. Textes et mélodies sont dans le domaine public. Certaines harmonisations ont une licence libre, c’est indiqué dans le chant. Les accords, les deuxièmes voix et beaucoup d’harmonisations à quatre voix ont été écrits avec l’aide de l’IA.", "{0}, tutti con spartito e accordi per chitarra. Testi e melodie sono di pubblico dominio. Alcune armonizzazioni hanno una licenza libera, indicata nel canto. Accordi, seconde voci e molte armonizzazioni a quattro voci sono stati scritti con l’aiuto dell’IA."],
@@ -1049,6 +1062,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .lib-card{width:100%;text-align:left;font-size:1rem}
 .lib-card .title{white-space:normal;overflow:visible;text-align:left}
 .lib-all{width:100%;margin-bottom:.8rem}
+.lib-scope{margin-bottom:.8rem}
+.lib-scope .vp-label{display:block;margin-bottom:.35rem}
+.lib-scope .tag-cats{margin-bottom:0}
 .lib-get{flex:none;font-size:.8rem;padding:.45rem .7rem}
 .lib-have{flex:none;color:var(--accent-dark);font-weight:700;padding:.3rem .7rem}
 .lib-msg{font-size:.9rem;line-height:1.4;color:var(--accent-dark);background:var(--accent-bg);border-radius:.5rem;padding:.6rem .8rem;margin:0 0 .8rem}
@@ -1103,6 +1119,7 @@ const LS_SCORE_HIDDEN = 'lyrics-noten-stimmen';   // in den Noten ausgeblendete 
 // Darstellung: 'auto' (wie iPhone), 'hell', 'dunkel' – wird auch im <head> vor dem Zeichnen gelesen
 const LS_THEME = 'lyrics-darstellung';
 const THEMES = {auto: tl('Automatisch (wie iPhone)'), hell: tl('Immer hell'), dunkel: tl('Immer dunkel')};
+const LS_LIB_SCOPE = 'lyrics-laden-umfang';   // Gemeinfreie Lieder laden: 'text', 'akkorde' oder 'alles'
 const LS_LANG = 'lyrics-sprache';   // Sprache der Oberfläche: 'auto' (Gerät), de, en, fr, it – gelesen im <head>
 function applyTheme(mode){
   const el = document.documentElement;
@@ -1115,7 +1132,7 @@ function applyTheme(mode){
 }
 // Bei jeder Änderung an der App auf das aktuelle Datum setzen (wird auf der Startseite angezeigt);
 // mehrere Änderungen am selben Tag: -2, -3, … anhängen
-const APP_VERSION = '2026-12-29-6';
+const APP_VERSION = '2026-12-30-3';
 
 const FONT_SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
 const DEFAULT_FONT_INDEX = 1;
@@ -1300,6 +1317,9 @@ function formatDate(value){
   return isNaN(d) ? value : d.toLocaleDateString(LANG==='de' ? 'de-DE' : LOCALE);
 }
 
+function blobToDataUri(blob){
+  return new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = ()=>rej(fr.error); fr.readAsDataURL(blob); });
+}
 function readFileAsText(file){
   return new Promise((resolve,reject)=>{
     const reader = new FileReader();
@@ -1550,7 +1570,7 @@ function parseVersion(v){
   if(str(v.writers)) out.writers = str(v.writers);
   const rights = parseRights(v.rights);
   if(rights) out.rights = rights;
-  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {})};
+  if(v.from && str(v.from.id)) out.from = {id: str(v.from.id), name: str(v.from.name) || DEFAULT_NAME, ...(str(v.from.updated) ? {updated: str(v.from.updated)} : {}), ...(v.from.partial===true ? {partial: true} : {})};
   const credits = parseCredits(v.credits, CREDIT_KEYS);
   if(credits) out.credits = credits;
   if(Array.isArray(v.chords)) out.chords = parseChordVariants(v.chords, out.lyrics);
@@ -1755,6 +1775,12 @@ function splitImport(current, incoming, choice){
   const lists = (incoming.lists || []).map(l=>({...l, songIds: [...new Set(l.songIds.map(id=>match[id] || id))]}));
   return {rest: {...incoming, songs, lists}, merges};
 }
+// Was ein Lied enthält: 0 nur Text, 1 dazu Akkorde, 2 dazu Noten oder Übungsstimmen
+function contentLevel(versions){
+  const arrs = versions.flatMap(v=>v.arrangements || []);
+  return arrs.some(a=>a.musicxml || (a.scores && a.scores.length) || (a.voices && a.voices.length)) ? 2
+    : versions.some(v=>v.chords && v.chords.length) || arrs.some(a=>a.chords && a.chords.length) ? 1 : 0;
+}
 // Versionen von f an das Lied d anfügen. Kam dieselbe Version schon früher so dazu (from), wird sie erneuert, wenn die
 // Datei neuer ist und das Lied hier nicht seither bearbeitet wurde. → {song, added, updated}
 function addVersions(d, f){
@@ -1762,7 +1788,7 @@ function addVersions(d, f){
   const content = ({name, performer, year, writers, rights, from, ...v})=>JSON.stringify([v.lyrics, v.link || '', v.chords || [], v.arrangements || []]);
   let added = 0, updated = 0;
   f.versions.forEach(v=>{
-    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {})};
+    const from = {id: f.id, name: v.name, ...(f.updated ? {updated: f.updated} : {}), ...(f.partial ? {partial: true} : {})};
     const nv = {...v, from};
     const rights = v.rights || f.rights || (d.rights ? {status: 'unklar'} : null);
     if(rights) nv.rights = rights;
@@ -1771,7 +1797,9 @@ function addVersions(d, f){
     const i = versions.findIndex(x=>sameFrom(x.from, from));
     if(i>=0){
       const old = versions[i];
-      if(stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated))) return;
+      // Nur mit Text (und Akkorden) geladen, jetzt kommt mehr: ergänzen, solange der Text derselbe ist
+      const more = old.from.partial && contentLevel([v])>contentLevel([old]) && old.lyrics===v.lyrics;
+      if(!more && (stampTime(f.updated)<=stampTime(old.from.updated) || (d.edited && stampTime(d.updated)>stampTime(f.updated)))) return;
       versions[i] = {...(f.partial ? completeArrangements(nv, old) : nv), name: old.name};
       updated++;
       return;
@@ -2095,18 +2123,43 @@ function voicesToMidi(voices){
   return buildMidi(first.division, [...conductor, ...noteTracks]);
 }
 
+// Zeichenflächen kosten viel Speicher (eine A4-Seite rund 8 MB), iOS erlaubt nur wenige hundert MB auf einmal und bricht sonst
+// ab. Deshalb jede Seite gleich als JPEG verpacken und die Fläche freigeben (Entscheid 30.12.2026).
+function newCanvas(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if(!ctx) throw new Error(tl('Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.'));
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  return [c, ctx];
+}
+function freeCanvas(c){ c.width = 0; c.height = 0; }
+// OSMD legt beim Zeichnen eigene grosse Flächen an (Abstände zwischen den Systemen) und lässt sie liegen – danach freigeben
+function freeAfter(draw){
+  const made = [], create = document.createElement;
+  document.createElement = function(...a){ const e = create.apply(this, a); if(e instanceof HTMLCanvasElement) made.push(e); return e; };
+  try{ return draw(); }
+  finally{ delete document.createElement; made.filter(c=>!c.isConnected && c.width*c.height>45000).forEach(freeCanvas); }
+}
+function canvasJpeg(c, quality){
+  return new Promise((res, rej)=>c.toBlob(b=>b ? res({w: c.width, h: c.height, jpg: b})
+    : rej(new Error(tl('Der Speicher des Geräts reicht nicht. Bitte weniger Lieder auf einmal wählen.'))), 'image/jpeg', quality));
+}
 // Notenbilder als ein PDF (je Bild eine Seite, 144 dpi) – ohne Bibliothek
 async function scoresToPdf(scores){
-  const imgs = [];
+  const pages = [];
   for(const src of scores){
-    const img = await new Promise((res, rej)=>{ const i = new Image(); i.onload = ()=>res(i); i.onerror = rej; i.src = src; });
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.drawImage(img,0,0);
-    imgs.push({w: c.width, h: c.height, jpg: dataUriToBytes(c.toDataURL('image/jpeg', 0.9))});
+    const img = await loadImage(src), [c, ctx] = newCanvas(img.naturalWidth, img.naturalHeight);
+    ctx.drawImage(img,0,0);
+    pages.push(await canvasJpeg(c, 0.9));
+    freeCanvas(c);
   }
+  return pagesToPdf(pages);
+}
+// pages = [{w, h, jpg: Blob}] → PDF als Blob
+function pagesToPdf(imgs){
   const enc = new TextEncoder(), chunks = [], offsets = [];
   let len = 0;
-  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const add = x=>{ const b = typeof x==='string' ? enc.encode(x) : x; chunks.push(b); len += b instanceof Blob ? b.size : b.length; };
   const obj = (n, body)=>{ offsets[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
   add('%PDF-1.4\n');
   const kids = imgs.map((_,i)=>`${3+3*i} 0 R`).join(' ');
@@ -2117,14 +2170,12 @@ async function scoresToPdf(scores){
     const content = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
     obj(pg, ()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${pg+2} 0 R >> >> /Contents ${pg+1} 0 R >>`));
     obj(pg+1, ()=>add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
-    obj(pg+2, ()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.length} >>\nstream\n`); add(im.jpg); add('\nendstream'); });
+    obj(pg+2, ()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpg.size} >>\nstream\n`); add(im.jpg); add('\nendstream'); });
   });
   const n = 3 + 3*imgs.length, xref = len;
   add(`xref\n0 ${n}\n0000000000 65535 f \n` + offsets.slice(1).map(o=>String(o).padStart(10,'0') + ' 00000 n \n').join(''));
   add(`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-  const out = new Uint8Array(len); let o = 0;
-  chunks.forEach(c=>{ out.set(c, o); o += c.length; });
-  return out;
+  return new Blob(chunks, {type: 'application/pdf'});
 }
 
 // MusicXML-Partitur als PDF (A4 hoch), gezeichnet wie in der Liedansicht: in der gewählten Tonart
@@ -2135,8 +2186,8 @@ function loadImage(src){
 async function musicXmlToPdf(xml, title){
   return scoresToPdf(await musicXmlPages(xml, title));
 }
-// Gezeichnete Partitur als Seitenbilder (JPEG, 1190 px breit = A4)
-async function musicXmlPages(xml, title){
+// Gezeichnete Partitur als Seitenbilder (JPEG, 1190 px breit = A4); use(canvas) kann etwas anderes daraus machen
+async function musicXmlPages(xml, title, use = cv=>cv.toDataURL('image/jpeg', 0.92)){
   const lib = await loadOsmd();
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const root = doc.documentElement;
@@ -2152,7 +2203,7 @@ async function musicXmlPages(xml, title){
       drawPartNames: false, drawMeasureNumbers: false
     });
     await osmd.load(new XMLSerializer().serializeToString(doc));
-    osmd.render();
+    freeAfter(()=>osmd.render());
     const pages = [];
     for(const svg of host.querySelectorAll('svg')){
       const box = svg.getBoundingClientRect();
@@ -2160,11 +2211,10 @@ async function musicXmlPages(xml, title){
       svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       svg.setAttribute('width', w); svg.setAttribute('height', h);
       const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)));
-      const c = document.createElement('canvas');
-      c.width = 1190; c.height = Math.round(1190 * h / w);   // 1190 px = 595 pt = A4-Breite in scoresToPdf
-      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+      const [c, ctx] = newCanvas(1190, Math.round(1190 * h / w));   // 1190 px = 595 pt = A4-Breite in pagesToPdf
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      pages.push(c.toDataURL('image/jpeg', 0.92));
+      pages.push(await use(c));
+      freeCanvas(c);
     }
     if(!pages.length) throw new Error(tl('Die Noten ergaben keine Seite.'));
     return pages;
@@ -2173,52 +2223,58 @@ async function musicXmlPages(xml, title){
 
 // Akkordblatt als PDF (A4 hoch), wie die Akkord-Ansicht: Akkorde in der gewählten Tonart über der
 // Silbe, Wörter brechen nie mittendrin. Gezeichnet auf Canvas (1190 px = 595 pt Breite), Seiten → scoresToPdf.
-function chordSheetToPdf({title, sub, text, shift, german, flat}){
-  return scoresToPdf(sheetPages([{title, sub, text, shift, german, flat}]).map(cv=>cv.toDataURL('image/jpeg', 0.92)));
+async function chordSheetToPdf({title, sub, text, shift, german, flat}){
+  return pagesToPdf(await sheetPages([{title, sub, text, shift, german, flat}], '', 0.92));
 }
-// Liedblätter als Canvas-Seiten (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
+// Liedblätter als JPEG-Seiten {w, h, jpg} (A4 bei 144 dpi). items = [{title, sub, text, shift, german, flat}], jedes Lied
 // beginnt auf einer neuen Seite; text = Liedtext, mit ChordPro-Akkorden („Her[E]bei“) über der Silbe.
 // toc = Titel eines Inhaltsverzeichnisses auf der ersten Seite (Liederheft).
 const SHEET = {W: 1190, H: 1684, M: 100, FONT: '-apple-system, "Helvetica Neue", Arial, sans-serif'};
-function sheetPages(items, toc){
+// prepare(it, i) läuft erst, wenn das Lied an der Reihe ist (Noten zeichnen → it.noteCanvases); danach werden sie freigegeben.
+async function sheetPages(items, toc, quality, prepare){
   const {W, H, M, FONT} = SHEET;
   const pages = [];
-  let c = null, y = 0;
-  const newPage = ()=>{
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0,0,W,H);
-    pages.push(cv); y = M;
-  };
+  const [cv, c] = newCanvas(W, H);   // eine Fläche für alle Seiten
+  let y = 0, open = false;
+  const endPage = async ()=>{ if(open) pages.push(await canvasJpeg(cv, quality)); open = false; };
+  const newPage = async ()=>{ await endPage(); c.fillStyle = '#fff'; c.fillRect(0,0,W,H); open = true; y = M; };
   if(toc){
-    newPage();
+    await newPage();
     c.fillStyle = '#111'; c.font = `bold 48px ${FONT}`; c.fillText(toc, M, y + 44); y += 90;
-    items.forEach((it, i)=>{
-      if(y + 46 > H - M){ newPage(); }
+    for(const [i, it] of items.entries()){
+      if(y + 46 > H - M) await newPage();
       c.font = `30px ${FONT}`; c.fillStyle = '#666'; c.fillText(String(i+1), M, y + 32);
       c.fillStyle = '#111'; c.fillText(it.title, M + 70, y + 32); y += 46;
-    });
+    }
   }
-  items.forEach((it, i)=>{
-    newPage();
+  for(const [i, it] of items.entries()){
+    if(prepare) await prepare(it, i);
+    await newPage();
     const title = toc ? `${i+1}. ${it.title}` : it.title;
     c.fillStyle = '#111'; c.font = `bold 44px ${FONT}`; c.fillText(title, M, y + 40); y += 60;
     if(it.sub){ c.fillStyle = '#666'; c.font = `26px ${FONT}`; c.fillText(it.sub, M, y + 24); y += 40; }
     y += 24;
     // Noten zuerst (zugeschnittene Seiten, auf Satzbreite), danach der Text
-    (it.noteCanvases || []).forEach(nc=>{
-      let w = W - 2*M, h = nc.height * w / nc.width;
+    for(const nc of it.noteCanvases || []){
+      // Gezeichnete Noten alle gleich gross, auch wenn die letzte Seite nur eine kurze Zeile hat
+      let w = it.xml ? Math.min(W - 2*M, nc.width * 0.9) : W - 2*M, h = nc.height * w / nc.width;
       if(h > H - 2*M){ h = H - 2*M; w = nc.width * h / nc.height; }
-      if(y + h > H - M) newPage();
+      if(y + h > H - M) await newPage();
       c.drawImage(nc, M, y, w, h); y += h + 30;
-    });
-    sheetRows(it).forEach(r=>{ if(y + r.h > H - M) newPage(); r.draw(c, y); y += r.h; });
-  });
+      freeCanvas(nc);
+    }
+    delete it.noteCanvases;
+    for(const r of sheetRows(it)){ if(y + r.h > H - M) await newPage(); r.draw(c, y); y += r.h; }
+  }
+  await endPage();
+  freeCanvas(cv);
   return pages;
 }
+let sheetMeasure = null;   // zum Ausmessen der Wörter
 function sheetRows({text, shift, german, flat}){
   const {W, M, FONT} = SHEET, maxW = W - 2*M;
   const TEXT = `30px ${FONT}`, CHORD = `bold 26px ${FONT}`, LABEL = `bold 22px ${FONT}`;
-  const ctx = document.createElement('canvas').getContext('2d');
+  const ctx = sheetMeasure = sheetMeasure || newCanvas(1, 1)[1];
   const width = (str, font)=>{ ctx.font = font; return ctx.measureText(str).width; };
   // Zeilen in Zeichenbefehle zerlegen: {h, draw(ctx, y)}
   const rows = [];
@@ -2258,7 +2314,7 @@ function sheetRows({text, shift, german, flat}){
 // Liederheft für Gäste (Entscheid 18.12.2026): eine Liste als ein PDF mit Inhaltsverzeichnis, je Lied Text
 // (erste Version) und auf Wunsch die ersten Akkorde. Geht über das Teilen-Fenster in WhatsApp; jedes Handy
 // zeigt es ohne App an.
-async function songbookPdf({name, songs, withChords, withNotes, ordered}){
+async function songbookPdf({name, songs, withChords, withNotes, ordered}, onProgress = ()=>{}){
   // Je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde und Tonart (wie in der Liedansicht)
   const keyMap = loadJSON(LS_KEY, {}) || {}, hiddenMap = loadJSON(LS_SCORE_HIDDEN, {}) || {};
   const flat = songs.map(s=>({base: s, f: flatSong(s, loadSelection(s.id))}));
@@ -2276,37 +2332,52 @@ async function songbookPdf({name, songs, withChords, withNotes, ordered}){
     if(withNotes){
       // Gezeichnete Noten in der gewählten Tonart (ohne ausgeblendete Stimmen); sonst das Notenbild im Original
       if(f.musicxml){
-        const nKey = xmlKey(f.musicxml);
-        let xml = f.musicxml;
-        try{ xml = hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }catch(e){}
-        const label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
+        const nKey = xmlKey(f.musicxml), label = nKey ? keyLabel(target===null ? nKey : {pc: target, minor: nKey.minor}) : '';
         if(label) item.sub = [item.sub, tl('Noten in ') + label].filter(Boolean).join(' · ');
-        try{ item.notes = await musicXmlPages(xml, ''); }
-        catch(e){ if(f.scores) item.notes = f.scores; }
-      }else if(f.scores && f.scores.length) item.notes = f.scores;
-      // Weissen Rand abschneiden, damit kurze Noten nicht eine ganze Seite brauchen
-      if(item.notes){
-        item.noteCanvases = [];
-        for(const src of item.notes){
-          try{
-            const img = await loadImage(src), cv = document.createElement('canvas');
-            cv.width = img.naturalWidth; cv.height = img.naturalHeight;
-            const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img,0,0);
-            item.noteCanvases.push(trimCanvas(cv));
-          }catch(e){}
-        }
-        item.notes = item.noteCanvases.map(cv=>cv.toDataURL('image/jpeg', 0.85));
+        item.xml = ()=>{
+          try{ return hideXmlVoices(transposeXml(f.musicxml, shiftTo(nKey, target)), hiddenMap[selectionMediaKey(base, f)] || []); }
+          catch(e){ return f.musicxml; }
+        };
       }
+      item.scores = f.scores;
     }
     items.push(item);
   }
-  const pages = sheetPages(items, name);
-  const pdf = await scoresToPdf(pages.map(p=>p.toDataURL('image/jpeg', 0.8)));
+  if(items.some(it=>it.xml)) await loadOsmd();   // ohne Notenprogramm (kein Internet) gleich melden statt Noten still weglassen
+  // Immer nur die Noten eines Liedes offen halten: zeichnen, weissen Rand abschneiden, fürs HTML als Bild ablegen
+  const missing = [];
+  async function prepare(it, i){
+    await onProgress(i, items.length);
+    if(!it.xml && !(it.scores && it.scores.length)) return;
+    it.notes = []; it.noteCanvases = [];
+    const keep = async cv=>{
+      const t = trimCanvas(cv);
+      if(t===cv) return;   // leere Seite
+      it.noteCanvases.push(t);
+      it.notes.push(new Blob([await blobToDataUri((await canvasJpeg(t, 0.85)).jpg)]));
+    };
+    const drop = ()=>{ it.noteCanvases.forEach(freeCanvas); it.notes = []; it.noteCanvases = []; };
+    if(it.xml){
+      try{ await musicXmlPages(it.xml(), '', keep); return; }
+      catch(e){ drop(); }
+    }
+    try{
+      for(const src of it.scores || []){
+        const img = await loadImage(src), [cv, cx] = newCanvas(img.naturalWidth, img.naturalHeight);
+        cx.drawImage(img,0,0);
+        await keep(cv); freeCanvas(cv);
+      }
+    }catch(e){ drop(); }
+    if(!it.notes.length) missing.push(it.title);
+  }
+  const pages = await sheetPages(items, name, 0.8, prepare);
+  await onProgress(items.length, items.length);
   const base = `liederheft-${slugify(name) || 'lieder'}`;
-  return {name, count: items.length,
-    pdf: new File([pdf], base + '.pdf', {type: 'application/pdf'}),
-    html: new File([songbookHtml(name, items)], base + '.html', {type: 'text/html'})};
+  return {name, count: items.length, missing,
+    pdf: new File([pagesToPdf(pages)], base + '.pdf', {type: 'application/pdf'}),
+    html: new File(songbookHtml(name, items), base + '.html', {type: 'text/html'})};
 }
+// (Teile für eine Datei, die Notenbilder sind Blobs mit data-URI)
 // Dasselbe Liederheft als HTML-Seite zum Lesen auf dem Handy: ohne JavaScript (läuft auch in der Vorschau von
 // WhatsApp), Inhaltsverzeichnis mit Sprungmarken, Akkorde per CSS über der Silbe, hell/dunkel nach dem Handy.
 function songbookHtml(name, items){
@@ -2321,14 +2392,14 @@ function songbookHtml(name, items){
       : '<span class="w">' + w.map(p=>`<span class="s"><b>${p.chord ? esc(tr(p.chord)) : '&nbsp;'}</b>${esc(p.text || '') || '&nbsp;'}</span>`).join('') + '</span>').join('') + '</div>';
   };
   // Jedes Lied als aufklappbarer Abschnitt (<details>): Sprungmarken gehen in der WhatsApp-Vorschau nicht
-  const body = items.map((it,i)=>{
+  const body = items.flatMap((it,i)=>{
     tr = c=>transposeChord(c, it.shift, it.german, it.flat);
-    return `<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
+    return [`<details><summary><span class="n">${i+1}</span>${esc(it.title)}</summary><div class="song">`
       + (it.sub ? `<div class="sub">${esc(it.sub)}</div>` : '')
-      + (it.notes || []).map(src=>`<img class="nt" src="${src}" alt="${esc(tl('Noten'))}">`).join('')
-      + it.text.split('\n').map(line).join('') + '</div></details>';
-  }).join('');
-  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      , ...(it.notes || []).flatMap(src=>['<img class="nt" src="', src, `" alt="${esc(tl('Noten'))}">`]),
+      it.text.split('\n').map(line).join('') + '</div></details>'];
+  });
+  return [`<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(name)}</title><style>
 :root{color-scheme:light dark;--fg:#111;--bg:#fff;--muted:#666;--chord:#b5532a;--lab:#2a6a7a;--line:#ddd}
 @media (prefers-color-scheme:dark){:root{--fg:#eee;--bg:#161a1c;--muted:#9aa;--chord:#f0a070;--lab:#7cc4d4;--line:#333}}
@@ -2352,7 +2423,7 @@ main{font-size:19px}#fs1:checked~main{font-size:16px}#fs3:checked~main{font-size
 @media print{details{break-before:page;border:0}.bar{display:none}}
 </style></head><body>${[1,2,3,4,5].map(i=>`<input type="radio" name="fs" class="fs" id="fs${i}"${i===2 ? ' checked' : ''}>`).join('')}<main>
 <h1>${esc(name)}</h1><div class="hint">${esc(tl('Lied antippen zum Öffnen, nochmals antippen zum Schliessen.'))}</div>
-<div class="bar">${esc(tl('Schrift'))} ${['A−','A','A+','A++','A+++'].map((t,i)=>`<label for="fs${i+1}">${t}</label>`).join('')}</div>${body}</main></body></html>`;
+<div class="bar">${esc(tl('Schrift'))} ${['A−','A','A+','A++','A+++'].map((t,i)=>`<label for="fs${i+1}">${t}</label>`).join('')}</div>`, ...body, '</main></body></html>'];
 }
 function SongbookDialog({book, onClose}){
   const [retry,setRetry] = useState(false);
@@ -2365,9 +2436,13 @@ function SongbookDialog({book, onClose}){
     <div className="overlay" onClick={book.busy ? undefined : onClose}>
       <div className="dialog" onClick={e=>e.stopPropagation()}>
         {book.busy ? <React.Fragment><h3>{tl('Liederheft wird erstellt …')}</h3>
-          <p>{tl('„{0}“ – mit Noten kann das einige Sekunden dauern.', tn(book.name))}</p></React.Fragment> : <React.Fragment>
+          <p>{tl('„{0}“ – mit Noten dauert das bei vielen Liedern eine Weile. Bitte die App so lange offen lassen.', tn(book.name))}</p>
+          {book.total>0 && <React.Fragment><progress className="lib-progress" max={book.total} value={book.done} />
+            <p>{tl('{0} von {1}', book.done, book.total)}</p></React.Fragment>}
+          <div className="dialog-actions"><button className="btn btn-secondary" onClick={onClose}>{tl('Abbrechen')}</button></div></React.Fragment> : <React.Fragment>
         <h3>{tl('Liederheft ist bereit')}</h3>
         <p>{tl('„{0}“ ({1}). Welche Fassung möchtest du schicken? Danach im Teilen-Fenster WhatsApp und die Gäste wählen. Schick es nur an Leute, mit denen ihr singt.', tn(book.name), lieder(book.count))}</p>
+        {book.missing.length>0 && <p className="danger-text">{tl('Die Noten liessen sich nicht zeichnen, diese Lieder sind ohne Noten im Heft: {0}', book.missing.join(', '))}</p>}
         <div className="picker-list">
           <div className="picker-item" onClick={()=>shareIt(book.html)}>{tl('📱 Zum Lesen auf dem Handy (HTML)')}<div className="artist">{tl('öffnet sich direkt in WhatsApp, Schrift verstellbar · {0}', mb(book.html))}</div></div>
           <div className="picker-item" onClick={()=>shareIt(book.pdf)}>{tl('🖨 Zum Ausdrucken (PDF)')}<div className="artist">{tl('A4-Seiten · {0}', mb(book.pdf))}</div></div>
@@ -2484,7 +2559,7 @@ const BACKUP_TYPE = 'lyrics-liste-backup', BACKUP_VERSION = 1;
 // Einstellungen, die mitkommen (Rohwerte aus localStorage). Neue Einstellungen hier ergänzen.
 function backupKeys(){
   return [LS_LANG, LS_FONT_SIZE, LS_FAV_CUSTOM, LS_SHOW_SCORES, LS_SHOW_CHORDS, LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_THEME, LS_AUSWAHL,
-    LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED];
+    LS_MIX, LS_MIX_FOLLOW, LS_JUST, LS_KLANG, LS_TAG_SEED, LS_LIB_SCOPE];
 }
 // Davon je Lied gespeichert: {id: …} bzw. {id#Fassung: …}
 function backupSongKeys(){ return [LS_KEY, LS_FASSUNG, LS_SCORE_HIDDEN, LS_AUSWAHL]; }
@@ -5240,7 +5315,7 @@ function selectionMediaKey(base, flat){
   return base.id + '#' + flat.versionName + '#' + (flat.arrangementName || '');
 }
 
-function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, onNotice, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong}){
+function SongView({number, song: baseSong, collection, tagActions, myLists, onSaveSong, onDeleteSong, onShare, onError, onNotice, isFavorite, onToggleFavorite, onBack, fontIndex, onFontChange, onToggleList, onCreateListWithSong, onLoadRest}){
   // Auswahl Version / Arrangement / Akkorde (nach Namen, je Lied auf dem Gerät gemerkt)
   const [sel,setSel] = useState(()=>loadSelection(baseSong.id));
   const song = useMemo(()=>flatSong(baseSong, sel), [baseSong, sel]);
@@ -5248,6 +5323,23 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
   const curVersion = versions.find(v=>v.name===song.versionName) || versions[0] || {};
   const arrList = curVersion.arrangements || [];
   const chordList = chordVariantsOf(curVersion, arrList.find(a=>a.name===song.arrangementName));
+  // Aus dem Verzeichnis nur mit Text (und Akkorden) geladen: Rest direkt hier nachladen, sofern es das Lied dort gibt
+  const restId = curVersion.from ? (curVersion.from.partial ? curVersion.from.id : null) : baseSong.partial ? baseSong.id : null;
+  const restLevel = contentLevel([curVersion]);
+  const [restEntry,setRestEntry] = useState(null);
+  const [restBusy,setRestBusy] = useState(false);
+  useEffect(()=>{
+    let on = true;
+    setRestEntry(null);
+    if(restId && restLevel<2) loadLibCatalog().then(c=>on && setRestEntry(c.lieder.find(e=>e.id===restId) || null)).catch(()=>{});
+    return ()=>{ on = false; };
+  },[restId, restLevel]);
+  async function loadRest(){
+    setRestBusy(true);
+    try{ await onLoadRest(restEntry); setScoresVisible(true); }
+    catch(e){ onError(e.message || tl('Laden hat nicht geklappt.')); }
+    setRestBusy(false);
+  }
   // Einstellungen, die von den Stimmen abhängen, je Version/Arrangement getrennt merken
   const mediaKey = selectionMediaKey(baseSong, song);
   function choose(part, name){
@@ -5393,6 +5485,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
             {label: inLists.length ? tl('📋 Listen') : tl('+ Zu Liste hinzufügen'), sub: inLists.length ? tl('In: ') + inLists.join(', ') : '',
               onClick: ()=>setShowChooser(true)},
             {label: tl('🏷 Tags'), sub: tagNames.join(', '), onClick: ()=>setShowTags(true)},
+            restEntry && restLevel<2 && {label: restLevel===0 ? tl('⬇ Akkorde und Noten nachladen') : tl('⬇ Noten nachladen'), onClick: loadRest},
             versionHas.scores && {label: scoresVisible && hasScores ? tl('♪ Noten ausblenden') : tl('♪ Noten einblenden'), onClick: modeScores},
             versionHas.chords && {label: chordsShown ? tl('🎸 Akkorde ausblenden') : tl('🎸 Akkorde anzeigen'), onClick: modeChords},
             versionHas.voices && {label: practiceShown ? tl('♫ Stimmen üben schliessen') : tl('♫ Stimmen üben'), onClick: modePractice},
@@ -5454,6 +5547,7 @@ function SongView({number, song: baseSong, collection, tagActions, myLists, onSa
         {song.updated && <div className="text-stamp">{tl('Textstand {0}', formatStamp(song.updated))}</div>}
       </div>
       {showScores && <ScoreViewer scores={song.scores} title={song.title} onClose={()=>setShowScores(false)} />}
+      {restBusy && <div className="overlay"><div className="dialog"><p style={{margin:0}}>{tl('Wird geladen …')}</p></div></div>}
       {saving && <div className="overlay"><div className="dialog"><p style={{margin:0}}>{tl('Dateien werden vorbereitet{0} …', hasMxl ? tl(' – die Noten werden gezeichnet') : '')}</p></div></div>}
       {shareRetry && <Confirm title={tl('Dateien sind bereit')}
         message={tl('Das Vorbereiten hat etwas gedauert. Tippe auf „Teilen“, um die Dateien zu sichern oder zu senden.')}
@@ -5673,20 +5767,25 @@ async function loadLibCatalog(){
   }
   return libCatalog;
 }
-async function loadLibSong(e, signal){
-  const key = e.id + '|' + e.u;
-  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${e.s}/${e.id}.json`, signal));
+// Umfang beim Laden (Entscheid 30.12.2026): 0 nur Text, 1 Text und Akkorde, 2 alles. Für 0 und 1 gibt es kleine Dateien ohne
+// Noten (klein/…); so geladene Lieder tragen partial: true und lassen sich später ergänzen.
+const LIB_SCOPES = [['text', tl('Nur Text')], ['akkorde', tl('Text + Akkorde')], ['alles', tl('Alles')]];
+function loadLibScope(){ const i = LIB_SCOPES.findIndex(x=>x[0]===loadJSON(LS_LIB_SCOPE, 'alles')); return i<0 ? 2 : i; }
+function onlyText(song){ return {...song, partial: true, versions: song.versions.map(({chords, arrangements, ...v})=>v)}; }
+async function loadLibSong(e, signal, scope = 2){
+  const small = scope<2 && e.k, key = e.id + '|' + e.u + (small ? '|klein' : '');
+  if(!libTexts.has(key)) libTexts.set(key, await libFetch(`${small ? 'klein/' : ''}${e.s}/${e.id}.json`, signal));
   const song = parseCollection(libTexts.get(key)).songs[e.id];
   if(!song) throw new Error(tl('„{0}“ konnte nicht gelesen werden.', e.t));
-  return song;
+  return scope===0 ? onlyText(song) : song;
 }
-async function loadLibSongs(entries, onProgress, signal){
+async function loadLibSongs(entries, scopeOf, onProgress, signal){
   const songs = {}, queue = entries.slice();
   let done = 0;
   await Promise.all(Array.from({length: 8}, async ()=>{
     while(queue.length && !signal.aborted){
       const e = queue.shift();
-      try{ songs[e.id] = await loadLibSong(e, signal); }
+      try{ songs[e.id] = await loadLibSong(e, signal, scopeOf(e)); }
       catch(err){ queue.length = 0; throw err; }
       onProgress(++done);
     }
@@ -5733,12 +5832,20 @@ function libStates(coll, catalog){
   });
   return out;
 }
-function libSize(entries){
-  const mb = entries.reduce((n,e)=>n+e.b, 0) / 1e6;
+// Was vom Lied schon auf dem Gerät ist (0–2, wie contentLevel). Nur teilweise Geladenes (partial) lässt sich ergänzen,
+// was sonst fehlt, hat jemand selbst entfernt.
+function libLevels(coll){
+  const out = {}, level = (partial, versions)=>partial ? contentLevel(versions) : 2;
+  Object.values((coll && coll.songs) || {}).forEach(s=>(s.versions || []).forEach(v=>{ if(v.from) out[v.from.id] = level(v.from.partial, [v]); }));
+  Object.values((coll && coll.songs) || {}).forEach(s=>{ out[s.id] = level(s.partial, (s.versions || []).filter(v=>!v.from)); });
+  return out;
+}
+function libSize(entries, scopeOf){
+  const mb = entries.reduce((n,e)=>n + (scopeOf(e)<2 && e.k ? e.k : e.b), 0) / 1e6;
   return mb<1 ? tl('weniger als 1 MB') : tl('rund {0} MB', Math.round(mb));
 }
 
-function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
+function LibSongDialog({entry: e, catalog, state, need, scope, onScope, onLoad, onOpen, onClose}){
   const [song,setSong] = useState(null);
   const [error,setError] = useState('');
   useEffect(()=>{
@@ -5759,6 +5866,7 @@ function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
           <div>{tl('Themen: {0}', themes.join(', '))}</div>
           {names.length>0 && <div>{tl('Noten: {0}{1}', names.map(tn).join(', '), e.m.includes('akkorde') ? tl(' · mit Gitarrenakkorden') : '')}</div>}
         </div>
+        {(need || scope<2) && <LibScope scope={scope} onChange={onScope} />}
         {error && <p className="danger-text">{error}</p>}
         {!song && !error && <p>{tl('Text wird geladen…')}</p>}
         {song && <React.Fragment>
@@ -5778,10 +5886,20 @@ function LibSongDialog({entry: e, catalog, state, onLoad, onOpen, onClose}){
         </React.Fragment>}
         <div className="dialog-actions">
           <button className="btn btn-secondary" onClick={onClose}>{tl('Schliessen')}</button>
-          {state && onOpen && <button className={'btn ' + (state==='have' ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>{tl('Öffnen')}</button>}
-          {state!=='have' && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? tl('Neuere Fassung laden') : tl('Laden')}</button>}
+          {state && onOpen && <button className={'btn ' + (!need ? 'btn-primary' : 'btn-secondary')} onClick={onOpen}>{tl('Öffnen')}</button>}
+          {need && <button className="btn btn-primary" onClick={onLoad}>{state==='old' ? tl('Neuere Fassung laden') : state ? tl('Ergänzen') : tl('Laden')}</button>}
         </div>
       </div>
+    </div>
+  );
+}
+
+function LibScope({scope, onChange}){
+  return (
+    <div className="lib-scope" role="radiogroup" aria-label={tl('Was laden?')}>
+      <span className="vp-label">{tl('Was laden?')}</span>
+      <div className="tag-cats">{LIB_SCOPES.map(([id, label], i)=>
+        <button key={id} role="radio" aria-checked={scope===i} className={'tag-chip' + (scope===i ? ' on' : '')} onClick={()=>onChange(i)}>{label}</button>)}</div>
     </div>
   );
 }
@@ -5808,6 +5926,12 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
   function loadCatalog(){ setError(''); loadLibCatalog().then(setCatalog).catch(e=>setError(e.message)); }
   useEffect(()=>{ if(!catalog) loadCatalog(); return ()=>{ ctlRef.current && ctlRef.current.abort(); }; },[]);
   const states = useMemo(()=>catalog ? libStates(collection, catalog) : {}, [collection, catalog]);
+  const levels = useMemo(()=>libLevels(collection), [collection]);
+  const [scope,setScopeState] = useState(loadLibScope);
+  function setScope(i){ setScopeState(i); onMessage(''); try{ localStorage.setItem(LS_LIB_SCOPE, JSON.stringify(LIB_SCOPES[i][0])); }catch(e){} }
+  // Nie weniger laden, als schon da ist; „need“ = neu, neuere Fassung oder es fehlt etwas vom gewählten Umfang
+  const scopeOf = e=>states[e.id] ? Math.max(scope, levels[e.id] || 0) : scope;
+  const need = e=>states[e.id]!=='have' || (levels[e.id] || 0)<scope;
   const index = useMemo(()=>catalog ? buildSearchIndex(catalog.lieder.map(e=>({id: e.id, title: e.t + (e.rg ? tl(' RG ') + e.rg : ''), writers: e.w, lyrics: e.f, entry: e}))) : [], [catalog]);
   const hits = useMemo(()=>f.q.trim() ? searchSongs(index, f.q).map(r=>r.song.entry) : null, [index, f.q]);
 
@@ -5825,7 +5949,7 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
     const ctl = ctlRef.current = new AbortController();
     setProgress({done: 0, total: entries.length});
     try{
-      const songs = await loadLibSongs(entries, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
+      const songs = await loadLibSongs(entries, scopeOf, done=>{ if(ctlRef.current===ctl) setProgress({done, total: entries.length}); }, ctl.signal);
       await onImport(libImport(collection, catalog, entries, songs), entries);
       libTexts.clear();
     }catch(e){ if(e.name!=='AbortError') setError(e.message || tl('Laden hat nicht geklappt.')); }
@@ -5840,11 +5964,11 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
   const sam = catalog.sammlungen.find(s=>s.id===f.s);
   const base = (hits || catalog.lieder).filter(e=>!f.s || e.s===f.s);
   const fits = (e, skip)=>(skip==='l' || !f.l || e.l===f.l) && (skip==='th' || !f.th || e.th.includes(f.th))
-    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || states[e.id]!=='have');
+    && (!f.zwei || e.m.includes('zwei')) && (!f.chor || e.m.includes('chor')) && (!f.neu || need(e));
   const shown = base.filter(e=>fits(e));
   if(!hits) shown.sort((a,b)=>a.t.localeCompare(b.t, 'de'));
   const options = (all, key, has)=>all.map(o=>({...o, n: base.filter(e=>fits(e, key) && has(e, o.id)).length})).filter(o=>o.n || o.id===f[key]);
-  const missing = shown.filter(e=>states[e.id]!=='have');
+  const missing = shown.filter(need);
   const showList = searching || filtered || !!sam;
   const chip = (key, label)=><button className={'tag-chip' + (f[key] ? ' on' : '')} aria-pressed={f[key]} onClick={()=>change({[key]: !f[key]})}>{label}</button>;
   const card = (key, name, list, onClick)=>{
@@ -5869,14 +5993,15 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
           <LibSelect label={tl('Thema')} all={tl('Alle')} options={options(catalog.themen, 'th', (e,id)=>e.th.includes(id))} value={f.th} onChange={th=>change({th})} />
         </div>
         <div className="tag-cats">{chip('zwei', tl('Mit 2. Stimme'))}{chip('chor', tl('Vierstimmig'))}{chip('neu', tl('Noch nicht geladen'))}</div>
+        <LibScope scope={scope} onChange={setScope} />
         {message && <div className="lib-msg" role="status">✓ {message}</div>}
         {error && <div className="lib-msg danger-text" role="alert">{error}</div>}
         {!showList && <React.Fragment>
           {catalog.sammlungen.map(s=>card(s.id, tk(s.name), catalog.lieder.filter(e=>e.s===s.id), ()=>go({s: s.id})))}
           <div className="hint">{tl('{0}, alle mit Noten und Gitarrenakkorden. Texte und Melodien sind gemeinfrei. Einzelne Notensätze haben eine freie Lizenz, das steht beim Lied. Akkorde, zweite Stimmen und viele vierstimmige Sätze sind mit Hilfe von KI geschrieben.', lieder(catalog.lieder.length))}</div>
         </React.Fragment>}
-        {showList && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(missing)}>
-          {missing.length===shown.length ? (missing.length===1 ? tl('Dieses Lied laden') : tl('Alle {0} Lieder laden', missing.length)) : tl('{0} laden', missing.length===1 ? tl('Das fehlende Lied') : tl('Die {0} fehlenden Lieder', missing.length))}</button>}
+        {showList && missing.length>0 && <button className="btn btn-primary lib-all" onClick={()=>missing.length===1 ? load(missing) : setAsk(shown)}>
+          {missing.length===shown.length ? (missing.length===1 ? tl('Dieses Lied laden') : missing.every(e=>states[e.id]==='have') ? tl('Alle {0} Lieder ergänzen', missing.length) : tl('Alle {0} Lieder laden', missing.length)) : tl('{0} laden', missing.length===1 ? tl('Das fehlende Lied') : tl('Die {0} fehlenden Lieder', missing.length))}</button>}
         {showList && <React.Fragment>
           {shown.length===0 ? <div className="empty">{tl('Kein Lied gefunden.')}</div> : <div className="hint">{lieder(shown.length)}</div>}
           <ul className="song-list">
@@ -5889,19 +6014,26 @@ function LibraryView({collection, state: f, onState, message, onMessage, onImpor
                     <span className="song-name">{e.t}</span>
                     <span className="artist">{[place, e.rg ? tl('RG ') + e.rg : '', ...(e.c || []), e.w].filter(Boolean).join(' · ') || e.f}</span>
                   </div>
-                  {st==='have' ? <span className="lib-have" title={tl('Auf diesem Gerät')} aria-label={tl('Auf diesem Gerät')}>✓</span>
-                    : <button className="btn btn-secondary lib-get" aria-label={tl('„{0}“ laden', e.t)} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? tl('Neuer') : tl('Laden')}</button>}
+                  {!need(e) ? <span className="lib-have" title={tl('Auf diesem Gerät')} aria-label={tl('Auf diesem Gerät')}>✓</span>
+                    : <button className="btn btn-secondary lib-get" aria-label={tl('„{0}“ laden', e.t)} onClick={ev=>{ ev.stopPropagation(); load([e]); }}>{st==='old' ? tl('Neuer') : st ? tl('Ergänzen') : tl('Laden')}</button>}
                 </li>
               );
             })}
           </ul>
         </React.Fragment>}
       </div>
-      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} onLoad={()=>load([detail])}
+      {detail && <LibSongDialog entry={detail} catalog={catalog} state={states[detail.id]} need={need(detail)} scope={scope} onScope={setScope} onLoad={()=>load([detail])}
         onOpen={collection && collection.songs[detail.id] ? ()=>onOpenSong(detail.id) : null} onClose={()=>setDetail(null)} />}
-      {ask && <Confirm title={tl('{0} laden?', lieder(ask.length))}
-        message={tl('Sie brauchen {0} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.', libSize(ask))}
-        confirmLabel={tl('Laden')} onConfirm={()=>load(ask)} onCancel={()=>setAsk(null)} />}
+      {ask && (n=><div className="overlay" onClick={()=>setAsk(null)}><div className="dialog" onClick={e=>e.stopPropagation()}>
+        <h3>{n.length ? tl('{0} laden?', lieder(n.length)) : tl('Schon alles da')}</h3>
+        <LibScope scope={scope} onChange={setScope} />
+        <p>{n.length ? tl('Sie brauchen {0} Speicher auf diesem Gerät und sind danach auch ohne Internet da. Deine vorhandenen Lieder bleiben.', libSize(n, scopeOf))
+          : tl('Diese Lieder sind in diesem Umfang schon auf dem Gerät.')}</p>
+        <div className="dialog-actions">
+          <button className="btn btn-secondary" onClick={()=>setAsk(null)}>{tl('Abbrechen')}</button>
+          <button className="btn btn-primary" disabled={!n.length} onClick={()=>load(n)}>{tl('Laden')}</button>
+        </div>
+      </div></div>)(ask.filter(need))}
       {progress && <div className="overlay"><div className="dialog">
         <h3>{progress.done<progress.total ? tl('Lieder werden geladen…') : tl('Lieder werden gespeichert…')}</h3>
         <progress className="lib-progress" max={progress.total} value={progress.done} />
@@ -5958,6 +6090,7 @@ function App(){
   },[theme]);
   const [pendingImport,setPendingImport] = useState(null);
   const [songbook,setSongbook] = useState(null);
+  const songbookRun = useRef(null);   // laufendes Liederheft; „Abbrechen“ setzt es auf null
   const [shareSel,setShareSel] = useState(null);   // Weitergeben: Auswahl, für die noch die Rechte-Kategorien gewählt werden
   const [pendingBackup,setPendingBackup] = useState(null);
   const [libState,setLibState] = useState(LIB_START);   // Gemeinfreie Lieder: Sammlung, Filter, Suche
@@ -6101,6 +6234,12 @@ function App(){
     if(a.conflicts.length || a.versions.length || similar) setPendingImport(data);
     else await confirmImport(data, [], []);
   }
+  // Aus der Liedansicht: ein nur teilweise geladenes Lied ergänzen (Listen bleiben, wie sie sind)
+  async function loadSongRest(entry){
+    const catalog = await loadLibCatalog(), song = await loadLibSong(entry, undefined, 2);
+    await importFromLibrary({...libImport(collRef.current, catalog, [entry], {[entry.id]: song}), lists: []});
+    setLibMsg('');
+  }
   async function createBackup(files){
     try{
       const r = await shareFiles(files || [backupFile({collection, myLists, favorites})], tl('Backup Lyrics-Liste'));
@@ -6212,9 +6351,13 @@ function App(){
     setShareSel(null);
     try{
       if(sel.book){
-        setSongbook({busy: true, name: sel.name});
-        try{ setSongbook(await songbookPdf(sel)); }
-        catch(e){ setSongbook(null); throw e; }
+        const run = songbookRun.current = {}, step = async (done, total)=>{
+          if(songbookRun.current!==run) throw new DOMException('abgebrochen', 'AbortError');
+          setSongbook({busy: true, name: sel.name, done, total});
+          await new Promise(r=>setTimeout(r));   // anzeigen lassen, Speicher freigeben
+        };
+        try{ await step(0, 0); const book = await songbookPdf(sel, step); if(songbookRun.current===run) setSongbook(book); }
+        catch(e){ if(e.name==='AbortError') return; setSongbook(null); throw e; }
       }
       else{
         const r = await shareSongs({...sel, collection});
@@ -6305,7 +6448,7 @@ function App(){
       isFavorite={favorites.includes(activeSong.id)} onToggleFavorite={()=>toggleFavorite(activeSong.id)}
       onBack={()=>{ setActiveSongId(null); setPhase(activeListId ? 'list' : fromLibrary ? 'library' : 'home'); }}
       fontIndex={fontIndex} onFontChange={changeFont}
-      onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} />;
+      onToggleList={toggleSongInList} onCreateListWithSong={createMyListWithSong} onLoadRest={loadSongRest} />;
   }
   else if(phase==='library'){
     view = <LibraryView collection={collection} state={libState} onState={setLibState} message={libMsg} onMessage={setLibMsg}
@@ -6354,7 +6497,7 @@ function App(){
       {notice && <Confirm title={notice.title} message={notice.message} infoOnly confirmLabel="OK"
         onConfirm={()=>setNotice(null)} onCancel={()=>setNotice(null)} />}
       {shareSel && <ShareRights sel={shareSel} onShare={shareChosen} onClose={()=>setShareSel(null)} />}
-      {songbook && <SongbookDialog book={songbook} onClose={()=>setSongbook(null)} />}
+      {songbook && <SongbookDialog book={songbook} onClose={()=>{ songbookRun.current = null; setSongbook(null); }} />}
       {saveError && <Confirm title={tl('Hat nicht geklappt')} message={saveError}
         confirmLabel="OK"
         onConfirm={()=>setSaveError('')}
