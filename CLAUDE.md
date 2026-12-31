@@ -131,8 +131,8 @@ und Themen je Lied stehen in `tools/freie_lieder.tsv`. Das Skript nimmt nur Lied
 `gemeinfrei`, `frei` oder `ki` markiert sind. Private Sammlung und geschützte Lieder gehören nie dorthin. Lizenzvermerke (CC BY 4.0,
 CC BY-NC 4.0) in den Rechten nie entfernen, `dev/lieder/LIESMICH.md` nennt die Quellen. Lieder aus dem
 Gemeinschaftsliederbuch (Gnadauer Verband, 734 Nummern; 29.12.2026: 104 aufgenommen) haben ids `gl-…`, liegen in `kirchenlieder-de` bzw. `weihnachten-de` und
-tragen ihre Nummer im Rechtevermerk; Text, Melodie und Akkorde aus `reckel-jm/cantara-songrepo`, Verzeichnis: evangeliums.net. In der App: Startseite ⋯ → „Gemeinfreie
-Lieder laden“ (`LibraryView`, `phase` `library`): Sammlung → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
+tragen ihre Nummer im Rechtevermerk; Text, Melodie und Akkorde aus `reckel-jm/cantara-songrepo`, Verzeichnis: evangeliums.net. In der App: Startseite ⋯ → „Kostenfreie
+Lieder laden“ (Bezeichnung seit 31.12.2026; Rechte und Listen heissen weiter „gemeinfrei“) (`LibraryView`, `phase` `library`): Sammlung → Lied, Suche (auch „RG 242“), Filter Sprache, Thema,
 2. Stimme, vierstimmig, noch nicht geladen. Geladen wird über den normalen Import (`libImport` → `importFromLibrary`), ohne
 Rückfrage, ausser bei gleichem/ähnlichem Titel oder neuerer eigener Fassung. Je Sammlung eine Liste „… (gemeinfrei)“; `library`
 und `catalogIds` am Import: Lieder des Verzeichnisses werden untereinander nicht als ähnlich gemeldet. Der Service Worker
