@@ -33,7 +33,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
 - **Teilen in Chrome/Android** (26.12.2026): Chrome teilt nur bestimmte Dateiarten; bei `.json`, `.mid`, `.musicxml` sagt
   `canShare` Ja, `share()` scheitert mit `NotAllowedError`. `shareBlocked` erkennt das → `downloadFiles` und Hinweis
-  `savedNotice` (Backup, „Als Dateien sichern“). Lieder-Dateien heissen auf Android `.txt` (gleicher Inhalt), damit das
+  `savedNotice` (Backup, „Exportieren“). Lieder-Dateien heissen auf Android `.txt` (gleicher Inhalt), damit das
   Teilen-Fenster geht; die Dateiauswahl nimmt `.json` und `.txt`, auf Android ohne Filter.
 - Ein **Import führt zusammen**: neue Lieder kommen dazu, gleiche ids werden durch die
   Fassung aus der Datei ersetzt, alles andere bleibt. Jede Textfassung hat einen Zeitstempel
@@ -344,7 +344,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   `<voice>` eine Spur wie aus `parseMidi`, Namen wie `xmlVoiceList`, Bindebögen zusammengefasst, Wiederholungen mit 1./2.
   Schluss ausgespielt über `xmlPlaybackOrder` – wie `playback_order` in `zweistimmig.py`; Tempo aus `<sound tempo>`/
   `<metronome>`, sonst aus dem MIDI, sonst 90; Spuren liegen in `parsedVoicesCache`). Nur ohne MusicXML wird das MIDI
-  (`voices`) gespielt. `SongView` `playVoices`; ♫ erscheint auch bei Arrangements nur mit MusicXML. „Als Dateien sichern“
+  (`voices`) gespielt. `SongView` `playVoices`; ♫ erscheint auch bei Arrangements nur mit MusicXML. „Exportieren“
   gibt weiter nur ein vorhandenes MIDI mit (`hasMidi`).
   **Markierung in den Noten:** Sind gezeichnete Noten sichtbar, springt beim Abspielen und mit ⏭ eine Markierung (OSMD-Cursor,
   orange) von Ton zu Ton (`onBeat` → `playBeat` → `MusicXmlScore cursorBeat`; `cursorStops` ordnet die Cursor-Stellen nach
@@ -413,21 +413,18 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Kapo-Feld, „Strophe 1 auf alle übertragen“ (`chordsToAllStanzas`: nur Zeilen ohne Akkorde und mit
   gleicher Silbenzahl). Der Text ist dort nicht änderbar, `stripChords(chords)===lyrics` bleibt so
   immer wahr. Eckige Klammern im Liedtext sperren die Eingabe.
-- `saveSongFiles` — Liedansicht ⋯ → „Als Dateien sichern“: `name.txt` (Kopf „Titel, Person,
-  Jahr“, Link-Zeile, Text – wie in `privat/data`), `name.pdf` (Notenbilder, eigener kleiner
-  PDF-Schreiber `scoresToPdf`), `name.mid` (alle Stimmen in einer Format-1-Datei,
-  `voicesToMidi`) über das Teilen-Fenster (AirDrop an den Mac, „In Dateien sichern“); bei `musicxml`
-  zusätzlich `name-noten-<tonart>.pdf`: die gezeichnete Partitur wie in der Liedansicht (gewählte
-  Tonart über `transposeXml`, ausgeblendete Stimmen weg) – `musicXmlToPdf` zeichnet sie unsichtbar mit
-  OSMD (`pageFormat: 'A4_P'`, Titel „Lied (Tonart)“ als `movement-title`), SVG-Seiten → JPEG →
-  `scoresToPdf`. Braucht OSMD (beim ersten Mal Internet). Verweigert iOS das Teilen, weil das
-  Zeichnen zu lange dauerte (`NotAllowedError`), gibt `shareFiles` `{retry}` zurück und `SongView`
-  zeigt „Dateien sind bereit“ mit Knopf „Teilen“.
-  Ist die Akkord-Ansicht an (🎸, `chordsVisible`), kommt `name-akkorde-<tonart>.pdf` dazu
-  (`chordSheetToPdf`: Akkordblatt wie `ChordSheet`, Akkorde transponiert über der Silbe, Wörter
-  brechen nie, Untertitel „Akkorde in X · Kapo N“; Canvas-Zeichnung, ohne Griffbilder).
-  Bei `musicxml` zusätzlich `name.musicxml`: die gespeicherte Partitur unverändert (Originaltonart,
-  alle Stimmen) zum Bearbeiten in MuseScore oder Wieder-Einlesen.
+- `ExportDialog` (Entscheid 31.12.2026, ersetzt „Als Dateien sichern“): Teile einzeln ankreuzen und als Dateien über das
+  Teilen-Fenster (`shareFiles`) sichern. Wege: Lied ⋯ „💾 Exportieren“, Liste ⋯ „💾 Liste exportieren“, Startseite ⋯ „💾 Lieder
+  exportieren“ (zuerst `ShareChooser` `mode` `export`). Für alle Lieder (`EXPORT_KINDS`, `exportParts`): „Nur Text“ (`name.txt`,
+  Kopf „Titel, Person, Jahr“, Link-Zeile, Text – wie in `privat/data`), „Text mit Akkorden“ (`name-akkorde.txt`, `chordsOverText`:
+  Akkorde über dem Text, in der gewählten Tonart, für gleich breite Schrift) und „Noten als MusicXML“ (unverändert, Originaltonart,
+  alle Stimmen; Häkchen: alle Arrangements der Version). Es zählt die auf dem Gerät gewählte Version (`loadSelection`). Mehrere Lieder:
+  einzeln abwählbar, eine ZIP (`zipBlob`, eigener Schreiber ohne Kompression) mit einem Ordner je Teil. Zuletzt Angekreuztes in
+  `localStorage` `lyrics-export`. Es geht um eigene Ablage und Bearbeitung, deshalb keine Rechte-Frage (wie früher beim Sichern).
+  Nur im einzelnen Lied (`exportExtra`, `songExtraFiles`): „Noten als PDF“ (`musicXmlToPdf`, OSMD, gewählte Tonart, ohne
+  ausgeblendete Stimmen; braucht beim ersten Mal Internet), „Akkordblatt als PDF“ (`chordSheetToPdf`), Original-Notenblatt als PDF
+  (`scoresToPdf`), Übungsstimmen (`voicesToMidi`, Format 1). Verweigert iOS das Teilen, weil das Zeichnen zu lange dauerte
+  (`NotAllowedError`), gibt `shareFiles` `{retry}` zurück und der Dialog zeigt „Dateien sind bereit“ mit „Teilen“.
 - `ShareChooser` / `shareSongs` — ⋯ → „Lieder weitergeben“ auf der Startseite (Alle Lieder, Favoriten, eine Liste)
   und „📤 Weitergeben“ im Lied: baut eine Import-Datei (ohne `edited`) und öffnet
   `navigator.share`; ohne Teilen-Funktion Download. `mergeCollection` beim Import
@@ -459,7 +456,7 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   alte Schlüssel `lyrics-fassung` wird als Arrangement gelesen); `song = flatSong(baseSong, sel)` ist das Angezeigte,
   Bearbeiten und Weitergeben nutzen `baseSong`. `selectionMediaKey`: `id` (erste Version, erstes Arrangement),
   `id#Arrangement` (erste Version, wie früher die Fassung), sonst `id#Version#Arrangement` – trennt Notenstimmen-Auswahl
-  und Player. „Als Dateien sichern“ hängt „(Version, Arrangement, Akkorde)“ an den Titel, soweit es mehrere gibt.
+  und Player. „Exportieren“ hängt bei PDF und MIDI „(Version, Arrangement, Akkorde)“ an den Titel, soweit es mehrere gibt.
   `SongEditor` (beginnt bei der angezeigten Auswahl, `start`): Titel, Songwriter; Abschnitt „Version“ (Chips + „+ Version“,
   neue übernimmt den Text als Ausgangspunkt; Name, Interpret, Jahr, Liedtext, Link; entfernen), darin „Gitarrenakkorde“ der Version
   (`ChordFields`: Chips + „+ Variante“, neue = Kopie der gewählten; Bezeichnung, `ChordEditor`) und „Arrangement“ (Chips + „+ Arrangement“;
