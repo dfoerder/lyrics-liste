@@ -23,5 +23,10 @@ catalog = json.loads((path.parent / 'lieder' / 'katalog.json').read_text(encodin
 names = {x['name'] for k in ('sammlungen', 'sprachen', 'themen') for x in catalog[k]}
 for t in sorted(names - table('I18N_CATALOG').keys()):
     print('LIEDERVERZEICHNIS ohne Übersetzung:', t); bad += 1
+for topic, h in table('HELP').items():
+    if len({len(h[l]) for l in ('de', 'en', 'fr', 'it')}) != 1 or len({tuple(re.findall(r'\[\[(.*?)\]\]', ' '.join(h[l]))) for l in ('de', 'en', 'fr', 'it')}) != 1:
+        print('HILFE: Sprachen passen nicht zusammen:', topic); bad += 1
+    for label in {x for l in ('de', 'en', 'fr', 'it') for x in re.findall(r'\[\[(.*?)\]\]', ' '.join(h[l]))} - used:
+        print(f'HILFE „{topic}“: Bezeichnung gibt es in der App nicht:', label); bad += 1
 print(f'{len(used)} Texte, {bad} Fehler')
 sys.exit(1 if bad else 0)

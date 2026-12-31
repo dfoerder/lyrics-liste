@@ -169,6 +169,13 @@ feste Wendungen der Urheberangaben mit `tc()`. Freitexte (Rechte-Notizen, eigene
 `noteName`/`keyLabel`: H (de), B (en), si/Si (fr/it); deutsch geschriebene Akkorde zeigt `respell` ausserhalb von Deutsch englisch
 an (H7 → B7), gespeichert bleibt die Schreibweise des Liedes, Eingaben im `ChordEditor` rechnet es zurück.
 
+**Hilfe** (Entscheid 31.12.2026): `HelpView`, 22 Themen in sechs Gruppen (`HELP_GROUPS`) mit Suche, als eigene Ebene über der Seite
+(`openHelp(thema)`, darunter bleibt alles stehen, auch ein halb bearbeitetes Lied). Wege: „❓ Hilfe“ im Menü ⋯ (Startseite, Liste, Tags, Lied) und
+runder Knopf „?“ (`HelpButton topic`) bei Import, Laden, Weitergeben, Liederheft, Export, Backup, Papierkorb, Stimmen üben, Editor, Akkorden.
+Texte in `HELP` (im `<head>`, je Thema de/en/fr/it mit gleich vielen Zeilen; „- “ = Aufzählung). Bezeichnungen aus der App immer als
+`[[deutscher I18N-Text]]`, so stimmen sie in jeder Sprache; `tools/sprachen_pruefen.py` meldet solche, die es nicht mehr gibt.
+**Ändert sich eine Funktion oder kommt eine dazu, das Hilfethema nachführen.**
+
 **DEV-Version** (Entscheid 10.12.2026): https://dfoerder.github.io/lyrics-liste/dev/ — Ordner `dev/`
 mit `index.html` und `sw.js` (beide **gleich** wie oben; DEV erkennt sich zur Laufzeit am Pfad `/dev/`),
 eigenem `dev/manifest.webmanifest` („Lyrics DEV“) und `dev/icons/` (Symbol mit „DEV“-Band).
