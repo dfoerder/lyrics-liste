@@ -25,8 +25,11 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `trimCanvas`, ohne OSMD-Titel, Tonart in der Unterzeile „Noten in D-Dur“), in der HTML als `<img>`; Listen mit „Eigene Sortierung“ in ihrer Reihenfolge, sonst alphabetisch; `SongbookDialog` zeigt
   „wird erstellt …“), gezeichnet mit `sheetPages`/`sheetRows` (wie `chordSheetToPdf`), zum Ausdrucken; dazu dasselbe als
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
-  hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“ oder „Zum Ausdrucken (PDF)“, es wird nur die
-  gewählte Datei geteilt.
+  hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“, „Zum Ausdrucken (PDF)“ oder „Zum Bearbeiten in
+  Word (DOCX)“, es wird nur die gewählte Datei geteilt.
+  **Word-Datei** (Entscheid 1.1.2027, `songbookDocx`): eigener Schreiber über `zipBlob`, ohne Bibliothek. Formatvorlagen (Lied =
+  Überschrift 1, selbst nummeriert, neue Seite), Inhaltsverzeichnis als Feld, Noten als Bild; Akkorde als eigene Zeile über dem
+  Text mit Tabulatoren an der Silbe (Masse aus `sheetRows`, Schrift Arial). Chrome/Android lädt sie herunter statt zu teilen.
   **Speicher** (30.12.2026): iOS bricht ab, wenn zu viele Zeichenflächen offen sind. `sheetPages` nutzt eine einzige Fläche und verpackt jede Seite
   sofort als JPEG (`canvasJpeg`, `pagesToPdf`), Noten werden je Lied gezeichnet und gleich freigegeben (`prepare`, `freeCanvas`); Fortschritt und Abbrechen im Dialog.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
