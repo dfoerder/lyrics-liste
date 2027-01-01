@@ -17,7 +17,7 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
 - **Weitergeben** aus der App ist erlaubt, aber nur als Datei über das Teilen-Fenster an
   selbst gewählte Empfänger (WhatsApp-Familiengruppe). Kein Upload, kein öffentlicher Link,
   kein Server (Ausnahme: gemeinfreie Lieder zum Laden, siehe Architektur), keine Suche im Netz oder KI-Dienst – Texte gehen nur von Gerät zu Gerät.
-- **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ →
+- **Liederheft für Gäste** (Entscheid 18.12.2026): Startseite ⋯ → „📖 Liederheft für Gäste“ (oder seit 1.1.2027 in der geöffneten Liste ⋯, dann steht die Liste fest: `fixedSel`) →
   `ShareChooser` (`mode` `book`, Häkchen „Mit Gitarrenakkorden“, „Mit Noten“) → `ShareRights` (Rechte-Kategorien) → `songbookPdf`: ein PDF mit Inhaltsverzeichnis, je Lied
   eine neue Seite (je Lied die auf dem Gerät gewählte Version/Arrangement/Akkorde `loadSelection` und Tonart `lyrics-tonart`;
   Akkorde transponiert; Noten: MusicXML über `musicXmlPages` in der gewählten Tonart ohne ausgeblendete Stimmen, nur wenn kein
