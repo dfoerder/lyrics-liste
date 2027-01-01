@@ -463,9 +463,6 @@ def main():
         names = {v['name'] for v in s['voices']}
         if not s.get('arrangementName') or a.hauptname:
             s['arrangementName'] = a.hauptname or ('4-stimmig' if 'Tenor' in names else '3-stimmig')
-        if s.get('chords'):   # Akkorde des Haupt-Arrangements gelten auch hier (gleicher Text)
-            arr['chords'] = [{'name': (s.get('_rest') or {}).get('chords_name') or 'Standard', 'chords': s['chords'],
-                              **({'capo': s['capo']} if s.get('capo') else {})}]
         s['arrangements'] = [x for x in s.get('arrangements', []) if x['name'].casefold() != a.name.casefold()] + [arr]
         print(f'✓ {s["title"]}: {info}')
         done += 1

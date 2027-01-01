@@ -54,8 +54,8 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   nochmals importieren verdoppelt nichts, eine neuere Datei erneuert sie, und ein Import des Hauptliedes ohne sie lässt sie
   stehen (`completePartial`). Dazu eigene `rights` (ohne Angabe `unklar`, wenn das Hauptlied Rechte hat) und `writers`, wenn
   anders; `versionRights` = Rechte der Version, sonst des Liedes (Weitergeben filtert je Version, Editor zeigt die Felder nur
-  dort). Listen der Datei zeigen auf das vorhandene Lied. `lieder.py` behält diese Felder bei weiteren Versionen (`_rest`),
-  kennt sie an der ersten Version aber noch nicht.
+  dort). Listen der Datei zeigen auf das vorhandene Lied. `lieder.py` reicht diese Felder und `credits`
+  durch (`_rest`, `VERSION_FIELDS`); fehlen sie in einer Datei, bleiben sie beim `uebernehmen` wie auf dem Mac (`keep_fields`).
 - **Papierkorb:** Löschen (Lied, Liste mit Liedern, Alle Lieder entfernen) verschiebt Lieder nach
   `collection.trash` (`trashSongs`, merkt Listen-Zugehörigkeit). Startseite ⋯: „Gelöschte
   wiederherstellen“ (`RestoreDialog`/`restoreSongs`, setzt Lieder an ihre Stelle zurück, legt
@@ -480,14 +480,14 @@ steht in `lieder-prompt.md`; bei Formatänderungen beide Stellen anpassen.
   Bezeichnung, Notenbild, MusicXML, MIDI; bei mehreren Arrangements „Eigene Akkorde“, Kopie der Version als Ausgangspunkt). Leere Arrangements (ohne Noten, Stimmen, Akkorde, Rechte) fallen
   beim Speichern weg, Akkorde, die nicht mehr zum Text passen, ebenso (`reconcileChords`). Auf dem Mac:
   `lieder.py fassung <id> "<Name>" --musicxml D --midi D… [--bilder D…]`, `--entfernen`, `--hauptname 4-stimmig`
-  (weiteres Arrangement der ersten Version; übernimmt die Akkorde); Neu-Einlesen behält Arrangements, weitere Versionen
+  (weiteres Arrangement der ersten Version; die Akkorde der Version gelten auch dort); Neu-Einlesen behält Arrangements, weitere Versionen
   und Akkord-Varianten.
 - **lieder.py und das neue Modell:** `privat/familien-lieder.json` ist im neuen Aufbau (`type` v3). Die Befehle arbeiten
   wie bisher auf einem flachen Lied: `load` → `flatten_song` (erste Version, erstes Arrangement mit `arrangementName`,
-  dessen erste Akkorde als `chords`/`capo`, weitere Arrangements der ersten Version in `arrangements` mit eigenen `chords`);
+  erste Akkorde der Version als `chords`/`capo`, weitere Arrangements der ersten Version in `arrangements`, `chords` dort nur eigene;
+  `share_chords`/`expand_chords` wie in der App, eigene Akkorde des ersten Arrangements in `_rest.main_chords`);
   weitere Versionen, Akkord-Varianten und Namen liegen in `_rest`. `save`/`export` → `fold_song`/`stored`/`export_song`
-  bauen den Aufbau zurück (unpassende Akkorde fallen mit Hinweis weg; aus einer alten flachen Sammlung bekommen die
-  weiteren Arrangements die Akkorde mit). `uebernehmen` liest v3- und alte Dateien, zeigt Änderungen an weiteren
+  bauen den Aufbau zurück (unpassende Akkorde fallen mit Hinweis weg). `uebernehmen` liest v3- und alte Dateien, zeigt Änderungen an weiteren
   Versionen/Akkord-Varianten (`REST_NAME`) und übernimmt `_rest`. `uebersicht` zeigt Arrangements, Versionen und
   Akkord-Varianten (`rest_info`). `zweistimmig.py` nutzt `flatten_song`/`stored` und schreibt v3, wenn die Datei v3 ist.
   `tools/zweistimmig.py <sammlung.json> [--id …] [--ziel D]` leitet aus jedem Chorsatz (Stimmen Sopran, Alt,
