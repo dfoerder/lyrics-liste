@@ -27,6 +27,9 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   `.html` zum Lesen auf dem Handy (`songbookHtml`: ohne JavaScript, Schriftgrösse über versteckte Radio-Knöpfe `#fs1–5` + CSS `~ main` (5 Stufen, oben klebende Leiste „Schrift“), jedes Lied ein aufklappbares `<details>` – Sprungmarken gehen in der WhatsApp-Vorschau nicht –, Akkorde per CSS,
   hell/dunkel) → `SongbookDialog`: Auswahl „Zum Lesen auf dem Handy (HTML)“, „Zum Ausdrucken (PDF)“ oder „Zum Bearbeiten in
   Word (DOCX)“, es wird nur die gewählte Datei geteilt.
+  **Arrangement und Akkorde wählen** (Entscheid 1.1.2027, `BookChoices`): letzter Schritt nach `ShareRights` (damit nur Erlaubtes zur Wahl
+  steht), nur wenn ein Lied mehrere Arrangements mit Noten bzw. mehrere Akkord-Varianten hat (`bookOptions`); Vorgabe = Auswahl der
+  Liedansicht, sonst das erste Arrangement mit Noten. Gilt nur für dieses Heft (`picks`, nicht gespeichert), für HTML, PDF und Word.
   **Word-Datei** (Entscheid 1.1.2027, `songbookDocx`): eigener Schreiber über `zipBlob`, ohne Bibliothek. Formatvorlagen (Lied =
   Überschrift 1, selbst nummeriert, neue Seite), Inhaltsverzeichnis als Feld, Noten als Bild; Akkorde als eigene Zeile über dem
   Text mit Tabulatoren an der Silbe (Masse aus `sheetRows`, Schrift Arial). Chrome/Android lädt sie herunter statt zu teilen.
