@@ -31,6 +31,9 @@ Entscheid des Besitzers (13.10.2026, Familiengebrauch nach Art. 19 URG):
   sofort als JPEG (`canvasJpeg`, `pagesToPdf`), Noten werden je Lied gezeichnet und gleich freigegeben (`prepare`, `freeCanvas`); Fortschritt und Abbrechen im Dialog.
   Gäste brauchen keine App. Ein Gäste-Link mit den Liedern in der Adresse (`#lieder=…`) wurde probiert und verworfen:
   WhatsApp kürzt lange Links. Eine HTML-Datei mit der App läuft in der WhatsApp-Vorschau (iOS) nicht.
+  **QR-Code für Gäste** (Entscheid 1.1.2027, `QrDialog`, `openQr`): für Leute ohne WhatsApp-Kontakt. Die App lädt weiterhin **nichts** hoch: Der Nutzer
+  lädt das PDF selbst hoch (WeTransfer: Link verfällt von selbst) und setzt den Link ein; `qrMatrix` rechnet den Code auf dem Gerät (eigener Code,
+  Stufe M, Version 1–20), `qrSheet` zeichnet das A4-Blatt (PDF/PNG). Wege: „Liederheft ist bereit“ und Liste ⋯. Der Link wird nicht gespeichert.
 - **Teilen in Chrome/Android** (26.12.2026): Chrome teilt nur bestimmte Dateiarten; bei `.json`, `.mid`, `.musicxml` sagt
   `canShare` Ja, `share()` scheitert mit `NotAllowedError`. `shareBlocked` erkennt das → `downloadFiles` und Hinweis
   `savedNotice` (Backup, „Exportieren“). Lieder-Dateien heissen auf Android `.txt` (gleicher Inhalt), damit das
